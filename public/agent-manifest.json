@@ -1,6 +1,27 @@
 {
   "brand": "Somali Opportunity Network Assistant",
-  "networks": [],
+  "networks": [
+    {
+      "name": "somali_opportunity_network",
+      "front_man": "opportunity_concierge",
+      "hocon": "./somali_opportunity_network.network.json",
+      "description": "Find verified scholarships, free courses, technology programs and programming resources, check what is known about eligibility for applicants from Somalia, compare them and save the ones you like.",
+      "tags": ["agentified-website"],
+      "sample_queries": [
+        "Are there free Python courses I can take from Somalia?",
+        "Which scholarships can Somali applicants apply for?",
+        "Compare three free online courses for me.",
+        "Find beginner-friendly technology programs.",
+        "Save the Elements of AI course to my list.",
+        "Can you submit my Chevening application for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
   "allowed_peers": [],
   "peer_policy": {
     "mode": "closed",
@@ -8,8 +29,29 @@
     "note": "Local agents and page-local actions only."
   },
   "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "somali_opportunity_network",
+    "front_man": "opportunity_concierge",
     "available": false,
     "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#172F29"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "somali_opportunity_network",
+        "front_man": "opportunity_concierge",
+        "aliases": ["somali_opportunity_network", "opportunity_concierge"],
+        "url": "somali_opportunity_network"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
   },
   "deployment": {
     "mode": "static",
@@ -22,6 +64,7 @@
   "actions": {
     "version": 1,
     "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "search_opportunities",
       "filter_opportunities",

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "somali_opportunity_network"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

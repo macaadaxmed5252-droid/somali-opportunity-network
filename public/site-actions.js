@@ -117,6 +117,7 @@ function summaryOf(record, today) {
     deadline: deadlineFor(record.deadline, today),
     level: record.level,
     verified_on: record.verifiedOn,
+    official_url: record.officialUrl,
     page: `/opportunities/${record.id}`,
     saved: store.isSaved(record.id),
   };
@@ -140,7 +141,6 @@ function detailsOf(record, today) {
     language: record.language.length ? record.language.join(", ") : "Not stated",
     notes: record.notes,
     tags: record.tags,
-    official_url: record.officialUrl,
     sources: record.sources.map((s) => s.url),
     verification: `Checked against the official source on ${record.verifiedOn}. Details can change: confirm on the provider's site before applying.`,
   });
@@ -161,6 +161,21 @@ async function ready() {
 
 const badLimit = (limit) => !Number.isInteger(limit) || limit < 1 || limit > MAX_RESULTS;
 
+/**
+ * When nothing matches, says which single condition to drop to find related records, with
+ * how many each would give. Read-only: it only runs more searches on the store.
+ */
+function nextStep(filters, labels) {
+  const options = [];
+  for (const [key, label] of labels) {
+    if (!filters[key]) continue;
+    const widened = store.search({ ...filters, [key]: "" });
+    if (widened.ok && widened.items.length) options.push(`without ${label}: ${widened.items.length}`);
+  }
+  if (!options.length) return "No record on this site matches. Say so plainly.";
+  return `No record matches all of these conditions. Records that match with one condition dropped (${options.join("; ")}). Call again without that condition and report those records, saying plainly which condition they do not meet or do not state (for example: level not stated).`;
+}
+
 export async function searchOpportunities({ query, category = "", limit = DEFAULT_RESULTS }) {
   if (badLimit(limit))
     return { ok: false, reason: `limit must be a whole number from 1 to ${MAX_RESULTS}.`, field: "limit" };
@@ -176,6 +191,7 @@ export async function searchOpportunities({ query, category = "", limit = DEFAUL
     today: day,
     query: result.filters.q,
     category: result.filters.category || null,
+    next_step: result.items.length ? null : nextStep({ q: query, category }, [["category", "category"]]),
     count: result.items.length,
     shown: Math.min(result.items.length, limit),
     total_records: result.total,
@@ -184,6 +200,7 @@ export async function searchOpportunities({ query, category = "", limit = DEFAUL
 }
 
 export async function filterOpportunities({
+  query = "",
   category = "",
   somalia_eligibility = "",
   cost = "",
@@ -197,9 +214,11 @@ export async function filterOpportunities({
     return { ok: false, reason: "open_only must be true or false.", field: "open_only" };
   if (!["deadline", "verified", "title"].includes(sort))
     return { ok: false, reason: "sort must be deadline, verified or title.", field: "sort" };
+  if (typeof query !== "string") return { ok: false, reason: "query must be text.", field: "query" };
   const notReady = await ready();
   if (notReady) return notReady;
   const result = store.search({
+    q: query,
     category,
     eligibility: somalia_eligibility,
     cost,
@@ -207,7 +226,8 @@ export async function filterOpportunities({
     sort,
   });
   if (!result.ok) {
-    const field = { eligibility: "somalia_eligibility", deadline: "open_only" }[result.field] ?? result.field;
+    const field =
+      { q: "query", eligibility: "somalia_eligibility", deadline: "open_only" }[result.field] ?? result.field;
     return refusal({ ...result, field });
   }
   const day = today();
@@ -215,12 +235,34 @@ export async function filterOpportunities({
     ok: true,
     today: day,
     filters: compact({
+      query: result.filters.q || null,
       category: category || null,
       somalia_eligibility: somalia_eligibility || null,
       cost: cost || null,
       open_only,
       sort,
     }),
+    ...(result.items.length
+      ? {}
+      : {
+          next_step: nextStep(
+            {
+              q: query,
+              category,
+              eligibility: somalia_eligibility,
+              cost,
+              deadline: open_only ? "open" : "",
+              sort,
+            },
+            [
+              ["q", `query "${query}"`],
+              ["eligibility", "somalia_eligibility"],
+              ["cost", "cost"],
+              ["deadline", "open_only"],
+              ["category", "category"],
+            ],
+          ),
+        }),
     count: result.items.length,
     shown: Math.min(result.items.length, limit),
     total_records: result.total,
@@ -402,6 +444,7 @@ const SUMMARY_FIELDS = {
   deadline: DEADLINE,
   level: strs,
   verified_on: str,
+  official_url: str,
   page: str,
   saved: bool,
 };
@@ -420,11 +463,10 @@ const DETAILS = obj(
     language: str,
     notes: str,
     tags: strs,
-    official_url: str,
     sources: strs,
     verification: str,
   },
-  [...Object.keys(SUMMARY_FIELDS), "description", "eligibility", "official_url", "sources", "verification"],
+  [...Object.keys(SUMMARY_FIELDS), "description", "eligibility", "sources", "verification"],
 );
 const RESULTS = { type: "array", maxItems: MAX_RESULTS, items: SUMMARY };
 const COMPARE_ROW = obj(
@@ -453,6 +495,7 @@ const OUTPUT = {
     today: TODAY,
     query: str,
     category: str,
+    next_step: str,
     count,
     shown: count,
     total_records: count,
@@ -460,7 +503,15 @@ const OUTPUT = {
   }),
   filter_opportunities: RESULT({
     today: TODAY,
-    filters: obj({ category: str, somalia_eligibility: str, cost: str, open_only: bool, sort: str }),
+    filters: obj({
+      query: str,
+      category: str,
+      somalia_eligibility: str,
+      cost: str,
+      open_only: bool,
+      sort: str,
+    }),
+    next_step: str,
     count,
     shown: count,
     total_records: count,
@@ -495,7 +546,7 @@ export function actionDefinitions(ids) {
     {
       name: "search_opportunities",
       description:
-        "Search the site's verified education opportunities (scholarships, free courses, technology programs, programming resources) by words such as a subject, provider or level. Returns up to `limit` matches, best first, with today's date, each one's Somalia eligibility status, cost, certificate, deadline and whether the visitor saved it. Changes nothing. Call it when the visitor describes what they are looking for. It only searches this site's records; it does not search the web.",
+        "Search the site's verified education opportunities (scholarships, free courses, technology programs, programming resources) by words such as a subject, provider or level. Returns up to `limit` matches, best first, with today's date, each one's Somalia eligibility status, cost, certificate, deadline and whether the visitor saved it. Changes nothing. Call it first for any subject, skill or level word, such as Python, AI or beginner; only records that mention the word match. It only searches this site's records; it does not search the web.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -518,12 +569,18 @@ export function actionDefinitions(ids) {
     {
       name: "filter_opportunities",
       description:
-        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names Somalia or accepts all countries), cost (no_cost = free or funded) and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Call it when the visitor asks for a kind of opportunity rather than particular words; with no filters it lists everything.",
+        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names Somalia or accepts all countries), cost (no_cost = free or funded) and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Pass the subject words in query: without them the list is not about Python or any other subject. With no filters it lists everything.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         properties: {
+          query: {
+            type: "string",
+            maxLength: 100,
+            description:
+              'Optional. Subject or skill words from the request, such as "python" or "beginner". Pass them whenever the request names a subject: without them the list is not about any subject.',
+          },
           category: CATEGORY,
           somalia_eligibility: {
             type: "string",

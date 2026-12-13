@@ -25,7 +25,10 @@
     "check:pages": "node scripts/check-pages.mjs",
     "check:state": "node scripts/check-state.mjs",
     "validate:data": "node scripts/validate-data.mjs",
-    "check:actions": "node scripts/check-actions.mjs"
+    "check:actions": "node scripts/check-actions.mjs",
+    "build:network": "node ../agentic-web-reference/skills/agentify-website/scripts/build_network.mjs public/somali_opportunity_network.hocon --manifest public/agent-manifest.json",
+    "check:network": "node ../agentic-web-reference/skills/agentify-website/scripts/build_network.mjs public/somali_opportunity_network.hocon --manifest public/agent-manifest.json --check",
+    "live:network": "node scripts/live-network.mjs"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",

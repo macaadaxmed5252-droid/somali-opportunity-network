@@ -90,13 +90,13 @@ so the model cannot name an opportunity that does not exist. Every result includ
     words; it is never a regular expression or code.
   - `category`: optional, one of `scholarship`, `course`, `tech_program`, `resource`.
   - `limit`: optional, 1 to 25, default 10.
-- **Output:** `{ok, today, query, category?, count, shown, total_records, results[]}`. Each
+- **Output:** `{ok, today, query, category?, next_step?, count, shown, total_records, results[]}`. Each
   result is a summary:
   - `id`, `title`, `provider`, `category`, `category_label`, `summary`;
   - `somalia_eligibility {status, meaning, evidence?, evidence_source?}`;
   - `cost`, `certificate`;
   - `deadline {kind, status, text, date?, date_label?, days_left?, note?}`;
-  - `level`, `verified_on`, `page`;
+  - `level`, `verified_on`, `official_url` (the provider's page: the only link to give), `page` (this site's path);
   - `saved` (whether the visitor saved it).
 - **Errors:**
   - a blank query → `{ok:false, field:"query"}`;
@@ -105,8 +105,10 @@ so the model cannot name an opportunity that does not exist. Every result includ
 
 ### filter_opportunities (`read`)
 
-- **Purpose:** list opportunities by structured criteria, without search words.
+- **Purpose:** list opportunities by structured criteria, optionally narrowed by subject words.
 - **Input** (all optional):
+  - `query`: subject or skill words, up to 100 characters (T8). Without them, a list is not
+    about any subject;
   - `category`;
   - `somalia_eligibility`: `confirmed` (Somalia named, or all countries accepted) or
     `not_stated`;
@@ -114,8 +116,12 @@ so the model cannot name an opportunity that does not exist. Every result includ
   - `open_only`: boolean. It leaves out closed rounds and passed deadlines;
   - `sort`: `deadline` (default), `verified` or `title`;
   - `limit`.
-- **Output:** `{ok, today, filters, count, shown, total_records, results[]}` (the same
+- **Output:** `{ok, today, filters, next_step?, count, shown, total_records, results[]}` (the same
   summaries as above).
+- **`next_step`** (search and filter, T8): only when nothing matches. For each condition
+  that, dropped alone, would give results, it says how many. It runs only more store
+  searches, so it changes nothing. It tells the agent to report those records with what they
+  do not state, instead of "nothing found" (`docs/AGENT_NETWORK.md` §3).
 - **Errors:** bad values are refused by the schema. Direct calls get `{ok:false, field}`.
 
 ### get_opportunity_details (`read`)
@@ -126,7 +132,7 @@ so the model cannot name an opportunity that does not exist. Every result includ
   - `description`, `eligibility`;
   - `cost_details {type, label, certificate, certificate_label, note?}`;
   - `mode`, `duration`, `language`, `notes?`, `tags`;
-  - `official_url`, `sources[]`, `verification`.
+  - `sources[]`, `verification`.
 
   Unknown facts say "Not stated" or are left out. They are never guessed.
 

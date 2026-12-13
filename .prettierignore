@@ -6,3 +6,10 @@ node_modules/
 package-lock.json
 LICENSE
 NOTICE
+# Written by the official build_network.mjs (npm run build:network): never edited by hand
+public/*.network.json
+public/agent-mcp.json
+public/.well-known/
+public/bridge/
+# Copied unchanged from the official agentify-website test template
+tests/support/scripted_model.mjs

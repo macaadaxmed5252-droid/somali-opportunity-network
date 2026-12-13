@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "somali_opportunity_network",
+      "front_man": "opportunity_concierge",
+      "aliases": [
+        "somali_opportunity_network",
+        "opportunity_concierge"
+      ],
+      "url": "somali_opportunity_network"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

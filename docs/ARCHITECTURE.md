@@ -44,19 +44,20 @@ React UI ──────►│  public/core/<store>.js   (ONE module instance
    (`new URL(path, origin + BASE_URL)`) and calls `import()` with it. The absolute URL equals
    the URL public scripts resolve `"/core/..."` to, so the instance is still shared.
 
-## 3. Agent network (_planned_; the website actions it uses exist since T7, see `WEBSITE_ACTIONS.md`)
+## 3. Agent network (T8, see `AGENT_NETWORK.md`)
 
-- Network `somali_opportunity_network`, protocol name `nsdeploy`.
-- `opportunity_concierge` is the front agent. It understands the request, delegates research,
-  explains results, saves items and updates the page. It calls a partner only after consent.
-- `opportunity_researcher` is internal. It holds the read-only website actions: search/filter,
-  get details (also used to compare), and eligibility evidence. The concierge has no search
-  tool, so delegation is required and shows in the runtime's "agents" panel.
-- Website actions use the official `registerActions(actions)` pattern, with effects
-  `read`/`write`/`irreversible`. Only `clear_saved_list` is irreversible.
-- Known gap, disclosed: the patched runtime runs `write` actions without a dialog
-  (`runtime/README.md`). Spec §3.1 asks for writes to be shown. Our writes only change the
-  visitor's saved list, and they can be undone.
+- Network `somali_opportunity_network`, protocol name `nsdeploy`. Source: `public/somali_opportunity_network.hocon`.
+  The official `build_network.mjs` (`npm run build:network`) writes the resolved
+  `.network.json` and the discovery files.
+- `opportunity_concierge` is the front agent. It understands the request, delegates all
+  research, explains the results and saves items (`website_save_opportunity`, with the
+  visitor's approval). It has no read tool, so delegation is required.
+- `opportunity_researcher` is internal and read-only. It has search, filter, details and
+  compare, and judges the Somalia eligibility evidence. It sees only the request the
+  concierge writes, never the chat.
+- Plain delegation (no AAOSA) with one `request` string parameter, as `network_design.md` recommends.
+- There is no `clear_saved_list` action (T7 kept five actions, none irreversible). The runtime's
+  write-confirmation gap is closed by the page's own approval dialog (`WEBSITE_ACTIONS.md` §4).
 
 ## 4. Interoperability (_planned_: T11–T12)
 
@@ -94,3 +95,4 @@ React UI ──────►│  public/core/<store>.js   (ONE module instance
 | D13 | `/about` kept separate from `/how-it-works`; `/design-system` added (internal, `noindex`)                                                                                                              | Follows the T3 brief; keeps the T2 reference sheet reachable for visual and accessibility checks                                                          |
 | D14 | One shared store (`public/core/opportunity-store.js`) in the official page-object shape, plus `subscribe`/`getSnapshot` for React; data in `public/data/opportunities.json`                            | The runtime's actions and React must share one instance (T5, `STATE_MANAGEMENT.md`)                                                                       |
 | D15 | Five `local-only` website actions in `public/site-actions.js` (4 `read`, `save_opportunity` `write`), registered by `agent-manifest.json`; writes need the visitor's approval in the page's own dialog | Real capabilities for agents with the official mechanism; closes the runtime's write-confirmation gap without patching it (T7, `WEBSITE_ACTIONS.md`)      |
+| D16 | Two-agent network: front `opportunity_concierge` (delegates, explains, saves) + read-only `opportunity_researcher`; built with the official `build_network.mjs`                                        | `network_design.md` "separate permissions" test, as in the guesthouse example; T8, `AGENT_NETWORK.md`                                                     |
