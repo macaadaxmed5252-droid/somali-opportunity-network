@@ -3,26 +3,35 @@ import { Menu, X } from "lucide-react";
 import { cx } from "../../lib/cx.js";
 import { Logo } from "../brand/Logo.jsx";
 
+// Default link renderer: a plain anchor. The app passes a router-aware renderer instead.
+function anchor({ to, className, onClick, children, current }) {
+  return (
+    <a href={to} className={className} onClick={onClick} aria-current={current ? "page" : undefined}>
+      {children}
+    </a>
+  );
+}
+
+const linkClass =
+  "block rounded-md px-3 py-2 text-base font-medium no-underline text-ink-inverse " +
+  "hover:bg-inverse-raised hover:text-ink-inverse aria-[current=page]:text-ink-inverse-accent " +
+  "aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
+
 /**
- * Site header on the dark brand band. `links`: [{ href, label, current }].
- * Below md the links collapse behind a disclosure button (aria-expanded / aria-controls).
- * Plain <a> for now; T6 passes router links through `renderLink`.
+ * Site header on the dark brand band.
+ * - `links`: [{ to, label, end?, current? }]
+ * - `renderLink({ to, end, className, onClick, children, current })`: returns the link element.
+ *   The app passes router links; the default is a plain <a>.
+ * Below md the links collapse behind a disclosure button (aria-expanded / aria-controls); the
+ * menu closes after a link is chosen.
  */
-export function NavBar({ links = [], homeHref = "/", action, renderLink }) {
+export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const link = (l, className) =>
-    renderLink ? (
-      renderLink(l, className)
-    ) : (
-      <a href={l.href} aria-current={l.current ? "page" : undefined} className={className}>
-        {l.label}
-      </a>
-    );
-  const linkClass =
-    "block rounded-md px-3 py-2 text-base font-medium no-underline text-ink-inverse " +
-    "hover:bg-inverse-raised hover:text-ink-inverse aria-[current=page]:text-ink-inverse-accent " +
-    "aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8";
+  const close = () => setOpen(false);
+  const items = links.map((l) => (
+    <li key={l.to}>{renderLink({ ...l, className: linkClass, onClick: close, children: l.label })}</li>
+  ));
 
   return (
     <header className="on-inverse border-b border-inverse-raised">
@@ -33,16 +42,20 @@ export function NavBar({ links = [], homeHref = "/", action, renderLink }) {
         Skip to main content
       </a>
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 py-3 md:px-6">
-        <a href={homeHref} className="rounded-md no-underline">
-          <Logo inverse />
-          <span className="sr-only">, home</span>
-        </a>
+        {renderLink({
+          to: homeTo,
+          end: true,
+          className: "rounded-md no-underline",
+          onClick: close,
+          children: (
+            <>
+              <Logo inverse />
+              <span className="sr-only">, home</span>
+            </>
+          ),
+        })}
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {links.map((l) => (
-              <li key={l.href}>{link(l, linkClass)}</li>
-            ))}
-          </ul>
+          <ul className="flex items-center gap-1">{items}</ul>
         </nav>
         <div className="flex items-center gap-2">
           {action}
@@ -67,11 +80,7 @@ export function NavBar({ links = [], homeHref = "/", action, renderLink }) {
         aria-label="Main"
         className={cx("border-t border-inverse-raised px-4 pb-3 md:hidden", !open && "hidden")}
       >
-        <ul className="flex flex-col gap-1 pt-2">
-          {links.map((l) => (
-            <li key={l.href}>{link(l, linkClass)}</li>
-          ))}
-        </ul>
+        <ul className="flex flex-col gap-1 pt-2">{items}</ul>
       </nav>
     </header>
   );

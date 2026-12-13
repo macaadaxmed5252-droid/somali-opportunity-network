@@ -8,7 +8,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | ---- | --------------------------------------------------- | ----------- | ---------- |
 | T1   | Project foundation and official runtime integration | Complete    | 2026-12-13 |
 | T2   | Brand identity and design system                    | Complete    | 2026-12-13 |
-| T3   | Data schema, integrity test, first verified batch   | Not started | —          |
+| T3   | Application architecture and routing                | Complete    | 2026-12-13 |
+| T4   | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -47,13 +48,35 @@ Environment: Node v25.2.1 (the skill requires 22+), npm 11.6.2, git 2.51.2, Wind
 | Runtime still unchanged                         | `npm run verify:runtime`                       | 39/39 identical                                                                                                                   | console output                                                       | Passed           |
 | Screen-reader pass                              | NVDA / VoiceOver                               | —                                                                                                                                 | —                                                                    | Not tested (T13) |
 
+## T3 evidence
+
+Routes tested: `/`, `/opportunities`, `/opportunities/:id`, `/assistant`, `/saved`, `/how-it-works`, `/about`, `/design-system`, and unknown paths.
+
+| Requirement                           | Test                                                                   | Result                                                                                                                                    | Evidence                                    | Status                       |
+| ------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------- |
+| Lint / format                         | `npm run lint`, `format:check`                                         | clean                                                                                                                                     | exit 0                                      | Passed                       |
+| Production build                      | `npm run build`                                                        | 0 errors, 0 warnings; one chunk per page                                                                                                  | Vite output                                 | Passed                       |
+| Layer boundaries, no circular imports | `npm run check:imports`                                                | 42 files, layer rules respected, no cycles; probe files with a layer violation, a sibling-page import and a 2-file cycle → all 3 reported | console output                              | Passed                       |
+| All routes by direct URL (= refresh)  | `npm run check:routes -- http://localhost:4173` (vite preview of dist) | HTTP 200, correct `<h1>`, tab title, active nav, one `<h1>` per page                                                                      | console output                              | Passed                       |
+| Unknown routes                        | same: `/does-not-exist`, `/opportunities/a/b`                          | not-found page inside layout, no nav item current, `noindex`                                                                              | console output                              | Passed                       |
+| In-app navigation                     | same: click each header link + logo                                    | no full reload, URL and `<h1>` change, focus moves to `<h1>`                                                                              | console output                              | Passed                       |
+| History and reload                    | same                                                                   | back, forward, reload on a deep route                                                                                                     | console output                              | Passed                       |
+| Mobile menu                           | same at 390 px                                                         | opens, navigates, closes                                                                                                                  | console output                              | Passed                       |
+| Route-level error handling            | same, page chunk blocked                                               | "This page could not load" + reload, header still usable                                                                                  | console output                              | Passed                       |
+| Console errors                        | same                                                                   | none (errors, warnings, failed requests)                                                                                                  | console output                              | Passed                       |
+| Same route suite on dev server        | `check:routes -- http://localhost:5173`                                | 22/22                                                                                                                                     | console output                              | Passed                       |
+| Accessibility on every route          | `check:a11y` × 9 URLs                                                  | 0 axe violations (desktop, mobile, mobile menu; dialog on design-system), visible focus, no overflow, no external requests                | console output; `docs/screenshots/t3-*.png` | Passed                       |
+| Vercel rewrite for deep links         | deploy + curl                                                          | —                                                                                                                                         | —                                           | Not tested (deployment task) |
+
 ## Known issues and notes
 
 - `serve_site.mjs` prints "dist has no agent-manifest.json". This is expected until T8.
 - Spike files (`public/core/spike-store.js`, `public/spike-check.js`, `public/spike-actions.js`,
   `src/hooks/useSpikeStore.js` and the spike UI in `src/App.jsx`) prove the integration. They
   are removed in T5, when the real store replaces them.
-- `src/App.jsx` shows the design-system reference sheet until T6 adds routes and pages.
+- The design-system reference sheet moved to `/design-system` (not in navigation, `noindex`).
+- Unknown paths return HTTP 200 with the not-found page (a static SPA "soft 404"); the page sets `noindex`.
+- The official `serve_site.mjs` has no history fallback, so deep links are tested with `vite preview` / `vite dev`, which behave like the Vercel rewrite.
 - The build ships every Fontsource subset (woff2 + woff, ~0.8 MB on disk). Browsers download only the subsets a page needs (unicode-range), but the dist is larger; trimming subsets can be done in T13.
 - The `LICENSE` copyright line is a placeholder until the owner name is confirmed.
 - Unverified: Devpost rules and deadline (HTTP 403 to automated fetches).

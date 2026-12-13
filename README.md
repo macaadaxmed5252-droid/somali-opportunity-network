@@ -7,12 +7,12 @@ education opportunities: scholarships, free courses, technology programs and pro
 resources. It publishes an agent network that runs in the visitor's browser on the official
 [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime.
 
-> Status: **in development**. T1 (foundation and runtime integration) and T2 (design system) are done. See
+> Status: **in development**. T1 (foundation and runtime integration), T2 (design system) and T3 (routing) are done. See
 > [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md).
 
 ## Requirements
 
-- Node.js 22 or newer (the official `agentify-website` scripts require it)
+- Node.js 22.22 or newer (React Router 8 requires it; the official scripts need 22+)
 - npm
 - For the official build/serve/check scripts: a clone of `agentic-web` next to this folder
   (`../agentic-web-reference/`)
@@ -28,7 +28,12 @@ npm run format:check   # Prettier check
 npm run verify:runtime # check public/runtime/ is byte-identical to the pinned upstream runtime
 npm run check:contrast # WCAG contrast of every design-token pair
 npm run check:tokens   # UI code uses design tokens only
-npm run check:a11y -- http://127.0.0.1:8090/   # axe-core + keyboard checks on a served build
+npm run check:imports  # layer boundaries and circular imports
+
+# browser checks against a served build with a history fallback
+npx vite preview --port 4173 --strictPort
+npm run check:routes -- http://localhost:4173
+npm run check:a11y -- http://localhost:4173/opportunities
 
 # serve the production build with the official static server
 node ../agentic-web-reference/skills/agentify-website/scripts/serve_site.mjs dist --port 8090
@@ -45,6 +50,7 @@ node ../agentic-web-reference/skills/agentify-website/scripts/serve_site.mjs dis
 | `scripts/verify-runtime.mjs` | Runtime integrity check                                                  |
 | `src/styles/tokens.css`      | Design tokens (see `docs/DESIGN_SYSTEM.md`)                              |
 | `src/components/ui/`         | Design-system primitives                                                 |
+| `src/app/router.jsx`         | All routes (see `docs/FILE_STRUCTURE.md`)                                |
 | `docs/`                      | Overview, architecture, specification version, design system, progress   |
 | `vercel.json`                | Hosting headers (draft)                                                  |
 

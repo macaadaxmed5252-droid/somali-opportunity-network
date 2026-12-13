@@ -176,40 +176,53 @@ const fonts = await evaluate(`[
 const usedFamilies = await evaluate(
   `[...document.fonts].filter(f => f.status === "loaded").map(f => f.family.replace(/"/g, ""))`,
 );
+// Browsers download a font only when the page uses it, so require only the families in use.
+const inUse = await evaluate(`(() => {
+  const stacks = new Set([...document.querySelectorAll("body *")].map((el) => getComputedStyle(el).fontFamily.split(",")[0].replace(/"/g, "").trim()));
+  return [...stacks];
+})()`);
 for (const [family, ok] of fonts) {
+  const used = inUse.includes(family);
   const loaded = ok && usedFamilies.includes(family);
-  console.log(`  font ${family}: ${loaded ? "loaded" : "NOT loaded"}`);
-  if (!loaded) problems.push(`font not loaded: ${family}`);
+  console.log(`  font ${family}: ${!used ? "not used on this page" : loaded ? "loaded" : "NOT loaded"}`);
+  if (used && !loaded) problems.push(`font in use but not loaded: ${family}`);
 }
 await runAxe("desktop");
 await checkFocus("desktop", 40);
-await screenshot("t2-design-system-desktop.png", true);
+const slug = new URL(url).pathname.replace(/^\/|\/$/g, "").replace(/\//g, "-") || "home";
+await screenshot(`${slug}-desktop.png`, true);
 
-console.log("Dialog");
-await evaluate(
-  `[...document.querySelectorAll("button")].find(b => b.textContent.includes("Open confirmation dialog")).focus(); true`,
+// The dialog test runs only where the page has the demo dialog (the design-system page).
+const hasDialog = await evaluate(
+  `[...document.querySelectorAll("button")].some(b => b.textContent.includes("Open confirmation dialog"))`,
 );
-await key("Enter");
-await sleep(300);
-const dialogState = await evaluate(
-  `({ open: !!document.querySelector("dialog[open]"), focus: document.activeElement?.tagName.toLowerCase(), focusText: document.activeElement?.textContent })`,
-);
-console.log(`  open: ${dialogState.open}, focus on <${dialogState.focus}> "${dialogState.focusText}"`);
-if (!dialogState.open || dialogState.focus !== "h2")
-  problems.push("dialog did not open with focus on its heading");
-await runAxe("dialog open");
-await send("Page.captureScreenshot", { format: "png" }).then(({ data }) => {
-  if (shotsDir) writeFileSync(join(shotsDir, "t2-dialog.png"), Buffer.from(data, "base64"));
-});
-if (shotsDir) console.log(`  screenshot: ${join(shotsDir, "t2-dialog.png")}`);
-await key("Escape");
-await sleep(200);
-const afterClose = await evaluate(
-  `({ open: !!document.querySelector("dialog[open]"), focusText: document.activeElement?.textContent })`,
-);
-console.log(`  after Escape: open=${afterClose.open}, focus returned to "${afterClose.focusText}"`);
-if (afterClose.open || !afterClose.focusText?.includes("Open confirmation dialog"))
-  problems.push("dialog did not close or return focus");
+if (hasDialog) {
+  console.log("Dialog");
+  await evaluate(
+    `[...document.querySelectorAll("button")].find(b => b.textContent.includes("Open confirmation dialog")).focus(); true`,
+  );
+  await key("Enter");
+  await sleep(300);
+  const dialogState = await evaluate(
+    `({ open: !!document.querySelector("dialog[open]"), focus: document.activeElement?.tagName.toLowerCase(), focusText: document.activeElement?.textContent })`,
+  );
+  console.log(`  open: ${dialogState.open}, focus on <${dialogState.focus}> "${dialogState.focusText}"`);
+  if (!dialogState.open || dialogState.focus !== "h2")
+    problems.push("dialog did not open with focus on its heading");
+  await runAxe("dialog open");
+  await send("Page.captureScreenshot", { format: "png" }).then(({ data }) => {
+    if (shotsDir) writeFileSync(join(shotsDir, `${slug}-dialog.png`), Buffer.from(data, "base64"));
+  });
+  if (shotsDir) console.log(`  screenshot: ${join(shotsDir, `${slug}-dialog.png`)}`);
+  await key("Escape");
+  await sleep(200);
+  const afterClose = await evaluate(
+    `({ open: !!document.querySelector("dialog[open]"), focusText: document.activeElement?.textContent })`,
+  );
+  console.log(`  after Escape: open=${afterClose.open}, focus returned to "${afterClose.focusText}"`);
+  if (afterClose.open || !afterClose.focusText?.includes("Open confirmation dialog"))
+    problems.push("dialog did not close or return focus");
+}
 
 console.log("Mobile 390 px");
 await send("Emulation.setDeviceMetricsOverride", {
@@ -225,7 +238,7 @@ const overflow = await evaluate(
 );
 console.log(`  horizontal overflow: ${overflow}px`);
 if (overflow > 0) problems.push(`mobile: page is ${overflow}px wider than the viewport`);
-await screenshot("t2-design-system-mobile.png", true);
+await screenshot(`${slug}-mobile.png`, true);
 await evaluate(`document.querySelector('header button[aria-expanded]').click(); true`);
 await sleep(200);
 const menu = await evaluate(
@@ -240,7 +253,7 @@ await send("Emulation.setDeviceMetricsOverride", {
   deviceScaleFactor: 2,
   mobile: true,
 });
-await screenshot("t2-mobile-menu.png", false);
+await screenshot(`${slug}-mobile-menu.png`, false);
 
 console.log(`External requests: ${external.size ? [...external].join(", ") : "none"}`);
 if (external.size) problems.push(`requests left the origin: ${[...external].join(", ")}`);

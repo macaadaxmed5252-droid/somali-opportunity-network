@@ -1,21 +1,11 @@
 import { useEffect, useState } from "react";
-import { Card, NavBar, Spinner } from "./components/ui";
-import { DesignSystemPreview } from "./design-system/DesignSystemPreview.jsx";
-import { useSpikeStore } from "./hooks/useSpikeStore.js";
-import { importPublicModule } from "./lib/publicModule.js";
+import { Card, Spinner } from "../components/ui";
+import { useSpikeStore } from "../hooks/useSpikeStore.js";
+import { importPublicModule } from "../lib/publicModule.js";
 
-// Until T6 adds the router and real pages, the app shows the design-system reference sheet
-// (T2) and the T1 integration check, which stays until the real store replaces it in T5.
-
-const previewLinks = [
-  { href: "#logo", label: "Logo" },
-  { href: "#colour", label: "Colour" },
-  { href: "#type", label: "Type" },
-  { href: "#components", label: "Components" },
-  { href: "#integration", label: "Integration" },
-];
-
-function IntegrationCheck() {
+// T1 integration check: React, a public page script and the runtime share one store instance,
+// and the official runtime loads. Removed when the real store replaces the spike (T5).
+export function IntegrationCheck() {
   const { store, state, error } = useSpikeStore();
   const [runtime, setRuntime] = useState({ status: "loading" });
 
@@ -66,19 +56,5 @@ function IntegrationCheck() {
         </Card>
       </div>
     </section>
-  );
-}
-
-export default function App() {
-  return (
-    <>
-      <NavBar links={previewLinks} />
-      <main id="main">
-        <DesignSystemPreview />
-        <div className="mx-auto max-w-content px-4 md:px-6">
-          <IntegrationCheck />
-        </div>
-      </main>
-    </>
   );
 }
