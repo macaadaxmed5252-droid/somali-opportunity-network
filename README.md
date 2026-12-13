@@ -7,7 +7,7 @@ education opportunities: scholarships, free courses, technology programs and pro
 resources. It publishes an agent network that runs in the visitor's browser on the official
 [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime.
 
-> Status: **in development**. T1 (foundation and runtime integration), T2 (design system), T3 (routing), T4 (responsive frontend), T5 (shared state) and T6 (verified opportunity dataset, see `docs/DATA_SOURCES.md`) are done. See
+> Status: **in development**. T1 (foundation and runtime integration), T2 (design system), T3 (routing), T4 (responsive frontend), T5 (shared state), T6 (verified opportunity dataset, see `docs/DATA_SOURCES.md`) and T7 (website actions, see `docs/WEBSITE_ACTIONS.md`) are done. See
 > [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md).
 
 ## Requirements
@@ -37,6 +37,7 @@ npx vite preview --port 4173 --strictPort
 npm run check:routes -- http://localhost:4173
 npm run check:pages -- http://localhost:4173
 npm run check:state -- http://localhost:4173
+npm run check:actions -- http://localhost:4173
 npm run check:a11y -- http://localhost:4173/opportunities
 
 # serve the production build with the official static server

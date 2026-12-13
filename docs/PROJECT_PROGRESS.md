@@ -12,7 +12,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T4   | Complete responsive frontend                        | Complete    | 2026-12-13 |
 | T5   | Shared application state and data flow              | Complete    | 2026-12-13 |
 | T6   | Verified education opportunity dataset              | Complete    | 2026-12-13 |
-| T7   | (next, awaiting the task brief)                     | Not started | —          |
+| T7   | Real website actions and capability registration    | Complete    | 2026-12-13 |
+| T8   | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -120,13 +121,28 @@ Details in `docs/DATA_SOURCES.md`.
 | Site works on the real data                                                                          | `check:pages` (fixture + live section), `check:state`, `check:routes`, `check:a11y` | 71/71, 23/23, 22/22, 0 violations              | Passed |
 | Unit tests / lint / build                                                                            | `npm test`, `npm run lint`, `npm run build`                                         | 44/44, clean, 0 warnings                       | Passed |
 
+## T7 evidence
+
+Details in `docs/WEBSITE_ACTIONS.md`.
+
+| Requirement                                                              | Test                                                                                                               | Result                                                                               | Status |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------ |
+| Official skill and runtime inspected                                     | `site_actions.md`, `templates/site-actions.js`, `runtime/actions.js`, `action-transport.js`, `runner.js`, MVP spec | names kept (runtime adds `website_`), schema subset, effects, receipts, output check | Passed |
+| Five real actions, schemas, output formats, effects                      | `npm test` (`siteActions.test.mjs`, 14 tests)                                                                      | 4 `read` + 1 `write`, all `local-only`, `outputSchema` on each                       | Passed |
+| Tests catch real bugs                                                    | 8 deliberate bugs                                                                                                  | each failed the suite; files restored                                                | Passed |
+| Callable through the documented integration                              | `check:actions` (manifest → `loadActionModule` → `buildToolTable` → `dispatchToolCall`)                            | 23/23 on vite preview                                                                | Passed |
+| Reads never mutate; save needs the visitor's approval                    | `npm test`, `check:actions`                                                                                        | unchanged state after reads; decline/Escape write nothing; approve saves once        | Passed |
+| Security: validation, injection, no URL args, known ids, no private data | `npm test`, `check:actions`                                                                                        | all covered                                                                          | Passed |
+| Earlier behaviour unchanged                                              | `check:pages`, `check:state`, `check:routes`, `check:a11y`                                                         | see the final run below                                                              | Passed |
+
 ## Known issues and notes
 
 - The live dataset has 12 verified records (`docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
 - `npm run validate:data` uses today's date: it will fail after the CS50x term ends (2027-06-30) and when records pass 180 days (2027-06-11). That is intended: re-verify, then update.
 - The assistant workspace has no agents yet: replies, status, results, sources and permissions are labelled placeholders.
 
-- `serve_site.mjs` prints "dist has no agent-manifest.json". This is expected until T8.
+- `public/agent-manifest.json` (T7) has the `actions` registration but `networks: []`: the agent networks come in a later task.
+- Website writes: the pinned runtime asks only before `irreversible` actions, while the specification asks before writes too. The site's own approval dialog closes that gap for `save_opportunity` (`docs/WEBSITE_ACTIONS.md` §4).
 - The T1 spike files were removed in T5; the real store (`public/core/opportunity-store.js`) replaced them.
 - The design-system reference sheet moved to `/design-system` (not in navigation, `noindex`).
 - Unknown paths return HTTP 200 with the not-found page (a static SPA "soft 404"); the page sets `noindex`.

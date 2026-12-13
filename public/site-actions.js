@@ -1,0 +1,605 @@
+// Registers this website's operations with the agent runtime (agentify-website workflow).
+//
+// agent-manifest.json loads this module through "actions.module"; only the names in
+// "actions.agentTools" become model tools, called website_<name>. Every action wraps the
+// shared store the page itself uses, imported by the same URL as the page
+// ("/core/opportunity-store.js", no ?v= query), so the assistant and the page follow one set
+// of rules and see one state. No business rule is copied here: this file only describes the
+// actions, shapes their results for the model and, for the one write, asks the visitor.
+//
+// Security: every argument is checked by the runtime against the schema (ids are an enum of
+// the real catalogue) and again by the store. No action takes a URL or fetches anything:
+// the only request is the store's own same-origin data file. Reads change nothing.
+// docs/WEBSITE_ACTIONS.md describes each action.
+import { store } from "./core/opportunity-store.js";
+import { requestApproval } from "./core/action-approval.js";
+
+const MAX_RESULTS = 25;
+const DEFAULT_RESULTS = 10;
+
+const CATEGORY_LABELS = {
+  scholarship: "Scholarship",
+  course: "Free online course",
+  tech_program: "Technology learning program",
+  resource: "Programming resource",
+};
+const SOMALIA = {
+  explicit: ["named", "The official source names Somalia as eligible."],
+  all_countries: ["all_countries", "The official source says applicants from any country may apply."],
+  not_stated: ["not_stated", "The official source does not say whether applicants from Somalia can apply."],
+  excluded: ["excluded", "The official source excludes applicants from Somalia."],
+};
+const COST_LABELS = {
+  free: "Free",
+  funded: "Fully funded",
+  partial: "Partly funded",
+  paid: "Paid",
+  free_with_paid_certificate: "Free to learn; the certificate is paid",
+  not_stated: "Cost not stated",
+};
+const CERTIFICATE_LABELS = {
+  free: "Free certificate",
+  paid: "Paid certificate",
+  none: "No certificate",
+  not_applicable: "Not applicable",
+  unknown: "Not stated",
+};
+const DEADLINE_LABELS = {
+  rolling: "Rolling: apply any time",
+  none: "No deadline: start any time",
+  varies: "Varies by programme",
+  not_announced: "Next deadline not announced",
+  closed: "Closed for this round",
+  not_stated: "Deadline not stated",
+};
+
+const DAY = 24 * 60 * 60 * 1000;
+const dateLabel = (iso) =>
+  new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
+const daysBetween = (from, to) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
+
+// ------------------------------------------------------------------ result shapes
+// Results leave out unknown values instead of sending null: the runtime checks every result
+// against the action's outputSchema, and a missing key is the plain way to say "not stated".
+const compact = (object) =>
+  Object.fromEntries(Object.entries(object).filter(([, v]) => v !== null && v !== undefined));
+
+function deadlineFor(deadline, today) {
+  const out = {
+    kind: deadline.type,
+    date: deadline.date,
+    date_label: null,
+    days_left: null,
+    status: "no_date",
+    text: "",
+  };
+  if (deadline.date) out.date_label = dateLabel(deadline.date);
+  if (deadline.type === "fixed") {
+    const left = daysBetween(today, deadline.date);
+    out.status = left < 0 ? "closed" : "open";
+    out.days_left = left < 0 ? null : left;
+    out.text = left < 0 ? `Closed on ${out.date_label}` : `Closes ${out.date_label} (${left} days left)`;
+  } else {
+    out.status = deadline.type === "closed" ? "closed" : "no_date";
+    out.text = DEADLINE_LABELS[deadline.type] ?? DEADLINE_LABELS.not_stated;
+  }
+  if (deadline.note) out.note = deadline.note;
+  return compact(out);
+}
+
+function somaliaFor(record) {
+  const [status, meaning] = SOMALIA[record.somaliaEligibility.grade] ?? SOMALIA.not_stated;
+  const out = { status, meaning };
+  if (record.somaliaEligibility.quote) out.evidence = record.somaliaEligibility.quote;
+  if (record.somaliaEligibility.sourceUrl) out.evidence_source = record.somaliaEligibility.sourceUrl;
+  return out;
+}
+
+/** The short form used in lists. */
+function summaryOf(record, today) {
+  return {
+    id: record.id,
+    title: record.title,
+    provider: record.provider,
+    category: record.category,
+    category_label: CATEGORY_LABELS[record.category],
+    summary: record.summary,
+    somalia_eligibility: somaliaFor(record),
+    cost: COST_LABELS[record.cost.type],
+    certificate: CERTIFICATE_LABELS[record.cost.certificate] ?? CERTIFICATE_LABELS.unknown,
+    deadline: deadlineFor(record.deadline, today),
+    level: record.level,
+    verified_on: record.verifiedOn,
+    page: `/opportunities/${record.id}`,
+    saved: store.isSaved(record.id),
+  };
+}
+
+/** Everything the detail page shows. */
+function detailsOf(record, today) {
+  return compact({
+    ...summaryOf(record, today),
+    description: record.description,
+    eligibility: record.eligibility ?? "Not published by the provider.",
+    cost_details: compact({
+      type: record.cost.type,
+      label: COST_LABELS[record.cost.type],
+      certificate: record.cost.certificate,
+      certificate_label: CERTIFICATE_LABELS[record.cost.certificate] ?? CERTIFICATE_LABELS.unknown,
+      note: record.cost.note,
+    }),
+    mode: record.mode ?? "Not stated",
+    duration: record.duration ?? "Not stated",
+    language: record.language.length ? record.language.join(", ") : "Not stated",
+    notes: record.notes,
+    tags: record.tags,
+    official_url: record.officialUrl,
+    sources: record.sources.map((s) => s.url),
+    verification: `Checked against the official source on ${record.verifiedOn}. Details can change: confirm on the provider's site before applying.`,
+  });
+}
+
+const today = () => store.getState().today;
+// The store refuses by returning {ok: false, reason, field}; keep exactly that shape.
+const refusal = (result) => ({ ok: false, reason: result.reason, field: result.field });
+
+// ------------------------------------------------------------------ operations
+
+async function ready() {
+  const loaded = await store.load();
+  return loaded.ok
+    ? null
+    : { ok: false, reason: "The opportunity data could not be loaded.", field: "records" };
+}
+
+const badLimit = (limit) => !Number.isInteger(limit) || limit < 1 || limit > MAX_RESULTS;
+
+export async function searchOpportunities({ query, category = "", limit = DEFAULT_RESULTS }) {
+  if (badLimit(limit))
+    return { ok: false, reason: `limit must be a whole number from 1 to ${MAX_RESULTS}.`, field: "limit" };
+  if (typeof query !== "string" || !query.trim())
+    return { ok: false, reason: "Give the words to search for.", field: "query" };
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const result = store.search({ q: query, category });
+  if (!result.ok) return refusal({ ...result, field: result.field === "q" ? "query" : result.field });
+  const day = today();
+  return compact({
+    ok: true,
+    today: day,
+    query: result.filters.q,
+    category: result.filters.category || null,
+    count: result.items.length,
+    shown: Math.min(result.items.length, limit),
+    total_records: result.total,
+    results: result.items.slice(0, limit).map((r) => summaryOf(r, day.date)),
+  });
+}
+
+export async function filterOpportunities({
+  category = "",
+  somalia_eligibility = "",
+  cost = "",
+  open_only = false,
+  sort = "deadline",
+  limit = DEFAULT_RESULTS,
+}) {
+  if (badLimit(limit))
+    return { ok: false, reason: `limit must be a whole number from 1 to ${MAX_RESULTS}.`, field: "limit" };
+  if (typeof open_only !== "boolean")
+    return { ok: false, reason: "open_only must be true or false.", field: "open_only" };
+  if (!["deadline", "verified", "title"].includes(sort))
+    return { ok: false, reason: "sort must be deadline, verified or title.", field: "sort" };
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const result = store.search({
+    category,
+    eligibility: somalia_eligibility,
+    cost,
+    deadline: open_only ? "open" : "",
+    sort,
+  });
+  if (!result.ok) {
+    const field = { eligibility: "somalia_eligibility", deadline: "open_only" }[result.field] ?? result.field;
+    return refusal({ ...result, field });
+  }
+  const day = today();
+  return {
+    ok: true,
+    today: day,
+    filters: compact({
+      category: category || null,
+      somalia_eligibility: somalia_eligibility || null,
+      cost: cost || null,
+      open_only,
+      sort,
+    }),
+    count: result.items.length,
+    shown: Math.min(result.items.length, limit),
+    total_records: result.total,
+    results: result.items.slice(0, limit).map((r) => summaryOf(r, day.date)),
+  };
+}
+
+export async function getOpportunityDetails({ id }) {
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const result = store.getOpportunity(id);
+  if (!result.ok) return refusal(result);
+  const day = today();
+  return { ok: true, today: day, opportunity: detailsOf(result.opportunity, day.date) };
+}
+
+export async function compareOpportunities({ ids }) {
+  if (!Array.isArray(ids) || ids.length < 2 || ids.length > 4 || new Set(ids).size !== ids.length)
+    return { ok: false, reason: "Give 2 to 4 different opportunity ids.", field: "ids" };
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const records = [];
+  for (const id of ids) {
+    const result = store.getOpportunity(id);
+    if (!result.ok) return refusal(result);
+    records.push(result.opportunity);
+  }
+  const day = today();
+  const rows = records.map((r) => {
+    const s = summaryOf(r, day.date);
+    return compact({
+      id: s.id,
+      title: s.title,
+      provider: s.provider,
+      category: s.category_label,
+      somalia_eligibility: s.somalia_eligibility.status,
+      cost: s.cost,
+      certificate: s.certificate,
+      deadline: s.deadline.text,
+      deadline_status: s.deadline.status,
+      days_left: s.deadline.days_left,
+      level: s.level,
+      mode: r.mode ?? "Not stated",
+      duration: r.duration ?? "Not stated",
+      verified_on: s.verified_on,
+      official_url: r.officialUrl,
+      saved: s.saved,
+    });
+  });
+  const same = (key) => new Set(rows.map((row) => JSON.stringify(row[key]))).size === 1;
+  const fields = [
+    "category",
+    "somalia_eligibility",
+    "cost",
+    "certificate",
+    "deadline",
+    "level",
+    "mode",
+    "duration",
+  ];
+  return {
+    ok: true,
+    today: day,
+    opportunities: rows,
+    same_in_all: fields.filter(same),
+    different: fields.filter((f) => !same(f)),
+  };
+}
+
+/**
+ * Saves one opportunity to the visitor's saved list, after the visitor approves it in the
+ * page's dialog. Already saved: nothing to approve, nothing changes.
+ */
+export async function saveOpportunity({ id }, context = {}) {
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const check = store.checkSave(id);
+  if (!check.ok) return refusal(check);
+  const record = store.getOpportunity(id).opportunity;
+  if (check.alreadySaved)
+    return {
+      ok: true,
+      changed: false,
+      id,
+      title: record.title,
+      saved: true,
+      note: "It was already in the saved list.",
+    };
+  const answer = await requestApproval(
+    {
+      action: "save_opportunity",
+      origin: globalThis.location?.origin ?? null,
+      title: "Save this opportunity?",
+      approveLabel: "Save it",
+      declineLabel: "Don't save",
+      summary: `The assistant asks to add "${record.title}" to your saved list on this site. You can remove it at any time on the Saved page.`,
+      details: [
+        { label: "Opportunity", value: record.title },
+        { label: "Provider", value: record.provider },
+        { label: "Saved in", value: "This browser only" },
+      ],
+      arguments: { id },
+    },
+    context.signal,
+  );
+  if (!answer.approved) return { ok: false, reason: answer.reason, field: "approval", declined: true };
+  // State may have changed while the dialog was open: save() runs the same check again.
+  const result = store.save(id);
+  if (!result.ok) return refusal(result);
+  return {
+    ok: true,
+    changed: result.changed,
+    id,
+    title: record.title,
+    saved: true,
+    saved_count: result.saved.ids.length,
+    persisted: result.persisted !== false,
+    note: result.changed
+      ? "Saved. The visitor can see it on the Saved page."
+      : "It was already in the saved list.",
+  };
+}
+
+// ------------------------------------------------------------------ definitions
+
+const LIMIT = {
+  type: "integer",
+  minimum: 1,
+  maximum: MAX_RESULTS,
+  description: `How many results to return, 1 to ${MAX_RESULTS}. Default ${DEFAULT_RESULTS}.`,
+};
+const CATEGORY = {
+  type: "string",
+  enum: Object.keys(CATEGORY_LABELS),
+  description:
+    "Optional. scholarship, course (free online course), tech_program (technology learning program) or resource (programming resource).",
+};
+// Output schemas: the runtime checks every result against them and rejects any key they do
+// not list, so they are the exact output format. A refusal is {ok: false, reason, field}.
+const str = { type: "string" };
+const strs = { type: "array", items: str };
+const bool = { type: "boolean" };
+const count = { type: "integer", minimum: 0 };
+const obj = (properties, required = []) => ({ type: "object", properties, required });
+const RESULT = (properties) =>
+  obj({ ok: bool, reason: str, field: str, declined: bool, ...properties }, ["ok"]);
+const TODAY = obj({ date: str, label: str }, ["date", "label"]);
+const DEADLINE = obj(
+  {
+    kind: str,
+    date: str,
+    date_label: str,
+    days_left: count,
+    status: { type: "string", enum: ["open", "closed", "no_date"] },
+    text: str,
+    note: str,
+  },
+  ["kind", "status", "text"],
+);
+const SOMALIA_OUT = obj(
+  {
+    status: { type: "string", enum: ["named", "all_countries", "not_stated", "excluded"] },
+    meaning: str,
+    evidence: str,
+    evidence_source: str,
+  },
+  ["status", "meaning"],
+);
+const SUMMARY_FIELDS = {
+  id: str,
+  title: str,
+  provider: str,
+  category: str,
+  category_label: str,
+  summary: str,
+  somalia_eligibility: SOMALIA_OUT,
+  cost: str,
+  certificate: str,
+  deadline: DEADLINE,
+  level: strs,
+  verified_on: str,
+  page: str,
+  saved: bool,
+};
+const SUMMARY = obj(SUMMARY_FIELDS, Object.keys(SUMMARY_FIELDS));
+const DETAILS = obj(
+  {
+    ...SUMMARY_FIELDS,
+    description: str,
+    eligibility: str,
+    cost_details: obj({ type: str, label: str, certificate: str, certificate_label: str, note: str }, [
+      "type",
+      "label",
+    ]),
+    mode: str,
+    duration: str,
+    language: str,
+    notes: str,
+    tags: strs,
+    official_url: str,
+    sources: strs,
+    verification: str,
+  },
+  [...Object.keys(SUMMARY_FIELDS), "description", "eligibility", "official_url", "sources", "verification"],
+);
+const RESULTS = { type: "array", maxItems: MAX_RESULTS, items: SUMMARY };
+const COMPARE_ROW = obj(
+  {
+    id: str,
+    title: str,
+    provider: str,
+    category: str,
+    somalia_eligibility: str,
+    cost: str,
+    certificate: str,
+    deadline: str,
+    deadline_status: str,
+    days_left: count,
+    level: strs,
+    mode: str,
+    duration: str,
+    verified_on: str,
+    official_url: str,
+    saved: bool,
+  },
+  ["id", "title", "somalia_eligibility", "cost", "deadline", "deadline_status", "official_url", "saved"],
+);
+const OUTPUT = {
+  search_opportunities: RESULT({
+    today: TODAY,
+    query: str,
+    category: str,
+    count,
+    shown: count,
+    total_records: count,
+    results: RESULTS,
+  }),
+  filter_opportunities: RESULT({
+    today: TODAY,
+    filters: obj({ category: str, somalia_eligibility: str, cost: str, open_only: bool, sort: str }),
+    count,
+    shown: count,
+    total_records: count,
+    results: RESULTS,
+  }),
+  get_opportunity_details: RESULT({ today: TODAY, opportunity: DETAILS }),
+  compare_opportunities: RESULT({
+    today: TODAY,
+    opportunities: { type: "array", minItems: 2, maxItems: 4, items: COMPARE_ROW },
+    same_in_all: strs,
+    different: strs,
+  }),
+  save_opportunity: RESULT({
+    changed: bool,
+    id: str,
+    title: str,
+    saved: bool,
+    saved_count: count,
+    persisted: bool,
+    note: str,
+  }),
+};
+
+/** The action definitions, with id enums built from the loaded catalogue. */
+export function actionDefinitions(ids) {
+  const ID = {
+    type: "string",
+    enum: ids,
+    description: "An opportunity id from website_search_opportunities or website_filter_opportunities.",
+  };
+  return [
+    {
+      name: "search_opportunities",
+      description:
+        "Search the site's verified education opportunities (scholarships, free courses, technology programs, programming resources) by words such as a subject, provider or level. Returns up to `limit` matches, best first, with today's date, each one's Somalia eligibility status, cost, certificate, deadline and whether the visitor saved it. Changes nothing. Call it when the visitor describes what they are looking for. It only searches this site's records; it does not search the web.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["query"],
+        properties: {
+          query: {
+            type: "string",
+            minLength: 1,
+            maxLength: 100,
+            description: 'The words to search for, from the visitor\'s request, such as "computer science".',
+          },
+          category: CATEGORY,
+          limit: LIMIT,
+        },
+      },
+      outputSchema: OUTPUT.search_opportunities,
+      execute: searchOpportunities,
+    },
+    {
+      name: "filter_opportunities",
+      description:
+        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names Somalia or accepts all countries), cost (no_cost = free or funded) and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Call it when the visitor asks for a kind of opportunity rather than particular words; with no filters it lists everything.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          category: CATEGORY,
+          somalia_eligibility: {
+            type: "string",
+            enum: ["confirmed", "not_stated"],
+            description:
+              "Optional. confirmed: Somalia named or all countries accepted. not_stated: the source does not say.",
+          },
+          cost: { type: "string", enum: ["no_cost"], description: "Optional. no_cost: free or funded only." },
+          open_only: {
+            type: "boolean",
+            description: "Optional. true leaves out closed rounds and passed deadlines.",
+          },
+          sort: {
+            type: "string",
+            enum: ["deadline", "verified", "title"],
+            description:
+              "Optional. deadline (soonest open first, the default), verified (most recently checked) or title.",
+          },
+          limit: LIMIT,
+        },
+      },
+      outputSchema: OUTPUT.filter_opportunities,
+      execute: filterOpportunities,
+    },
+    {
+      name: "get_opportunity_details",
+      description:
+        "Get everything the site knows about one opportunity: description, eligibility, Somalia evidence with its source, cost and certificate, deadline with days left, level, format, duration, notes, official link, sources and verification date. Changes nothing. Call it before answering detailed questions about one opportunity, with an id from a search or filter result.",
+      effect: "read",
+      inputSchema: { type: "object", additionalProperties: false, required: ["id"], properties: { id: ID } },
+      outputSchema: OUTPUT.get_opportunity_details,
+      execute: getOpportunityDetails,
+    },
+    {
+      name: "compare_opportunities",
+      description:
+        "Compare 2 to 4 different opportunities side by side: Somalia eligibility, cost, certificate, deadline and days left, level, format, duration and verification date, plus which of these are the same in all and which differ. Changes nothing. Call it when the visitor asks which of several options suits them, with ids from earlier results.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["ids"],
+        properties: {
+          ids: {
+            type: "array",
+            minItems: 2,
+            maxItems: 4,
+            items: ID,
+            description: "2 to 4 different opportunity ids.",
+          },
+        },
+      },
+      outputSchema: OUTPUT.compare_opportunities,
+      execute: compareOpportunities,
+    },
+    {
+      name: "save_opportunity",
+      description:
+        "Add one opportunity to the visitor's saved list in this browser. Call it only when the visitor asks to save it. The page first asks the visitor to approve; if they do not, nothing is saved and the result says so (declined: true) — do not ask again in the same turn. Saving one already saved changes nothing. It does not apply to the opportunity or contact the provider.",
+      effect: "write",
+      timeoutMs: 120000,
+      inputSchema: { type: "object", additionalProperties: false, required: ["id"], properties: { id: ID } },
+      outputSchema: OUTPUT.save_opportunity,
+      execute: saveOpportunity,
+    },
+  ];
+}
+
+/**
+ * Registers every action. Waits for the catalogue first, so each id argument is an enum of
+ * the real, verified ids and the model cannot name an opportunity that does not exist.
+ */
+export async function registerActions(actions) {
+  const loaded = await store.load();
+  if (!loaded.ok)
+    throw new Error("The opportunity data could not be loaded, so no website actions were registered.");
+  const ids = store.getSnapshot().records.items.map((r) => r.id);
+  for (const definition of actionDefinitions(ids)) actions.register(definition);
+}

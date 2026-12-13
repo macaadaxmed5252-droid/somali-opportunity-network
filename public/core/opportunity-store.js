@@ -304,14 +304,25 @@ export function createOpportunityStore({
     // ------------------------------------------------------------- saved list (writes)
 
     /** Adds a record to the saved list. Saving it again changes nothing (changed: false). */
-    save(id) {
+    /**
+     * The whole check save() runs first, changing nothing: a refusal, or {ok: true,
+     * alreadySaved}. The website action calls it before asking the visitor to approve.
+     */
+    checkSave(id) {
       if (!isId(id)) return refuse("The id must be a lowercase slug such as demo-python-beginners.", "id");
       const notReady = requireRecords();
       if (notReady) return notReady;
       if (!byId.has(id)) return refuse(`No opportunity has the id ${id}, so it cannot be saved.`, "id");
-      if (snapshot.saved.ids.includes(id)) return savedReceipt({ changed: false, note: "Already saved." });
+      if (snapshot.saved.ids.includes(id)) return { ok: true, alreadySaved: true };
       if (snapshot.saved.ids.length >= MAX_SAVED)
         return refuse(`The saved list is full (${MAX_SAVED}). Remove something first.`, "id");
+      return { ok: true, alreadySaved: false };
+    },
+
+    save(id) {
+      const check = store.checkSave(id);
+      if (!check.ok) return check;
+      if (check.alreadySaved) return savedReceipt({ changed: false, note: "Already saved." });
       const persisted = setSaved([id, ...snapshot.saved.ids]);
       return savedReceipt({ changed: true, persisted });
     },

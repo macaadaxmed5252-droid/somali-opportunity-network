@@ -168,18 +168,14 @@ way. The data file is also untrusted:
 - every record is checked against the data schema (`opportunity-schema.js`, T6); unknown fields are refused, and only `verified` records are shown (`demo` ones only from a demonstration file);
 - a file of the wrong shape (or invalid JSON) puts the store in the `error` state.
 
-## 5. For the website actions (later task)
+## 5. The website actions (T7)
 
-The future `public/site-actions.js` must:
-
-- `import { store } from "/core/opportunity-store.js"` (this exact URL);
-- wrap `getState`, `search`, `getOpportunity`, `listSaved`, `save`, `remove` and
-  `clearSaved` without copying their rules;
-- give `clearSaved` the effect `irreversible`.
-
-`scripts/check-state.mjs` already runs this pattern through the runtime's own
-`loadActionModule` and `ActionRegistry.execute`, using a test fixture served by the
-DevTools protocol, so nothing test-only is deployed.
+`public/site-actions.js` imports `./core/opportunity-store.js`, which resolves to the same
+URL as the page's `/core/opportunity-store.js`, and wraps `getState`, `search`,
+`getOpportunity`, `isSaved`, `checkSave` and `save` without copying their rules.
+`checkSave(id)` is the read-only check that `save` runs first, used before the visitor is
+asked to approve. `search` also accepts `deadline: "open"`. See `WEBSITE_ACTIONS.md`;
+`check:actions` proves the shared instance in the browser.
 
 ## 6. Tests
 

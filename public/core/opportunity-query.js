@@ -15,6 +15,8 @@ export const RECORD_STATUSES = ["demo", "verified"];
 export const SORTS = ["relevance", "deadline", "verified", "title"];
 export const ELIGIBILITY_FILTERS = ["confirmed", "not_stated"];
 export const COST_FILTERS = ["no_cost"];
+// "open": leaves out opportunities whose round is closed or whose fixed deadline has passed.
+export const DEADLINE_FILTERS = ["open"];
 export const MAX_QUERY_LENGTH = 100;
 
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -33,10 +35,10 @@ export const daysBetween = (fromIso, toIso) =>
 export function normalizeFilters(input = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     return { ok: false, reason: "Search options must be an object.", field: "filters" };
-  const allowed = ["q", "category", "sort", "eligibility", "cost"];
+  const allowed = ["q", "category", "sort", "eligibility", "cost", "deadline"];
   const extra = Object.keys(input).find((k) => !allowed.includes(k));
   if (extra) return { ok: false, reason: `Unknown search option: ${extra}.`, field: extra };
-  const { q = "", category = "", sort = "relevance", eligibility = "", cost = "" } = input;
+  const { q = "", category = "", sort = "relevance", eligibility = "", cost = "", deadline = "" } = input;
   if (typeof q !== "string") return { ok: false, reason: "The search text must be text.", field: "q" };
   const query = q.replace(/\s+/g, " ").trim();
   if (query.length > MAX_QUERY_LENGTH)
@@ -57,7 +59,13 @@ export function normalizeFilters(input = {}) {
     };
   if (cost !== "" && !COST_FILTERS.includes(cost))
     return { ok: false, reason: `Cost filter must be one of: ${COST_FILTERS.join(", ")}.`, field: "cost" };
-  return { ok: true, filters: { q: query, category, sort, eligibility, cost } };
+  if (deadline !== "" && !DEADLINE_FILTERS.includes(deadline))
+    return {
+      ok: false,
+      reason: `Deadline filter must be one of: ${DEADLINE_FILTERS.join(", ")}.`,
+      field: "deadline",
+    };
+  return { ok: true, filters: { q: query, category, sort, eligibility, cost, deadline } };
 }
 
 // ------------------------------------------------------------------ search and sort
@@ -113,7 +121,8 @@ export function isClosed(record, today) {
 export function queryOpportunities(records, filters, today) {
   const scored = records
     .map((record, index) => ({ record, index, score: scoreRecord(record, filters.q) }))
-    .filter(({ record, score }) => score > 0 && matchesFilters(record, filters));
+    .filter(({ record, score }) => score > 0 && matchesFilters(record, filters))
+    .filter(({ record }) => filters.deadline !== "open" || !isClosed(record, today));
   const byTitle = (a, b) => a.record.title.localeCompare(b.record.title, "en");
   const compare = {
     relevance: (a, b) => b.score - a.score || a.index - b.index,

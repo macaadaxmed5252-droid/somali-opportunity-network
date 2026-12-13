@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Outlet, ScrollRestoration } from "react-router";
+import { ActionApprovalDialog } from "../components/layout/ActionApprovalDialog.jsx";
 import { RouteProgress } from "../components/layout/RouteProgress.jsx";
 import { SiteFooter } from "../components/layout/SiteFooter.jsx";
 import { SiteHeader } from "../components/layout/SiteHeader.jsx";
@@ -18,6 +19,7 @@ export function RootLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <ActionApprovalDialog />
       <ScrollRestoration />
     </div>
   );
