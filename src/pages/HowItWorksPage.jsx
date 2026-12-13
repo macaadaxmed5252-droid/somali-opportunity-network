@@ -1,14 +1,33 @@
-import { Alert, Card } from "../components/ui";
+import { Link } from "react-router";
+import { Badge, Card } from "../components/ui";
+import { EligibilityBadge } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
+import { ELIGIBILITY_GRADES } from "../config/opportunities.js";
 
-const sections = [
+// What a visitor can rely on today, and what is still being built. Kept in step with
+// docs/PROJECT_PROGRESS.md.
+const STATUS = [
+  { feature: "Browse, search, filter and sort opportunities", status: "Works", tone: "success" },
+  { feature: "Save opportunities in this browser", status: "Works", tone: "success" },
+  {
+    feature: "Opportunity records",
+    status: "Demonstration only",
+    tone: "accent",
+    note: "Fictional examples until verified records are published.",
+  },
+  { feature: "Assistant replies", status: "Not connected yet", tone: "neutral" },
+  { feature: "Website actions for agents", status: "Not connected yet", tone: "neutral" },
+  { feature: "Help from partner websites", status: "Not connected yet", tone: "neutral" },
+];
+
+const PARTS = [
   {
     title: "Verified records",
     text: "Each opportunity links to the provider's official page, lists its sources and shows the date it was last checked. When a fact such as a deadline or country eligibility is not published, we show it as not stated.",
   },
   {
     title: "Two cooperating agents",
-    text: "An Opportunity Concierge understands your request and hands the research to an Opportunity Researcher, which searches the records through this website's own actions.",
+    text: "An Opportunity Concierge understands your request and hands the research to an Opportunity Researcher, which searches the records through this website's own published actions.",
   },
   {
     title: "Your key, your browser",
@@ -20,6 +39,14 @@ const sections = [
   },
 ];
 
+const CHECKS = [
+  "Find the opportunity on the provider's own website, not on a third-party list.",
+  "Record each fact (cost, deadline, level, eligibility) with the page it came from.",
+  "Quote the exact eligibility wording, and grade it: Somalia named, all countries, not stated, or excluded.",
+  "Date the check, and show that date on the record.",
+  "Remove or correct records when the official page changes or the opportunity closes.",
+];
+
 export default function HowItWorksPage() {
   return (
     <>
@@ -27,23 +54,91 @@ export default function HowItWorksPage() {
         title="How it works"
         lead="An open agentic website: verified data, a published agent network, and the browser you already use."
       />
-      <PageBody className="flex flex-col gap-6">
-        <Alert tone="warning" title="Being built">
-          The assistant and partner connections described here are not live yet.
-        </Alert>
-        <ol className="grid gap-4 md:grid-cols-2">
-          {sections.map(({ title, text }, i) => (
-            <li key={title}>
-              <Card as="section" className="h-full" aria-labelledby={`how-${i}`}>
-                <p className="font-mono text-sm text-ink-accent">0{i + 1}</p>
-                <h2 id={`how-${i}`} className="mt-1 text-xl">
-                  {title}
-                </h2>
-                <p className="mt-2 text-sm">{text}</p>
-              </Card>
-            </li>
-          ))}
-        </ol>
+      <PageBody className="flex flex-col gap-14">
+        <section aria-labelledby="today-title">
+          <h2 id="today-title" className="text-2xl">
+            What works today
+          </h2>
+          <p className="mt-2 max-w-prose text-ink-muted">
+            This site is being built in stages. This list shows exactly what is working now.
+          </p>
+          <div className="mt-4 overflow-x-auto rounded-md border border-line bg-surface">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Feature status</caption>
+              <thead className="border-b border-line bg-sunken">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold text-ink-strong">
+                    Feature
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-ink-strong">
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {STATUS.map((row) => (
+                  <tr key={row.feature} className="border-b border-line last:border-b-0">
+                    <th scope="row" className="px-4 py-3 font-normal">
+                      {row.feature}
+                      {row.note && <span className="block text-ink-muted">{row.note}</span>}
+                    </th>
+                    <td className="px-4 py-3 align-top">
+                      <Badge tone={row.tone}>{row.status}</Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="parts-title">
+          <h2 id="parts-title" className="text-2xl">
+            The four parts
+          </h2>
+          <ol className="mt-4 grid gap-4 md:grid-cols-2">
+            {PARTS.map(({ title, text }, i) => (
+              <li key={title}>
+                <Card className="h-full">
+                  <p className="font-mono text-sm text-ink-accent">0{i + 1}</p>
+                  <h3 className="mt-1 text-xl">{title}</h3>
+                  <p className="mt-2 text-sm">{text}</p>
+                </Card>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="checks-title" className="grid gap-8 lg:grid-cols-2">
+          <div>
+            <h2 id="checks-title" className="text-2xl">
+              How a record is checked
+            </h2>
+            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5">
+              {CHECKS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h2 className="text-2xl">What the eligibility labels mean</h2>
+            <dl className="mt-4 flex flex-col gap-4">
+              {Object.entries(ELIGIBILITY_GRADES).map(([grade, info]) => (
+                <div key={grade} className="flex flex-col gap-1">
+                  <dt>
+                    <EligibilityBadge grade={grade} />
+                  </dt>
+                  <dd className="text-sm">{info.description}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <p className="max-w-prose text-sm text-ink-muted">
+          Want the details? <Link to="/about">Read about the project</Link>, or{" "}
+          <Link to="/opportunities">start browsing</Link>.
+        </p>
       </PageBody>
     </>
   );

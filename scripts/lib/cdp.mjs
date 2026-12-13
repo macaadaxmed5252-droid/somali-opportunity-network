@@ -1,0 +1,154 @@
+// Minimal headless-Chrome driver over the DevTools protocol (no dependencies), shared by the
+// browser test scripts. Records console errors/warnings, exceptions, failed requests and
+// HTTP errors in `problems` unless `quiet` is set.
+
+import { spawn } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function launch() {
+  const chromePath = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
+  const port = 9800 + Math.floor(Math.random() * 150);
+  const chrome = spawn(
+    chromePath,
+    [
+      "--headless=new",
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`,
+      "--no-first-run",
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
+  let target;
+  for (let i = 0; i < 60 && !target; i++) {
+    try {
+      target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
+    } catch {
+      await sleep(200);
+    }
+  }
+  if (!target) throw new Error("Chrome did not start");
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+
+  let seq = 0;
+  const pending = new Map();
+  const listeners = new Set();
+  const page = { problems: [], quiet: false, requests: [] };
+  ws.addEventListener("message", (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.id && pending.has(msg.id)) return (pending.get(msg.id)(msg), pending.delete(msg.id));
+    for (const l of [...listeners]) l(msg);
+    if (msg.method === "Network.requestWillBeSent") page.requests.push(msg.params.request.url);
+    if (page.quiet) return;
+    const p = msg.params;
+    if (msg.method === "Runtime.exceptionThrown")
+      page.problems.push(`exception: ${p.exceptionDetails.exception?.description}`);
+    if (msg.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(p.type))
+      page.problems.push(`console.${p.type}: ${p.args.map((a) => a.value ?? a.description).join(" ")}`);
+    if (msg.method === "Log.entryAdded" && ["error", "warning"].includes(p.entry.level))
+      page.problems.push(`log.${p.entry.level}: ${p.entry.text}`);
+    if (msg.method === "Network.loadingFailed" && !p.canceled)
+      page.problems.push(`request failed: ${p.errorText}`);
+    if (msg.method === "Network.responseReceived" && p.response.status >= 400)
+      page.problems.push(`HTTP ${p.response.status} ${p.response.url}`);
+  });
+
+  page.send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = ++seq;
+      pending.set(id, (m) =>
+        m.error ? reject(new Error(`${method}: ${m.error.message}`)) : resolve(m.result),
+      );
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  page.evaluate = async (expression) => {
+    const r = await page.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails)
+      throw new Error(
+        `${r.exceptionDetails.exception?.description || "evaluate failed"}\n  in: ${expression.slice(0, 200)}`,
+      );
+    return r.result.value;
+  };
+  page.waitFor = async (expression, timeout = 8000) => {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) {
+      if (await page.evaluate(expression)) return true;
+      await sleep(50);
+    }
+    return false;
+  };
+  const nextLoad = () =>
+    new Promise((r) => {
+      const l = (m) => m.method === "Page.loadEventFired" && (listeners.delete(l), r());
+      listeners.add(l);
+    });
+  page.goto = async (url) => {
+    const loaded = nextLoad();
+    await page.send("Page.navigate", { url });
+    await loaded;
+  };
+  page.reload = async () => {
+    const loaded = nextLoad();
+    await page.send("Page.reload");
+    await loaded;
+  };
+  page.key = async (key, { shift = false, text } = {}) => {
+    const codes = { Enter: 13, Tab: 9, Escape: 27, ArrowRight: 39, ArrowLeft: 37, ArrowDown: 40, " ": 32 };
+    const base = {
+      key,
+      code: key === " " ? "Space" : key,
+      windowsVirtualKeyCode: codes[key],
+      modifiers: shift ? 8 : 0,
+    };
+    await page.send("Input.dispatchKeyEvent", {
+      type: "keyDown",
+      ...base,
+      text: text ?? (key === "Enter" ? "\r" : key === " " ? " " : undefined),
+    });
+    await page.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+  };
+  page.type = (text) => page.send("Input.insertText", { text });
+  page.viewport = (width, height, mobile = false) =>
+    page.send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: mobile ? 2 : 1,
+      mobile,
+    });
+  page.close = () => {
+    ws.close();
+    chrome.kill();
+  };
+
+  await page.send("Page.enable");
+  await page.send("Runtime.enable");
+  await page.send("Log.enable");
+  await page.send("Network.enable");
+  return page;
+}
+
+/** Collects pass/fail lines and prints a summary. */
+export function reporter() {
+  const results = [];
+  return {
+    check(name, ok, detail = "") {
+      results.push({ name, ok });
+      console.log(`${ok ? "pass" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
+    },
+    section: (title) => console.log(`\n${title}`),
+    finish() {
+      const failed = results.filter((r) => !r.ok).length;
+      console.log(
+        failed
+          ? `\nFAILED: ${failed} of ${results.length} checks`
+          : `\nOK: all ${results.length} checks passed`,
+      );
+      return failed ? 1 : 0;
+    },
+  };
+}

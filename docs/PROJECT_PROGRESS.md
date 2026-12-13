@@ -9,7 +9,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T1   | Project foundation and official runtime integration | Complete    | 2026-12-13 |
 | T2   | Brand identity and design system                    | Complete    | 2026-12-13 |
 | T3   | Application architecture and routing                | Complete    | 2026-12-13 |
-| T4   | (next, awaiting the task brief)                     | Not started | —          |
+| T4   | Complete responsive frontend                        | Complete    | 2026-12-13 |
+| T5   | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -68,7 +69,28 @@ Routes tested: `/`, `/opportunities`, `/opportunities/:id`, `/assistant`, `/save
 | Accessibility on every route          | `check:a11y` × 9 URLs                                                  | 0 axe violations (desktop, mobile, mobile menu; dialog on design-system), visible focus, no overflow, no external requests                | console output; `docs/screenshots/t3-*.png` | Passed                       |
 | Vercel rewrite for deep links         | deploy + curl                                                          | —                                                                                                                                         | —                                           | Not tested (deployment task) |
 
+## T4 evidence
+
+Pages: landing, discovery, detail, assistant workspace, saved, how it works, about. Details in `docs/USER_INTERFACE.md`.
+
+| Requirement                                                                                                                           | Test                                                | Result                                                          | Status |
+| ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- | ------ |
+| Lint / format                                                                                                                         | `npm run lint`, `format:check`                      | clean                                                           | Passed |
+| Production build                                                                                                                      | `npm run build`                                     | 0 errors, 0 warnings; records in their own chunk                | Passed |
+| Query logic + demo-record rules                                                                                                       | `npm test`                                          | 8/8                                                             | Passed |
+| Layer boundaries                                                                                                                      | `check:imports`                                     | new `components/opportunity` layer; no violations or cycles     | Passed |
+| Page behaviour (forms, filters, sorting, keyboard, empty / loading / error + retry, saved list, assistant input, honest placeholders) | `check:pages` on vite preview and on the dev server | 67/67, repeated runs                                            | Passed |
+| Desktop / tablet / mobile: heading order, no horizontal overflow                                                                      | `check:pages` at 1280, 768, 390 px                  | all 7 pages pass                                                | Passed |
+| Accessibility                                                                                                                         | `check:a11y` × 11 URLs                              | 0 axe violations (desktop, mobile, menu, dialog), visible focus | Passed |
+| WCAG contrast review                                                                                                                  | `check:contrast`                                    | 49/49 pairs, including the new T4 pairs                         | Passed |
+| Tokens only / brand palette                                                                                                           | `check:tokens`                                      | pass                                                            | Passed |
+| Routing still intact                                                                                                                  | `check:routes`                                      | 22/22                                                           | Passed |
+| Console errors / other-origin requests                                                                                                | `check:pages`, `check:a11y`                         | none                                                            | Passed |
+
 ## Known issues and notes
+
+- All opportunity records are fictional demonstration records (clearly labelled) until verified data is added.
+- The assistant workspace has no agents yet: replies, status, results, sources and permissions are labelled placeholders.
 
 - `serve_site.mjs` prints "dist has no agent-manifest.json". This is expected until T8.
 - Spike files (`public/core/spike-store.js`, `public/spike-check.js`, `public/spike-actions.js`,

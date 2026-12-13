@@ -83,3 +83,29 @@ export function SelectField({ label, hint, error, required, options, className, 
     </FieldShell>
   );
 }
+
+/** Multi-line text input with the same label, hint and error wiring as TextField. */
+export function TextAreaField({ label, hint, error, required, className, id: idProp, rows = 3, ...props }) {
+  const autoId = useId();
+  const id = idProp || autoId;
+  return (
+    <FieldShell id={id} label={label} hint={hint} error={error} required={required}>
+      {({ describedBy, invalid }) => (
+        <textarea
+          id={id}
+          rows={rows}
+          required={required}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          className={cx(
+            control,
+            "resize-y py-2.5",
+            invalid ? "border-danger" : "border-line-strong",
+            className,
+          )}
+          {...props}
+        />
+      )}
+    </FieldShell>
+  );
+}

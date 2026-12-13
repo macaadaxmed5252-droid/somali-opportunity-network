@@ -5,7 +5,7 @@ export { Button } from "./Button.jsx";
 export { buttonClasses } from "./buttonStyles.js";
 export { Card } from "./Card.jsx";
 export { EmptyState } from "./EmptyState.jsx";
-export { SelectField, TextField } from "./Field.jsx";
+export { SelectField, TextAreaField, TextField } from "./Field.jsx";
 export { Modal } from "./Modal.jsx";
 export { NavBar } from "./NavBar.jsx";
 export { Skeleton, Spinner } from "./Spinner.jsx";

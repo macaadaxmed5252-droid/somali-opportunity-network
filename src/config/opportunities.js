@@ -1,0 +1,78 @@
+// Vocabulary for opportunity records: categories, eligibility grades, cost and deadline types,
+// sort options. Plain data shared by services, components and pages.
+
+export const CATEGORIES = [
+  {
+    id: "scholarship",
+    label: "Scholarship",
+    plural: "Scholarships",
+    description: "Funding for undergraduate and postgraduate study.",
+  },
+  {
+    id: "course",
+    label: "Free course",
+    plural: "Free courses",
+    description: "Online courses you can take at no cost.",
+  },
+  {
+    id: "tech_program",
+    label: "Tech program",
+    plural: "Tech programs",
+    description: "Structured technology training and bootcamps.",
+  },
+  {
+    id: "resource",
+    label: "Programming resource",
+    plural: "Programming resources",
+    description: "Documentation, practice platforms and learning paths.",
+  },
+];
+
+export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
+
+// How strongly the published source supports applicants from Somalia.
+export const ELIGIBILITY_GRADES = {
+  explicit: {
+    label: "Somalia named",
+    description: "The official source names Somalia as an eligible country.",
+  },
+  all_countries: {
+    label: "Open to all countries",
+    description: "The official source says applicants from any country may apply.",
+  },
+  not_stated: {
+    label: "Eligibility not stated",
+    description: "The official source does not say whether applicants from Somalia can apply.",
+  },
+  excluded: {
+    label: "Somalia excluded",
+    description: "The official source excludes applicants from Somalia.",
+  },
+};
+
+export const COST_TYPES = {
+  free: "Free",
+  funded: "Fully funded",
+  partial: "Partly funded",
+  paid: "Paid",
+  free_with_paid_certificate: "Free (paid certificate optional)",
+  not_stated: "Cost not stated",
+};
+
+export const SORT_OPTIONS = [
+  { value: "relevance", label: "Best match" },
+  { value: "deadline", label: "Deadline (soonest first)" },
+  { value: "verified", label: "Recently verified" },
+  { value: "title", label: "Title (A–Z)" },
+];
+
+export const ELIGIBILITY_FILTERS = [
+  { value: "", label: "Any eligibility" },
+  { value: "confirmed", label: "Confirmed for Somalia" },
+  { value: "not_stated", label: "Not stated" },
+];
+
+export const COST_FILTERS = [
+  { value: "", label: "Any cost" },
+  { value: "no_cost", label: "Free or funded" },
+];

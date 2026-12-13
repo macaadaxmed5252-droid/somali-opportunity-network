@@ -117,6 +117,16 @@ const load = async () => {
   const loaded = new Promise((r) => listeners.push((m) => m.method === "Page.loadEventFired" && r()));
   await send("Page.navigate", { url });
   await loaded;
+  // Pages load their data after the document: wait until no loading status is left, then
+  // for the fonts that content uses.
+  for (let i = 0; i < 100; i++) {
+    const busy = await evaluate(
+      `[...document.querySelectorAll('[role="status"]')].some(el => /^Loading/.test(el.textContent.trim()))`,
+    );
+    if (!busy) break;
+    await sleep(50);
+  }
+  await sleep(100);
   await evaluate("document.fonts.ready.then(() => true)");
   await sleep(300);
 };
