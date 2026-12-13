@@ -7,7 +7,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | Task | Name                                                | Status      | Date       |
 | ---- | --------------------------------------------------- | ----------- | ---------- |
 | T1   | Project foundation and official runtime integration | Complete    | 2026-12-13 |
-| T2   | Design tokens, fonts, logo, layout                  | Not started | —          |
+| T2   | Brand identity and design system                    | Complete    | 2026-12-13 |
+| T3   | Data schema, integrity test, first verified batch   | Not started | —          |
 
 ## T1 evidence
 
@@ -29,12 +30,30 @@ Environment: Node v25.2.1 (the skill requires 22+), npm 11.6.2, git 2.51.2, Wind
 | Vercel headers                       | deploy + curl                                                                                                                | —                                                                                                                                                      | —                                                                               | Not tested (T14) |
 | Secrets                              | scan of tracked files + `.gitignore` check                                                                                   | no secrets. `.env*` ignored, only `.env.example` tracked                                                                                               | see T1 report                                                                   | Passed           |
 
+## T2 evidence
+
+| Requirement                                     | Test                                           | Result                                                                                                                            | Evidence                                                             | Status           |
+| ----------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------- |
+| Lint                                            | `npm run lint`                                 | clean                                                                                                                             | exit 0                                                               | Passed           |
+| Build                                           | `npm run build`                                | 0 errors, 0 warnings                                                                                                              | Vite output                                                          | Passed           |
+| Contrast (WCAG AA)                              | `npm run check:contrast`                       | 42/42 pairs pass                                                                                                                  | console output                                                       | Passed           |
+| Tokens only, no default palette                 | `npm run check:tokens`                         | 52 colour tokens; no raw colours in `src/`; built CSS has no oklch/default palette. Probe file with 7 violations → all 7 reported | console output                                                       | Passed           |
+| axe-core (WCAG 2.0/2.1/2.2 A+AA, best practice) | `npm run check:a11y -- http://127.0.0.1:8090/` | 0 violations at desktop, dialog open, mobile, mobile menu open                                                                    | console output                                                       | Passed           |
+| Keyboard focus visible                          | same (Tab through 24 stops)                    | every stop has a ≥2 px outline                                                                                                    | console output                                                       | Passed           |
+| Dialog focus                                    | same                                           | opens with focus on heading; Escape closes; focus returns to trigger                                                              | console output                                                       | Passed           |
+| Responsive                                      | same at 390 px                                 | no horizontal overflow; menu opens (aria-expanded=true, 5 links)                                                                  | `docs/screenshots/t2-design-system-mobile.png`, `t2-mobile-menu.png` | Passed           |
+| Self-hosted fonts, no third-party requests      | same                                           | 3 families loaded; external requests: none                                                                                        | console output                                                       | Passed           |
+| Logo and favicon                                | visual review at 16/32/64/128 px               | legible on light and dark                                                                                                         | `docs/screenshots/t2-logo-sheet.png`                                 | Passed           |
+| Runtime still unchanged                         | `npm run verify:runtime`                       | 39/39 identical                                                                                                                   | console output                                                       | Passed           |
+| Screen-reader pass                              | NVDA / VoiceOver                               | —                                                                                                                                 | —                                                                    | Not tested (T13) |
+
 ## Known issues and notes
 
 - `serve_site.mjs` prints "dist has no agent-manifest.json". This is expected until T8.
 - Spike files (`public/core/spike-store.js`, `public/spike-check.js`, `public/spike-actions.js`,
   `src/hooks/useSpikeStore.js` and the spike UI in `src/App.jsx`) prove the integration. They
   are removed in T5, when the real store replaces them.
-- `public/favicon.svg` is a placeholder until the logo (T2).
+- `src/App.jsx` shows the design-system reference sheet until T6 adds routes and pages.
+- The build ships every Fontsource subset (woff2 + woff, ~0.8 MB on disk). Browsers download only the subsets a page needs (unicode-range), but the dist is larger; trimming subsets can be done in T13.
 - The `LICENSE` copyright line is a placeholder until the owner name is confirmed.
 - Unverified: Devpost rules and deadline (HTTP 403 to automated fetches).

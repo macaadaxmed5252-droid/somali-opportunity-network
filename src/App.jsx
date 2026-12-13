@@ -1,9 +1,21 @@
 import { useEffect, useState } from "react";
+import { Card, NavBar, Spinner } from "./components/ui";
+import { DesignSystemPreview } from "./design-system/DesignSystemPreview.jsx";
 import { useSpikeStore } from "./hooks/useSpikeStore.js";
 import { importPublicModule } from "./lib/publicModule.js";
 
-// T1 integration spike page. Replaced by the real layout and routes from T2 onward.
-export default function App() {
+// Until T6 adds the router and real pages, the app shows the design-system reference sheet
+// (T2) and the T1 integration check, which stays until the real store replaces it in T5.
+
+const previewLinks = [
+  { href: "#logo", label: "Logo" },
+  { href: "#colour", label: "Colour" },
+  { href: "#type", label: "Type" },
+  { href: "#components", label: "Components" },
+  { href: "#integration", label: "Integration" },
+];
+
+function IntegrationCheck() {
   const { store, state, error } = useSpikeStore();
   const [runtime, setRuntime] = useState({ status: "loading" });
 
@@ -14,42 +26,59 @@ export default function App() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-2xl p-8 font-sans text-gray-900">
-      <h1 className="text-2xl font-semibold">Somali Opportunity Network</h1>
-      <p className="mt-1 text-sm text-gray-600">T1 integration spike, not the product UI.</p>
+    <section aria-labelledby="integration" className="border-t border-line py-10">
+      <h2 id="integration" className="text-2xl">
+        Integration check (T1)
+      </h2>
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <Card>
+          <h3 className="text-lg">Shared store</h3>
+          {error && <p role="alert">Store failed to load: {String(error)}</p>}
+          {!store && !error && <Spinner label="Loading store" />}
+          {store && (
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-ink-muted">Instance id</dt>
+              <dd data-testid="store-id" className="font-mono">
+                {store.id}
+              </dd>
+              <dt className="text-ink-muted">Count</dt>
+              <dd data-testid="store-count" className="font-mono">
+                {state?.count}
+              </dd>
+            </dl>
+          )}
+          <button
+            type="button"
+            className="mt-3 rounded-md border border-line-strong px-3 py-1 text-sm text-ink-strong hover:bg-sunken"
+            disabled={!store}
+            onClick={() => store.increment()}
+          >
+            + Add one
+          </button>
+        </Card>
+        <Card>
+          <h3 className="text-lg">Official runtime</h3>
+          <p data-testid="runtime-status" className="mt-2 text-sm">
+            {runtime.status}
+          </p>
+          {runtime.exports && <p className="text-xs text-ink-muted">Exports: {runtime.exports}</p>}
+          {runtime.message && <p role="alert">{runtime.message}</p>}
+        </Card>
+      </div>
+    </section>
+  );
+}
 
-      <section className="mt-6 rounded border border-gray-300 p-4" aria-labelledby="store-heading">
-        <h2 id="store-heading" className="font-medium">
-          Shared store (public/core/spike-store.js)
-        </h2>
-        {error && <p role="alert">Store failed to load: {String(error)}</p>}
-        {!store && !error && <p>Loading store…</p>}
-        {store && (
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            <dt>Instance id</dt>
-            <dd data-testid="store-id">{store.id}</dd>
-            <dt>Count</dt>
-            <dd data-testid="store-count">{state?.count}</dd>
-          </dl>
-        )}
-        <button
-          type="button"
-          className="mt-3 rounded border border-gray-400 px-3 py-1"
-          disabled={!store}
-          onClick={() => store.increment()}
-        >
-          + Add one
-        </button>
-      </section>
-
-      <section className="mt-6 rounded border border-gray-300 p-4" aria-labelledby="runtime-heading">
-        <h2 id="runtime-heading" className="font-medium">
-          Official runtime (public/runtime/index.js)
-        </h2>
-        <p data-testid="runtime-status">{runtime.status}</p>
-        {runtime.exports && <p className="text-sm">Exports: {runtime.exports}</p>}
-        {runtime.message && <p role="alert">{runtime.message}</p>}
-      </section>
-    </main>
+export default function App() {
+  return (
+    <>
+      <NavBar links={previewLinks} />
+      <main id="main">
+        <DesignSystemPreview />
+        <div className="mx-auto max-w-content px-4 md:px-6">
+          <IntegrationCheck />
+        </div>
+      </main>
+    </>
   );
 }

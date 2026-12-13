@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+/* Self-hosted fonts (Fontsource, SIL Open Font License 1.1). No external font CDN. */
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@import "./styles/tokens.css";
+@import "./styles/base.css";

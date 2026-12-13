@@ -7,7 +7,7 @@ education opportunities: scholarships, free courses, technology programs and pro
 resources. It publishes an agent network that runs in the visitor's browser on the official
 [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime.
 
-> Status: **in development**. T1 (foundation and runtime integration) is done. See
+> Status: **in development**. T1 (foundation and runtime integration) and T2 (design system) are done. See
 > [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md).
 
 ## Requirements
@@ -26,6 +26,9 @@ npm run build          # production build into dist/
 npm run lint           # ESLint
 npm run format:check   # Prettier check
 npm run verify:runtime # check public/runtime/ is byte-identical to the pinned upstream runtime
+npm run check:contrast # WCAG contrast of every design-token pair
+npm run check:tokens   # UI code uses design tokens only
+npm run check:a11y -- http://127.0.0.1:8090/   # axe-core + keyboard checks on a served build
 
 # serve the production build with the official static server
 node ../agentic-web-reference/skills/agentify-website/scripts/serve_site.mjs dist --port 8090
@@ -40,7 +43,9 @@ node ../agentic-web-reference/skills/agentify-website/scripts/serve_site.mjs dis
 | `public/runtime/`            | Official browser runtime, **copied unchanged** (see `runtime.lock.json`) |
 | `public/core/`               | Shared store, one instance for React and the agent actions               |
 | `scripts/verify-runtime.mjs` | Runtime integrity check                                                  |
-| `docs/`                      | Overview, architecture, specification version, progress                  |
+| `src/styles/tokens.css`      | Design tokens (see `docs/DESIGN_SYSTEM.md`)                              |
+| `src/components/ui/`         | Design-system primitives                                                 |
+| `docs/`                      | Overview, architecture, specification version, design system, progress   |
 | `vercel.json`                | Hosting headers (draft)                                                  |
 
 ## Privacy and keys
