@@ -233,7 +233,7 @@ check("loading state while records download", sawLoading);
 
 // Error state: the records chunk fails, then "Try again" recovers.
 page.quiet = true;
-await page.send("Network.setBlockedURLs", { urls: ["*demoOpportunities*"] });
+await page.send("Network.setBlockedURLs", { urls: ["*opportunities.json*"] });
 await goto(base + "/opportunities");
 const errShown = await waitFor(
   `document.querySelector('[role="alert"]')?.textContent.includes("Opportunities could not load")`,
@@ -308,7 +308,7 @@ check(
   await evaluate(`document.body.textContent.includes("not a valid opportunity address")`),
 );
 page.quiet = true;
-await page.send("Network.setBlockedURLs", { urls: ["*demoOpportunities*"] });
+await page.send("Network.setBlockedURLs", { urls: ["*opportunities.json*"] });
 await goto(base + "/opportunities/demo-python-beginners");
 const detailErr = await waitFor(
   `document.querySelector("main h1")?.textContent.trim() === "This opportunity could not load"`,

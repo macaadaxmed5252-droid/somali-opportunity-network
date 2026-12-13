@@ -4,15 +4,10 @@ import { Bookmark, RotateCcw, Trash2 } from "lucide-react";
 import { Alert, Button, buttonClasses, EmptyState, Modal, Spinner } from "../components/ui";
 import { DemoNotice, OpportunityCard } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
-import { useAsync } from "../hooks/useAsync.js";
-import { saved, useSavedIds } from "../hooks/useSaved.js";
-import { getOpportunitiesByIds } from "../services/opportunityService.js";
+import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 
-function SavedList({ ids, onClear }) {
-  const key = ids.join(",");
-  const { status, data, retry } = useAsync(() => getOpportunitiesByIds(ids), [key]);
-
-  if (status === "loading" && !data) return <Spinner label="Loading saved opportunities" />;
+function SavedList({ store, status, notice, retry, onClear }) {
+  if (status === "loading") return <Spinner label="Loading saved opportunities" />;
   if (status === "error")
     return (
       <Alert
@@ -27,8 +22,8 @@ function SavedList({ ids, onClear }) {
         Your saved list is still stored in this browser. Check your connection, then try again.
       </Alert>
     );
-  const { items, notice } = data;
-  const missing = ids.length - items.length;
+  const { items, missingIds } = store.listSaved();
+  const missing = missingIds.length;
   return (
     <>
       <DemoNotice notice={items.some((r) => r.status !== "verified") ? notice : null} className="mb-6" />
@@ -46,7 +41,14 @@ function SavedList({ ids, onClear }) {
           title={`${missing} saved ${missing === 1 ? "item is" : "items are"} no longer listed`}
           className="mb-4"
         >
-          They may have been removed after a check.
+          They may have been removed after a check.{" "}
+          <button
+            type="button"
+            className="font-medium text-action underline"
+            onClick={() => store.removeMissing()}
+          >
+            Remove {missing === 1 ? "it" : "them"} from the list
+          </button>
         </Alert>
       )}
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -69,7 +71,10 @@ function focusHeading() {
 }
 
 export default function SavedPage() {
-  const ids = useSavedIds();
+  const { store, snapshot, status, retry } = useOpportunityStore();
+  // Saved ids come from browser storage, so they are known as soon as the store module loads,
+  // before the records arrive.
+  const ids = snapshot?.saved.ids ?? null;
   const [confirming, setConfirming] = useState(false);
   return (
     <>
@@ -78,7 +83,23 @@ export default function SavedPage() {
         lead="Opportunities you save are kept in this browser only. They are not sent anywhere and no account is needed."
       />
       <PageBody>
-        {ids.length === 0 ? (
+        {ids === null ? (
+          status === "error" ? (
+            <Alert
+              tone="error"
+              title="Saved opportunities could not load"
+              action={
+                <Button variant="secondary" icon={RotateCcw} onClick={retry}>
+                  Try again
+                </Button>
+              }
+            >
+              Check your connection, then try again.
+            </Alert>
+          ) : (
+            <Spinner label="Loading saved opportunities" />
+          )
+        ) : ids.length === 0 ? (
           <EmptyState
             icon={Bookmark}
             title="Nothing saved yet"
@@ -91,7 +112,13 @@ export default function SavedPage() {
             Use the Save button on any opportunity to keep it here and come back to it later.
           </EmptyState>
         ) : (
-          <SavedList ids={ids} onClear={() => setConfirming(true)} />
+          <SavedList
+            store={store}
+            status={status}
+            notice={snapshot.records.notice}
+            retry={retry}
+            onClear={() => setConfirming(true)}
+          />
         )}
         <Modal
           open={confirming}
@@ -107,7 +134,7 @@ export default function SavedPage() {
                 variant="danger"
                 onClick={() => {
                   setConfirming(false);
-                  saved.clear();
+                  store.clearSaved();
                   requestAnimationFrame(focusHeading);
                 }}
               >

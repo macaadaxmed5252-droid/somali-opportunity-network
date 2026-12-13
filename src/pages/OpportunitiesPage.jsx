@@ -7,9 +7,8 @@ import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { CATEGORIES, COST_FILTERS, ELIGIBILITY_FILTERS, SORT_OPTIONS } from "../config/opportunities.js";
 import { cx } from "../lib/cx.js";
 import { todayIso } from "../lib/dates.js";
-import { useAsync } from "../hooks/useAsync.js";
-import { listOpportunities } from "../services/opportunityService.js";
-import { filtersToParams, hasActiveFilters, readFilters } from "../services/opportunityQuery.js";
+import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { filtersToParams, hasActiveFilters, readFilters } from "../services/opportunityFilters.js";
 
 // Category choice as a radio group styled as pills: one choice, arrow keys move between them.
 function CategoryFilter({ value, onChange }) {
@@ -115,8 +114,13 @@ function Results({ state, filters, onClear }) {
 export default function OpportunitiesPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  const key = new URLSearchParams(filtersToParams(filters)).toString();
-  const state = useAsync(() => listOpportunities(filters), [key]);
+  const { store, snapshot, status, retry } = useOpportunityStore();
+  // A pure, synchronous search of the current snapshot. The page re-renders only when its URL
+  // or the store changes, so no manual memoisation is needed.
+  const records = snapshot?.records;
+  const result = status === "ready" ? store.search(filters) : null;
+  const data = result?.ok ? { items: result.items, total: result.total, notice: records.notice } : null;
+  const state = { status, data, retry };
 
   // Filter changes replace the history entry and keep the scroll position; a new search adds one.
   // Built from the browser's current URL, not this render's filters: the router writes the URL

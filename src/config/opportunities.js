@@ -76,3 +76,6 @@ export const COST_FILTERS = [
   { value: "", label: "Any cost" },
   { value: "no_cost", label: "Free or funded" },
 ];
+
+// Longest search text, in characters (the shared store refuses longer queries).
+export const MAX_QUERY_LENGTH = 100;

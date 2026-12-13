@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Card, Spinner } from "../components/ui";
-import { useSpikeStore } from "../hooks/useSpikeStore.js";
+import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 import { importPublicModule } from "../lib/publicModule.js";
 
-// T1 integration check: React, a public page script and the runtime share one store instance,
-// and the official runtime loads. Removed when the real store replaces the spike (T5).
+// Live view of the shared store and the official runtime, for the internal reference page.
+// The browser tests (scripts/check-state.mjs) read these values.
 export function IntegrationCheck() {
-  const { store, state, error } = useSpikeStore();
+  const { snapshot, status, error } = useOpportunityStore();
   const [runtime, setRuntime] = useState({ status: "loading" });
 
   useEffect(() => {
@@ -18,33 +18,29 @@ export function IntegrationCheck() {
   return (
     <section aria-labelledby="integration" className="border-t border-line py-10">
       <h2 id="integration" className="text-2xl">
-        Integration check (T1)
+        Integration check
       </h2>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <Card>
           <h3 className="text-lg">Shared store</h3>
-          {error && <p role="alert">Store failed to load: {String(error)}</p>}
-          {!store && !error && <Spinner label="Loading store" />}
-          {store && (
+          {!snapshot && status !== "error" && <Spinner label="Loading store" />}
+          {error && <p role="alert">{error}</p>}
+          {snapshot && (
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-ink-muted">Instance id</dt>
-              <dd data-testid="store-id" className="font-mono">
-                {store.id}
+              <dt className="text-ink-muted">Version</dt>
+              <dd data-testid="store-version" className="font-mono">
+                {snapshot.version}
               </dd>
-              <dt className="text-ink-muted">Count</dt>
-              <dd data-testid="store-count" className="font-mono">
-                {state?.count}
+              <dt className="text-ink-muted">Records</dt>
+              <dd data-testid="store-status" className="font-mono">
+                {snapshot.records.status} ({snapshot.records.items.length})
+              </dd>
+              <dt className="text-ink-muted">Saved</dt>
+              <dd data-testid="store-saved" className="font-mono">
+                {snapshot.saved.ids.join(", ") || "none"}
               </dd>
             </dl>
           )}
-          <button
-            type="button"
-            className="mt-3 rounded-md border border-line-strong px-3 py-1 text-sm text-ink-strong hover:bg-sunken"
-            disabled={!store}
-            onClick={() => store.increment()}
-          >
-            + Add one
-          </button>
         </Card>
         <Card>
           <h3 className="text-lg">Official runtime</h3>

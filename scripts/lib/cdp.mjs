@@ -120,6 +120,11 @@ export async function launch() {
       deviceScaleFactor: mobile ? 2 : 1,
       mobile,
     });
+  /** Adds a listener for raw protocol events; returns a function that removes it. */
+  page.on = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
   page.close = () => {
     ws.close();
     chrome.kill();

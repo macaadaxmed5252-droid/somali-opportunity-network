@@ -1,13 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  filtersToParams,
-  hasActiveFilters,
-  queryOpportunities,
-  readFilters,
-  scoreRecord,
-} from "../src/services/opportunityQuery.js";
-import { demoOpportunities } from "../src/services/demoOpportunities.js";
+import { readFileSync } from "node:fs";
+import { queryOpportunities, recordProblem, scoreRecord } from "../public/core/opportunity-query.js";
+import { filtersToParams, hasActiveFilters, readFilters } from "../src/services/opportunityFilters.js";
+
+const demoOpportunities = JSON.parse(
+  readFileSync(new URL("../public/data/opportunities.json", import.meta.url)),
+).records;
 
 const TODAY = "2026-12-13";
 const ids = (list) => list.map((r) => r.id);
@@ -88,5 +87,6 @@ test("demo records are clearly marked and use reserved example domains", () => {
     ))
       assert.match(url, /^https:\/\/example\.org\//, `${r.id}: ${url}`);
     assert.equal(r.applicationUrl, undefined, `${r.id} must not have an application link`);
+    assert.equal(recordProblem(r), null, `${r.id} must pass record validation`);
   }
 });

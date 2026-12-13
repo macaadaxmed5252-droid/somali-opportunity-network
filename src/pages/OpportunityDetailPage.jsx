@@ -14,8 +14,7 @@ import {
 } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { formatDate, todayIso } from "../lib/dates.js";
-import { useAsync } from "../hooks/useAsync.js";
-import { getOpportunity } from "../services/opportunityService.js";
+import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 
 // Opportunity ids are lowercase slugs.
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -247,11 +246,10 @@ function PendingBody({ status, retry }) {
 export default function OpportunityDetailPage() {
   const { id = "" } = useParams();
   const valid = id.length <= 80 && ID_PATTERN.test(id);
-  const { status, data, retry } = useAsync(
-    () => (valid ? getOpportunity(id) : Promise.resolve({ record: null })),
-    [id, valid],
-  );
-  const record = status === "success" ? data.record : null;
+  const { store, snapshot, status, retry } = useOpportunityStore();
+  // Read from the current snapshot on every render, so a data update shows at once.
+  const result = valid && status === "ready" ? store.getOpportunity(id) : null;
+  const record = result?.ok ? result.opportunity : null;
 
   if (record) {
     return (
@@ -263,11 +261,11 @@ export default function OpportunityDetailPage() {
             <EligibilityBadge grade={record.somaliaEligibility?.grade} />
           </div>
         </PageHeader>
-        <DetailBody record={record} notice={data.notice} />
+        <DetailBody record={record} notice={snapshot.records.notice} />
       </>
     );
   }
-  if (!valid || status === "success") {
+  if (!valid || status === "ready") {
     return (
       <>
         <PageHeader title="Opportunity not found" />

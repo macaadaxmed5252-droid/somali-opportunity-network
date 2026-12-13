@@ -17,9 +17,8 @@ import { buttonClasses, Card, Spinner } from "../components/ui";
 import { DemoNotice, OpportunityCard, SearchForm } from "../components/opportunity";
 import { CATEGORIES } from "../config/opportunities.js";
 import { SITE_TAGLINE } from "../config/site.js";
-import { useAsync } from "../hooks/useAsync.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
-import { getFeatured } from "../services/opportunityService.js";
+import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 
 const CATEGORY_ICONS = {
   scholarship: GraduationCap,
@@ -75,7 +74,7 @@ const TRUST_POINTS = [
 ];
 
 function Featured() {
-  const { status, data, retry } = useAsync(() => getFeatured(3), []);
+  const { status, snapshot, retry } = useOpportunityStore();
   if (status === "loading") return <Spinner label="Loading featured opportunities" />;
   if (status === "error")
     return (
@@ -88,9 +87,9 @@ function Featured() {
     );
   return (
     <>
-      <DemoNotice notice={data.notice} className="mb-6" />
+      <DemoNotice notice={snapshot.records.notice} className="mb-6" />
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {data.items.map((record) => (
+        {snapshot.records.items.slice(0, 3).map((record) => (
           <li key={record.id}>
             <OpportunityCard record={record} />
           </li>

@@ -2,8 +2,9 @@ import { useId, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "../ui";
 import { cx } from "../../lib/cx.js";
+import { MAX_QUERY_LENGTH } from "../../config/opportunities.js";
 
-export const MAX_QUERY_LENGTH = 100;
+export { MAX_QUERY_LENGTH };
 
 /**
  * Keyword search: a labelled search field and a submit button inside role="search".

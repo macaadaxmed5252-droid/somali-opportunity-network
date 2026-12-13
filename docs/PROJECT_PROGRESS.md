@@ -10,7 +10,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T2   | Brand identity and design system                    | Complete    | 2026-12-13 |
 | T3   | Application architecture and routing                | Complete    | 2026-12-13 |
 | T4   | Complete responsive frontend                        | Complete    | 2026-12-13 |
-| T5   | (next, awaiting the task brief)                     | Not started | —          |
+| T5   | Shared application state and data flow              | Complete    | 2026-12-13 |
+| T6   | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -87,15 +88,29 @@ Pages: landing, discovery, detail, assistant workspace, saved, how it works, abo
 | Routing still intact                                                                                                                  | `check:routes`                                      | 22/22                                                           | Passed |
 | Console errors / other-origin requests                                                                                                | `check:pages`, `check:a11y`                         | none                                                            | Passed |
 
+## T5 evidence
+
+Details in `docs/STATE_MANAGEMENT.md`.
+
+| Requirement                                           | Test                                                                                                | Result                                                                            | Status |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------ |
+| Official store mechanism inspected                    | `site_actions.md`, `templates/site-actions.js`, `runtime/action-transport.js`, `runtime/actions.js` | page-object shape, refusals by return, one URL without `?v=`                      | Passed |
+| Unit tests                                            | `npm test`                                                                                          | 28/28 (20 store, 8 query)                                                         | Passed |
+| Tests catch real bugs                                 | 3 deliberate store bugs                                                                             | each one failed the suite; file restored                                          | Passed |
+| React ↔ official runtime, one instance                | `check:state` (runtime's own `loadActionModule` + `ActionRegistry.execute`)                         | 23/23 on vite preview and dev; `?v=` control is a separate instance               | Passed |
+| Add / remove / update / duplicate / missing / invalid | `npm test`, `check:state`                                                                           | all covered                                                                       | Passed |
+| Subscribe / unsubscribe, no leaks                     | `npm test`, `check:state`                                                                           | 7 → 0 subscribers on leaving, stable after 5 round trips; window listener removed | Passed |
+| Refresh persistence                                   | `npm test`, `check:state`, `check:pages`                                                            | saved list persists (React and runtime); records and filters are not stored       | Passed |
+| T4 pages unchanged in behaviour                       | `check:pages`, `check:routes`, `check:a11y`                                                         | 67/67, 22/22, 0 violations                                                        | Passed |
+| Lint / build                                          | `npm run lint`, `npm run build`                                                                     | clean, 0 warnings                                                                 | Passed |
+
 ## Known issues and notes
 
 - All opportunity records are fictional demonstration records (clearly labelled) until verified data is added.
 - The assistant workspace has no agents yet: replies, status, results, sources and permissions are labelled placeholders.
 
 - `serve_site.mjs` prints "dist has no agent-manifest.json". This is expected until T8.
-- Spike files (`public/core/spike-store.js`, `public/spike-check.js`, `public/spike-actions.js`,
-  `src/hooks/useSpikeStore.js` and the spike UI in `src/App.jsx`) prove the integration. They
-  are removed in T5, when the real store replaces them.
+- The T1 spike files were removed in T5; the real store (`public/core/opportunity-store.js`) replaced them.
 - The design-system reference sheet moved to `/design-system` (not in navigation, `noindex`).
 - Unknown paths return HTTP 200 with the not-found page (a static SPA "soft 404"); the page sets `noindex`.
 - The official `serve_site.mjs` has no history fallback, so deep links are tested with `vite preview` / `vite dev`, which behave like the Vercel rewrite.

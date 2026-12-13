@@ -8,7 +8,7 @@ behaves, its states, and which parts work today versus which are placeholders. V
 ## 1. Honesty rules for the interface
 
 1. **Demonstration content is labelled everywhere.** There is no verified data yet, so six
-   fictional records (`src/services/demoOpportunities.js`) fill the interface:
+   fictional records (`public/data/opportunities.json`) fill the interface:
    - Each record has `status: "demo"`, an id starting with `demo-`, an "Example …" title and
      provider, and addresses on `example.org` (reserved for examples, RFC 2606).
    - The UI shows a "Demonstration" badge on every card, a "Demonstration content" notice
@@ -85,12 +85,10 @@ The list follows changes made in other tabs (`storage` event).
 
 ### Data access
 
-Pages never import records. They call `src/services/opportunityService.js`:
-`listOpportunities`, `getOpportunity`, `getOpportunitiesByIds`, `getFeatured`.
-
-The records are downloaded as a separate chunk, so the loading and error states are real.
-After a failed download, "Try again" downloads again. When verified data arrives, only the
-service changes.
+Since T5, pages read the shared store (`public/core/opportunity-store.js`) through
+`useOpportunityStore()`. The records are downloaded as `public/data/opportunities.json`, so
+the loading and error states are real, and "Try again" downloads again. When verified data
+arrives, only the data file changes. See `docs/STATE_MANAGEMENT.md`.
 
 ## 4. States
 
@@ -139,16 +137,15 @@ the focus that navigation moved there is not lost when the record arrives.
 
 ## 6. Components added in T4
 
-| Component                                       | File                                         | Notes                                                                 |
-| ----------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------- |
-| `TextAreaField`                                 | `components/ui/Field.jsx`                    | Same label, hint and error wiring as `TextField`                      |
-| `OpportunityCard`, `OpportunityCardSkeleton`    | `components/opportunity/OpportunityCard.jsx` | Title link + separate Save control; facts in a `<dl>`                 |
-| `EligibilityBadge`, `DemoBadge`, `DeadlineText` | `components/opportunity/OpportunityMeta.jsx` | Text + icon, never colour alone                                       |
-| `SaveButton`                                    | `components/opportunity/SaveButton.jsx`      | `aria-pressed` toggle                                                 |
-| `SearchForm`                                    | `components/opportunity/SearchForm.jsx`      | Used on landing (inverse) and discovery                               |
-| `DemoNotice`                                    | `components/opportunity/DemoNotice.jsx`      | Shown whenever demonstration records are displayed                    |
-| `useAsync`                                      | `hooks/useAsync.js`                          | Loading is derived from a request key; stale results ignored; `retry` |
-| `useSavedIds`, `useIsSaved`, `saved`            | `hooks/useSaved.js`                          | `useSyncExternalStore` over `services/savedService.js`                |
+| Component                                       | File                                         | Notes                                                                    |
+| ----------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------ |
+| `TextAreaField`                                 | `components/ui/Field.jsx`                    | Same label, hint and error wiring as `TextField`                         |
+| `OpportunityCard`, `OpportunityCardSkeleton`    | `components/opportunity/OpportunityCard.jsx` | Title link + separate Save control; facts in a `<dl>`                    |
+| `EligibilityBadge`, `DemoBadge`, `DeadlineText` | `components/opportunity/OpportunityMeta.jsx` | Text + icon, never colour alone                                          |
+| `SaveButton`                                    | `components/opportunity/SaveButton.jsx`      | `aria-pressed` toggle                                                    |
+| `SearchForm`                                    | `components/opportunity/SearchForm.jsx`      | Used on landing (inverse) and discovery                                  |
+| `DemoNotice`                                    | `components/opportunity/DemoNotice.jsx`      | Shown whenever demonstration records are displayed                       |
+| `useOpportunityStore` (T5)                      | `hooks/useOpportunityStore.js`               | Replaced the T4 `useAsync` / `useSaved` hooks; see `STATE_MANAGEMENT.md` |
 
 ## 7. Not in T4
 
