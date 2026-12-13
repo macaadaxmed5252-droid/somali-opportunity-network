@@ -11,9 +11,9 @@ const STATUS = [
   { feature: "Save opportunities in this browser", status: "Works", tone: "success" },
   {
     feature: "Opportunity records",
-    status: "Demonstration only",
-    tone: "accent",
-    note: "Fictional examples until verified records are published.",
+    status: "Verified",
+    tone: "success",
+    note: "A small first set, each checked on its official page on the date shown. Details can change: confirm on the provider's site.",
   },
   { feature: "Assistant replies", status: "Not connected yet", tone: "neutral" },
   { feature: "Website actions for agents", status: "Not connected yet", tone: "neutral" },

@@ -125,6 +125,31 @@ export async function launch() {
     listeners.add(listener);
     return () => listeners.delete(listener);
   };
+  /**
+   * Answers requests whose URL ends with a given path with fixed content, through the
+   * DevTools protocol, so test-only files are never deployed. Calling it again replaces the
+   * routes; an empty object turns interception off.
+   */
+  let removeRoutes = null;
+  page.serve = async (routes) => {
+    removeRoutes?.();
+    removeRoutes = null;
+    const entries = Object.entries(routes);
+    if (!entries.length) return page.send("Fetch.disable");
+    await page.send("Fetch.enable", { patterns: entries.map(([path]) => ({ urlPattern: `*${path}*` })) });
+    removeRoutes = page.on((msg) => {
+      if (msg.method !== "Fetch.requestPaused") return;
+      const path = new URL(msg.params.request.url).pathname;
+      const route = entries.find(([p]) => path.endsWith(p));
+      if (!route) return page.send("Fetch.continueRequest", { requestId: msg.params.requestId });
+      page.send("Fetch.fulfillRequest", {
+        requestId: msg.params.requestId,
+        responseCode: 200,
+        responseHeaders: [{ name: "Content-Type", value: route[1].type }],
+        body: Buffer.from(route[1].body).toString("base64"),
+      });
+    });
+  };
   page.close = () => {
     ws.close();
     chrome.kill();

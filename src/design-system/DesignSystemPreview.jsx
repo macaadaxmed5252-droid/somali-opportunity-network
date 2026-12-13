@@ -235,8 +235,7 @@ export function DesignSystemPreview() {
               <h3 className="mt-3 text-xl">Example card title</h3>
               <p className="mt-1 text-sm text-ink-muted">Provider name · Fully funded · Master's</p>
               <p className="mt-3 text-sm">
-                Layout sample with placeholder text. Real records arrive in T3 with sources and verification
-                dates.
+                Layout sample with placeholder text. Real records carry their sources and verification dates.
               </p>
               <p className="mt-4 flex items-center gap-1.5 text-xs text-ink-muted">
                 <ShieldCheck aria-hidden="true" className="size-4" />

@@ -7,7 +7,7 @@ education opportunities: scholarships, free courses, technology programs and pro
 resources. It publishes an agent network that runs in the visitor's browser on the official
 [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime.
 
-> Status: **in development**. T1 (foundation and runtime integration), T2 (design system), T3 (routing), T4 (responsive frontend, with labelled demonstration records) and T5 (shared state) are done. See
+> Status: **in development**. T1 (foundation and runtime integration), T2 (design system), T3 (routing), T4 (responsive frontend), T5 (shared state) and T6 (verified opportunity dataset, see `docs/DATA_SOURCES.md`) are done. See
 > [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md).
 
 ## Requirements
@@ -29,7 +29,8 @@ npm run verify:runtime # check public/runtime/ is byte-identical to the pinned u
 npm run check:contrast # WCAG contrast of every design-token pair
 npm run check:tokens   # UI code uses design tokens only
 npm run check:imports  # layer boundaries and circular imports
-npm test               # unit tests (shared store, query logic, demonstration-record rules)
+npm test               # unit tests (data schema and live dataset, shared store, query logic)
+npm run validate:data  # release check of public/data/opportunities.json (add -- --online to request every URL)
 
 # browser checks against a served build with a history fallback
 npx vite preview --port 4173 --strictPort

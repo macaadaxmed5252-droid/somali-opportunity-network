@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink, FileQuestion, RotateCcw } from "lucide-react";
 import { Alert, Badge, Button, buttonClasses, Card, EmptyState, Spinner } from "../components/ui";
 import {
   categoryLabel,
+  certificateLabel,
   costLabel,
   DeadlineText,
   DemoBadge,
@@ -111,10 +112,22 @@ function DetailBody({ record, notice }) {
                   <span className="block text-sm text-ink-muted">{record.cost.note}</span>
                 )}
               </Fact>
+              {record.cost?.certificate && record.cost.certificate !== "not_applicable" && (
+                <Fact label="Certificate">{certificateLabel(record.cost)}</Fact>
+              )}
               <Fact label="Deadline">
                 <DeadlineText deadline={record.deadline} today={today} />
+                {record.deadline?.note && (
+                  <span className="block text-sm text-ink-muted">{record.deadline.note}</span>
+                )}
               </Fact>
             </dl>
+            {record.notes && (
+              <p className="mt-3 max-w-prose text-sm">
+                <span className="font-medium">Good to know: </span>
+                {record.notes}
+              </p>
+            )}
           </section>
           <section aria-labelledby="eligibility-title">
             <h2 id="eligibility-title" className="text-2xl">

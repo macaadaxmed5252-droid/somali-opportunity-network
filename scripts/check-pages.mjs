@@ -7,6 +7,7 @@
 // states, saved list persistence, the assistant workspace's honest placeholders, heading order,
 // mobile overflow, console errors and requests to other origins.
 
+import { readFileSync } from "node:fs";
 import { launch, reporter, sleep } from "./lib/cdp.mjs";
 
 const base = (process.argv[2] || "").replace(/\/$/, "");
@@ -18,6 +19,10 @@ const page = await launch();
 const { check, section, finish } = reporter();
 const { evaluate, waitFor, goto } = page;
 const J = JSON.stringify;
+// Page behaviour is tested against the fixed demonstration fixture, served in place of the
+// live data file; the live dataset is checked at the end.
+const DEMO_DATA = readFileSync(new URL("../tests/fixtures/demo-opportunities.json", import.meta.url), "utf8");
+await page.serve({ "/data/opportunities.json": { type: "application/json", body: DEMO_DATA } });
 
 const h1 = () => evaluate(`document.querySelector("main h1")?.textContent.trim()`);
 const resultsHeading = () =>
@@ -474,7 +479,7 @@ check(
   how.rows === 6 &&
     how.legend === 4 &&
     how.text.includes("Not connected yet") &&
-    how.text.includes("Demonstration only"),
+    how.text.includes("Verified"),
 );
 await loadPage("/about");
 check(
@@ -508,6 +513,52 @@ for (const [w, h, mobile] of [
     );
   }
 }
+
+// ---------------------------------------------------------------- Live dataset (T6)
+section("Live dataset");
+await page.serve({}); // stop serving the fixture: the real file from now on
+const LIVE = JSON.parse(readFileSync(new URL("../public/data/opportunities.json", import.meta.url), "utf8"));
+await loadPage("/opportunities");
+const live = await evaluate(`({
+  cards: document.querySelectorAll("main article").length,
+  demo: /Demonstration/.test(document.querySelector("main").textContent),
+})`);
+check(
+  "every verified record is listed, with no demonstration labels",
+  live.cards === LIVE.records.length && !live.demo,
+  J(live),
+);
+await loadPage("/opportunities?eligibility=confirmed");
+const confirmedIds = LIVE.records
+  .filter((r) => r.country_restrictions.somalia === "eligible")
+  .map((r) => r.id);
+const confirmedShown = await evaluate(
+  `[...document.querySelectorAll("main article h3 a")].map(a => a.getAttribute("href").split("/").pop()).sort()`,
+);
+check(
+  "'Confirmed for Somalia' lists exactly the records with Somalia evidence",
+  J(confirmedShown) === J([...confirmedIds].sort()),
+  J(confirmedShown),
+);
+await loadPage("/opportunities/harvard-cs50x");
+const cs50 = await evaluate(`({
+  text: document.querySelector("main").textContent,
+  certificate: [...document.querySelectorAll("main dt")].find(d => d.textContent.trim() === "Certificate")?.nextElementSibling?.textContent.trim(),
+})`);
+check(
+  "a course shows its certificate cost, confirmed end date and verification date",
+  cs50.certificate === "Free certificate" &&
+    /Closes 30 June 2027|Closes Jun(e)? 30, 2027/.test(cs50.text) &&
+    /Checked against the official source on/.test(cs50.text),
+  J({ certificate: cs50.certificate, closes: cs50.text.match(/Closes[^·]{0,30}/)?.[0] }),
+);
+await loadPage("/opportunities/chevening-scholarships");
+const chev = await evaluate(`document.querySelector("main").textContent`);
+check(
+  "a closed round is shown as closed, with the Somalia evidence and its source",
+  /Closed for this round/.test(chev) && /Somalia named/.test(chev) && /Chevening in Somalia/.test(chev),
+  chev.match(/Closed[^.]{0,40}/)?.[0],
+);
 
 // ---------------------------------------------------------------- Console and network
 section("Console and network");

@@ -11,6 +11,7 @@
 // fixture served by the DevTools protocol (Fetch.fulfillRequest), so nothing test-only is
 // deployed. Like the real site-actions.js will, it imports "/core/opportunity-store.js".
 
+import { readFileSync } from "node:fs";
 import { launch, reporter, sleep } from "./lib/cdp.mjs";
 
 const base = (process.argv[2] || "").replace(/\/$/, "");
@@ -25,6 +26,7 @@ const J = JSON.stringify;
 const A = "demo-python-beginners";
 const B = "demo-cloud-bootcamp";
 
+const DEMO_DATA = readFileSync(new URL("../tests/fixtures/demo-opportunities.json", import.meta.url), "utf8");
 const FIXTURE_PATH = "/__state-test__/actions.js";
 const FIXTURE = `
 import { store } from "/core/opportunity-store.js";
@@ -36,15 +38,10 @@ export function registerActions(actions) {
   actions.register({ name: "remove_saved", description: "Test: remove.", effect: "write", inputSchema: id, execute: ({ id }) => store.remove(id) });
 }`;
 
-await page.send("Fetch.enable", { patterns: [{ urlPattern: `*${FIXTURE_PATH}` }] });
-page.on((msg) => {
-  if (msg.method !== "Fetch.requestPaused") return;
-  page.send("Fetch.fulfillRequest", {
-    requestId: msg.params.requestId,
-    responseCode: 200,
-    responseHeaders: [{ name: "Content-Type", value: "text/javascript" }],
-    body: Buffer.from(FIXTURE).toString("base64"),
-  });
+// The demonstration fixture stands in for the live data, so the ids below never change.
+await page.serve({
+  [FIXTURE_PATH]: { type: "text/javascript", body: FIXTURE },
+  "/data/opportunities.json": { type: "application/json", body: DEMO_DATA },
 });
 
 // Boots the runtime's action layer in the page, exactly as the runtime does for a manifest

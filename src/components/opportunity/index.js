@@ -4,4 +4,11 @@ export { OpportunityCard, OpportunityCardSkeleton } from "./OpportunityCard.jsx"
 export { DeadlineText, DemoBadge, EligibilityBadge } from "./OpportunityMeta.jsx";
 export { SaveButton } from "./SaveButton.jsx";
 export { SearchForm, MAX_QUERY_LENGTH } from "./SearchForm.jsx";
-export { categoryLabel, costLabel, deadlineInfo, eligibilityInfo, isDemo } from "./format.js";
+export {
+  categoryLabel,
+  certificateLabel,
+  costLabel,
+  deadlineInfo,
+  eligibilityInfo,
+  isDemo,
+} from "./format.js";

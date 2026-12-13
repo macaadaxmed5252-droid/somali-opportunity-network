@@ -7,8 +7,10 @@ behaves, its states, and which parts work today versus which are placeholders. V
 
 ## 1. Honesty rules for the interface
 
-1. **Demonstration content is labelled everywhere.** There is no verified data yet, so six
-   fictional records (`public/data/opportunities.json`) fill the interface:
+1. **Demonstration content is labelled everywhere.** Since T6 the site shows verified records
+   (`docs/DATA_SOURCES.md`). The six fictional records now live in
+   `tests/fixtures/demo-opportunities.json` and are served only to the automated tests, but the
+   rules below still apply whenever a demonstration file is loaded:
    - Each record has `status: "demo"`, an id starting with `demo-`, an "Example …" title and
      provider, and addresses on `example.org` (reserved for examples, RFC 2606).
    - The UI shows a "Demonstration" badge on every card, a "Demonstration content" notice

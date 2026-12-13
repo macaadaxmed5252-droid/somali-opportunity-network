@@ -1,14 +1,16 @@
-// Opportunity vocabulary, record validation, and search / filter / sort.
+// Opportunity vocabulary and search / filter / sort (record validation is in opportunity-schema.js).
 //
-// Plain ES module with no dependencies, served from public/ unchanged. The shared store
+// Plain ES module (its only import is the schema), served from public/ unchanged. The shared store
 // (opportunity-store.js) uses it, and so will the website actions, through the store, so the
 // page and the assistant follow one set of rules. Pure functions only: no DOM, no storage,
 // no clock (callers pass "today"), so Node unit tests import it directly.
 
-export const CATEGORIES = ["scholarship", "course", "tech_program", "resource"];
+import { CATEGORIES, COST_TYPES, DEADLINE_KINDS } from "./opportunity-schema.js";
+
+// The data vocabulary comes from the schema, so search and validation never disagree.
+export { CATEGORIES, COST_TYPES };
+export const DEADLINE_TYPES = DEADLINE_KINDS;
 export const ELIGIBILITY_GRADES = ["explicit", "all_countries", "not_stated", "excluded"];
-export const COST_TYPES = ["free", "funded", "partial", "paid", "free_with_paid_certificate", "not_stated"];
-export const DEADLINE_TYPES = ["fixed", "rolling", "not_stated"];
 export const RECORD_STATUSES = ["demo", "verified"];
 export const SORTS = ["relevance", "deadline", "verified", "title"];
 export const ELIGIBILITY_FILTERS = ["confirmed", "not_stated"];
@@ -18,63 +20,9 @@ export const MAX_QUERY_LENGTH = 100;
 export const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const isId = (value) => typeof value === "string" && value.length <= 80 && ID_PATTERN.test(value);
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY = 24 * 60 * 60 * 1000;
-const isIsoDate = (v) =>
-  typeof v === "string" && ISO_DATE.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 export const daysBetween = (fromIso, toIso) =>
   Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / DAY);
-
-// ------------------------------------------------------------------ record validation
-
-const text = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
-const optionalText = (v, max) => v === undefined || text(v, max);
-const textList = (v, max) => Array.isArray(v) && v.length <= 10 && v.every((x) => text(x, max));
-const httpsUrl = (v) => {
-  if (typeof v !== "string" || v.length > 500) return false;
-  try {
-    const url = new URL(v);
-    return url.protocol === "https:" && !url.username && !url.password;
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Checks one record from the data file. Returns null when valid, or the first problem as a
- * short sentence. Data is untrusted input: anything not described here is rejected, and
- * links must be https (never javascript:, data: or http:).
- */
-export function recordProblem(r) {
-  if (!r || typeof r !== "object" || Array.isArray(r)) return "not an object";
-  if (!isId(r.id)) return "id must be a lowercase slug of at most 80 characters";
-  if (!RECORD_STATUSES.includes(r.status)) return "status must be demo or verified";
-  if (!CATEGORIES.includes(r.category)) return "unknown category";
-  if (!text(r.title, 200) || !text(r.provider, 200)) return "title and provider are required";
-  if (!text(r.summary, 400) || !text(r.description, 4000)) return "summary and description are required";
-  if (!text(r.eligibility, 2000)) return "eligibility text is required";
-  if (!textList(r.level, 60) || !textList(r.language, 60))
-    return "level and language must be lists of short text";
-  if (!optionalText(r.mode, 120) || !optionalText(r.duration, 120))
-    return "mode and duration must be short text";
-  if (!r.cost || !COST_TYPES.includes(r.cost.type) || !optionalText(r.cost.note, 300)) return "invalid cost";
-  const d = r.deadline;
-  if (!d || !DEADLINE_TYPES.includes(d.type) || (d.type === "fixed") !== isIsoDate(d.date))
-    return "invalid deadline";
-  const e = r.somaliaEligibility;
-  if (!e || !ELIGIBILITY_GRADES.includes(e.grade) || !optionalText(e.quote, 1000))
-    return "invalid Somalia eligibility";
-  if (e.sourceUrl !== undefined && !httpsUrl(e.sourceUrl)) return "eligibility source must be an https URL";
-  if (!httpsUrl(r.officialUrl)) return "officialUrl must be an https URL";
-  if (!Array.isArray(r.sources) || r.sources.length === 0 || r.sources.length > 10)
-    return "sources are required";
-  if (!r.sources.every((s) => s && httpsUrl(s.url) && optionalText(s.label, 200)))
-    return "every source needs an https URL";
-  if (!isIsoDate(r.verifiedOn)) return "verifiedOn must be a YYYY-MM-DD date";
-  if (r.applicationUrl !== undefined && (r.status !== "verified" || !httpsUrl(r.applicationUrl)))
-    return "applicationUrl is allowed only on verified records, as an https URL";
-  return null;
-}
 
 // ------------------------------------------------------------------ filters
 
@@ -127,7 +75,7 @@ export function scoreRecord(record, q) {
   const fields = [
     [fold(record.title), 3],
     [fold(record.provider), 2],
-    [fold([record.summary, record.level?.join(" "), record.category].join(" ")), 1],
+    [fold([record.summary, record.level?.join(" "), record.category, record.tags?.join(" ")].join(" ")), 1],
   ];
   let score = 0;
   for (const word of words) {
@@ -157,6 +105,7 @@ export function daysLeft(record, today) {
 }
 
 export function isClosed(record, today) {
+  if (record.deadline?.type === "closed") return true;
   return record.deadline?.type === "fixed" && daysBetween(today, record.deadline.date) < 0;
 }
 
@@ -170,12 +119,13 @@ export function queryOpportunities(records, filters, today) {
     relevance: (a, b) => b.score - a.score || a.index - b.index,
     title: byTitle,
     verified: (a, b) => b.record.verifiedOn.localeCompare(a.record.verifiedOn) || byTitle(a, b),
-    // Open fixed deadlines first (soonest first), then rolling, then unknown, then closed.
+    // Open fixed deadlines first (soonest first), then no deadline / rolling, then varies or
+    // not announced, then closed.
     deadline: (a, b) => {
       const rank = (r) => {
         const left = daysLeft(r, today);
         if (left !== null) return [0, left];
-        if (r.deadline?.type === "rolling") return [1, 0];
+        if (r.deadline?.type === "rolling" || r.deadline?.type === "none") return [1, 0];
         if (isClosed(r, today)) return [3, 0];
         return [2, 0];
       };

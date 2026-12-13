@@ -59,6 +59,15 @@ export const COST_TYPES = {
   not_stated: "Cost not stated",
 };
 
+// Whether finishing earns a certificate, and its cost (kept apart from the learning itself).
+export const CERTIFICATE_TYPES = {
+  free: "Free certificate",
+  paid: "Paid certificate",
+  none: "No certificate",
+  not_applicable: "Not applicable",
+  unknown: "Not stated",
+};
+
 export const SORT_OPTIONS = [
   { value: "relevance", label: "Best match" },
   { value: "deadline", label: "Deadline (soonest first)" },

@@ -20,7 +20,8 @@
 //   - getSnapshot() returns an immutable snapshot that keeps the same identity until the
 //     state changes (getState() cannot serve here: it makes a new copy on every call).
 
-import { isId, normalizeFilters, queryOpportunities, recordProblem } from "./opportunity-query.js";
+import { isId, normalizeFilters, queryOpportunities } from "./opportunity-query.js";
+import { SCHEMA_VERSION, toRecord, validateRecord } from "./opportunity-schema.js";
 
 export const STORAGE_KEY = "son:saved:v1";
 export const MAX_SAVED = 200;
@@ -59,22 +60,34 @@ export function readSavedIds(storage) {
  * counted, so one bad entry cannot break the page. A file of the wrong shape is an error.
  */
 export function parseDataset(data) {
-  if (!data || typeof data !== "object" || data.schemaVersion !== 1 || !Array.isArray(data.records))
+  if (
+    !data ||
+    typeof data !== "object" ||
+    data.schemaVersion !== SCHEMA_VERSION ||
+    !Array.isArray(data.records)
+  )
     throw new Error("The opportunity data file has an unexpected format.");
+  const dataset = data.dataset === "verified" ? "verified" : "demo";
   const items = [];
   const rejected = [];
   const seen = new Set();
   for (const record of data.records.slice(0, 5000)) {
-    let problem = recordProblem(record);
-    if (!problem && seen.has(record.id)) problem = "duplicate id";
+    let problem = validateRecord(record)[0] ?? null;
+    if (!problem && seen.has(record.id)) problem = "id: duplicate id";
+    // Only verified records are shown; demonstration records only in a demonstration file.
+    if (
+      !problem &&
+      record.verification_status !== "verified" &&
+      !(dataset === "demo" && record.verification_status === "demo")
+    )
+      problem = `verification_status: ${record.verification_status} records are not shown`;
     if (problem) {
       rejected.push({ id: typeof record?.id === "string" ? record.id.slice(0, 80) : null, problem });
       continue;
     }
     seen.add(record.id);
-    items.push(copy(record));
+    items.push(toRecord(record));
   }
-  const dataset = data.dataset === "verified" ? "verified" : "demo";
   const notice = dataset === "demo" && typeof data.notice === "string" ? data.notice.slice(0, 300) : null;
   return { items, rejected, dataset, notice };
 }

@@ -1,211 +1,438 @@
 {
-  "schemaVersion": 1,
-  "dataset": "demo",
-  "notice": "Demonstration records: fictional examples that show how the site works. They are not real opportunities.",
+  "schemaVersion": 2,
+  "dataset": "verified",
   "records": [
     {
-      "id": "demo-undergraduate-scholarship",
-      "status": "demo",
+      "id": "chevening-scholarships",
+      "title": "Chevening Scholarships",
       "category": "scholarship",
-      "title": "Example Undergraduate Scholarship",
-      "provider": "Example Education Trust",
-      "summary": "A fictional full scholarship for a bachelor's degree, used to show how scholarship records appear.",
-      "description": "This demonstration record shows the information a verified scholarship would include: who funds it, what it covers, who may apply and when applications close. In a real record, every statement comes from the provider's official page.",
-      "level": ["Undergraduate"],
-      "mode": "On campus",
-      "language": ["English"],
-      "duration": "4 years",
+      "provider": "Chevening (UK government scholarship programme)",
+      "summary": "Fully funded one-year master's degree at a UK university. Somalia is a Chevening country. Applications for 2027–2028 are closed.",
+      "description": "Chevening Scholarships fund a one-year master's degree at a UK university. Applicants choose three eligible UK university courses. The award pays tuition fees, travel to and from the UK, arrival and departure allowances, one visa application and a monthly living allowance.",
+      "eligibility": "Be a citizen of a Chevening-eligible country. Commit to return to your home country for at least two years after the scholarship. Hold an undergraduate degree that qualifies you for a UK master's programme. Have at least two years' work experience (2,800 hours) gained after your undergraduate degree. Apply to three different eligible UK university courses. There is no upper age limit.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "Somalia is in Chevening's list of eligible countries and has its own country page, \"Chevening in Somalia\".",
+        "source_url": "https://www.chevening.org/scholarship/somalia/"
+      },
       "cost": {
         "type": "funded",
-        "note": "Tuition, accommodation and a monthly allowance (example)."
+        "certificate": "not_applicable",
+        "note": "Tuition fees, economy travel to and from the UK, arrival and departure allowances, one visa application, a travel top-up, up to £75 for TB testing and a monthly living allowance (stipend)."
       },
       "deadline": {
-        "type": "fixed",
-        "date": "2027-03-15"
+        "kind": "closed",
+        "date": null,
+        "note": "Applications for 2027–2028 are closed. Dates for the next round are not yet published. In the last round, applications opened in August and closed in October."
       },
-      "eligibility": "Applicants who have finished secondary school and have not started a bachelor's degree (example).",
-      "somaliaEligibility": {
-        "grade": "explicit",
-        "quote": "Applicants from Somalia, Kenya and Ethiopia are eligible. (example text)",
-        "sourceUrl": "https://example.org/scholarships/undergraduate/eligibility"
-      },
-      "officialUrl": "https://example.org/scholarships/undergraduate",
-      "sources": [
-        {
-          "url": "https://example.org/scholarships/undergraduate",
-          "label": "Provider page (example)"
-        }
+      "official_url": "https://www.chevening.org/scholarships/",
+      "source_url": "https://www.chevening.org/scholarship/somalia/",
+      "additional_sources": [
+        "https://www.chevening.org/scholarships/who-can-apply/",
+        "https://chevening.org/resource-hub/guidance/eligibility/",
+        "https://www.chevening.org/scholarships/what-does-a-chevening-scholarship-cover/",
+        "https://www.chevening.org/scholarships/application-timeline/"
       ],
-      "verifiedOn": "2026-12-10"
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["uk", "masters", "fully-funded", "government"],
+      "level": ["masters"],
+      "language": null,
+      "duration": "One year",
+      "mode": "in_person",
+      "notes": "Somalia has no UK visa processing centre and no TB testing facility. Successful applicants must travel to another country for these, and are expected to pay that travel themselves."
     },
     {
-      "id": "demo-masters-scholarship",
-      "status": "demo",
+      "id": "turkiye-scholarships",
+      "title": "Türkiye Scholarships (Türkiye Burslari)",
       "category": "scholarship",
-      "title": "Example Master's Scholarship",
-      "provider": "Example University Foundation",
-      "summary": "A fictional partial scholarship for a master's degree, showing an 'open to all countries' record.",
-      "description": "This demonstration record shows a scholarship that covers part of the cost. It illustrates how the site separates what a provider publishes from what it does not say.",
-      "level": ["Master's"],
-      "mode": "On campus",
-      "language": ["English"],
-      "duration": "2 years",
+      "provider": "Türkiye Scholarships (Government of Türkiye)",
+      "summary": "Government scholarships for associate, bachelor's, master's and PhD study in Türkiye. Open to citizens of all countries.",
+      "description": "Full-time scholarships at associate, bachelor's, master's and PhD level at universities in Türkiye. The scholarship includes university placement, tuition, a monthly stipend, accommodation, health insurance, a one-year Turkish language course and a flight ticket at the start and end of studies. Health sciences programmes are not funded.",
+      "eligibility": "Citizens of all countries except Turkish citizens and people who lost Turkish citizenship. Applicants must be under 21 for associate and bachelor's degrees, under 30 for master's and under 35 for PhD. Each level has minimum grade requirements; master's and PhD applicants also need an English test score (TOEFL iBT 90 or IELTS 7.0).",
+      "country_restrictions": {
+        "scope": "all_countries",
+        "somalia": "eligible",
+        "evidence": "Citizens of all countries",
+        "source_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Tuition, accommodation, health insurance, a one-year Turkish course, one return flight and a monthly stipend (at the time of checking: 6,500 TL for bachelor's, 9,500 TL for master's, 13,000 TL for PhD)."
+      },
+      "deadline": {
+        "kind": "not_announced",
+        "date": null,
+        "note": "The official site gives 10 January to 20 February as the yearly application period. The 2026 round has ended and 2027 dates are not yet announced."
+      },
+      "official_url": "https://www.turkiyeburslari.gov.tr/",
+      "source_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms",
+      "additional_sources": [
+        "https://www.turkiyeburslari.gov.tr/fulltimeprograms",
+        "https://www.turkiyeburslari.gov.tr/calendar",
+        "https://www.turkiyeburslari.gov.tr/announcements/turkiye-scholarships-2026-applications-121"
+      ],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["turkiye", "government", "fully-funded", "bachelors", "masters", "phd"],
+      "level": ["undergraduate", "masters", "doctoral"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "Stipend amounts are in Turkish lira and may change. Associate degrees are also offered."
+    },
+    {
+      "id": "erasmus-mundus-joint-masters",
+      "title": "Erasmus Mundus Joint Masters",
+      "category": "scholarship",
+      "provider": "European Union (Erasmus+ programme)",
+      "summary": "Master's programmes run jointly by universities in several countries. Many offer full scholarships to the best-ranked students from anywhere in the world.",
+      "description": "Erasmus Mundus Joint Masters are master's programmes of one to two academic years (60, 90 or 120 ECTS credits) run by groups of universities. Where a programme offers scholarships, they cover participation costs and contribute to travel, visa and a living allowance. Students apply directly to the programme.",
+      "eligibility": "A bachelor's degree, or be in the final year of one and graduate before the master's starts, or an officially recognised equivalent. Each programme sets its own entry requirements.",
+      "country_restrictions": {
+        "scope": "all_countries",
+        "somalia": "eligible",
+        "evidence": "Students from all over the world are welcome.",
+        "source_url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "For scholarship holders only. Not every programme offers scholarships, and full scholarships go to the best-ranked students. Amounts are not stated on the overview pages."
+      },
+      "deadline": {
+        "kind": "varies",
+        "date": null,
+        "note": "Each programme sets its own deadline. Most take applications between October and January for the following academic year."
+      },
+      "official_url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+      "source_url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+      "additional_sources": ["https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["europe", "masters", "fully-funded", "joint-degree"],
+      "level": ["masters"],
+      "language": null,
+      "duration": "1 to 2 academic years (60, 90 or 120 ECTS credits)",
+      "mode": "in_person",
+      "notes": "Use the official catalogue to find programmes, then check each programme's own website for its deadline and scholarship."
+    },
+    {
+      "id": "daad-epos-development-postgraduate",
+      "title": "DAAD Development-Related Postgraduate Courses (EPOS)",
+      "category": "scholarship",
+      "provider": "DAAD (German Academic Exchange Service)",
+      "summary": "DAAD scholarships for development-related master's and PhD courses in Germany, for professionals from listed developing countries. Somalia is on the list.",
+      "description": "DAAD funds graduates from developing countries on selected postgraduate courses in Germany that are relevant to development. Applications go directly to the chosen course, not to DAAD.",
+      "eligibility": "A bachelor's degree (usually four years) in a related subject, and at least two years of related professional experience after it. Applicants who have lived in Germany for more than 15 months at the application deadline cannot be considered.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "List of developing countries … supported in the programme \"Development-Related Postgraduate Courses\": … Somalia",
+        "source_url": "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/dac_laenderliste_epos.pdf"
+      },
       "cost": {
         "type": "partial",
-        "note": "Covers 50% of tuition (example)."
+        "certificate": "not_applicable",
+        "note": "Monthly payments of 992 euros for graduates, or 1,400 euros for doctoral candidates (from February 2026). Other benefits are not listed here; see the official page."
       },
       "deadline": {
-        "type": "fixed",
-        "date": "2027-01-31"
+        "kind": "varies",
+        "date": null,
+        "note": "Depends on the course. DAAD publishes a deadlines list for 2027/2028. Applications go to the course directly; DAAD does not forward them."
       },
-      "eligibility": "Applicants with a bachelor's degree in any subject (example).",
-      "somaliaEligibility": {
-        "grade": "all_countries",
-        "quote": "Applications are welcome from all nationalities. (example text)",
-        "sourceUrl": "https://example.org/foundation/masters"
-      },
-      "officialUrl": "https://example.org/foundation/masters",
-      "sources": [
-        {
-          "url": "https://example.org/foundation/masters",
-          "label": "Provider page (example)"
-        }
+      "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777",
+      "source_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777",
+      "additional_sources": [
+        "https://static.daad.de/media/daad_de/pdfs_nicht_barrierefrei/in-deutschland-studieren-forschen-lehren/dac_laenderliste_epos.pdf"
       ],
-      "verifiedOn": "2026-12-08"
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["germany", "masters", "phd", "development", "work-experience"],
+      "level": ["masters", "doctoral"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "The country list DAAD links to is marked \"validity 2024 - 2025\". Somalia also appears in the programme page's country selector. Confirm with your chosen course before applying."
     },
     {
-      "id": "demo-web-development-course",
-      "status": "demo",
+      "id": "harvard-cs50x",
+      "title": "CS50x: CS50's Introduction to Computer Science",
       "category": "course",
-      "title": "Example Full-Stack Web Development Course",
-      "provider": "Example Open Academy",
-      "summary": "A fictional free online course covering HTML, CSS, JavaScript and back-end basics.",
-      "description": "This demonstration record shows a free, self-paced course. Real course records list the syllabus, expected hours and whether a certificate costs money.",
-      "level": ["Beginner", "Intermediate"],
-      "mode": "Online, self-paced",
-      "language": ["English"],
-      "duration": "About 300 hours",
+      "provider": "Harvard University",
+      "summary": "Harvard's free introduction to computer science and programming, from C and Python to SQL and web development. A free CS50 certificate is available.",
+      "description": "An introduction to computational thinking, abstraction, algorithms and data structures. The course starts with C, moves to Python, then introduces SQL, HTML, CSS and JavaScript. It is self-paced, for learners with or without prior programming experience.",
+      "eligibility": "No prior experience needed: the edX listing gives the prerequisites as none. Harvard says its courses are best suited to learners aged 12 and up.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
       "cost": {
         "type": "free",
-        "note": "No fee (example)."
+        "certificate": "free",
+        "note": "The CS50 certificate is free for learners who score at least 70% on every problem set and the final project. An optional edX verified certificate costs a fee. An edX account is needed for either."
       },
       "deadline": {
-        "type": "rolling"
+        "kind": "fixed",
+        "date": "2027-06-30",
+        "note": "The current term ends on 30 June 2027 at 11:59 PM UTC. Assignments have no individual deadlines, and work from this term can carry over to the next."
       },
-      "eligibility": "Anyone with an internet connection (example).",
-      "somaliaEligibility": {
-        "grade": "all_countries",
-        "quote": "Free for learners everywhere. (example text)",
-        "sourceUrl": "https://example.org/academy/full-stack"
-      },
-      "officialUrl": "https://example.org/academy/full-stack",
-      "sources": [
-        {
-          "url": "https://example.org/academy/full-stack",
-          "label": "Course page (example)"
-        }
+      "official_url": "https://cs50.harvard.edu/x/",
+      "source_url": "https://cs50.harvard.edu/x/faqs/",
+      "additional_sources": [
+        "https://cs50.harvard.edu/x/certificate/",
+        "https://www.edx.org/learn/computer-science/harvard-university-cs50-s-introduction-to-computer-science"
       ],
-      "verifiedOn": "2026-12-12"
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["computer-science", "programming", "c", "python", "sql", "web-development"],
+      "level": ["beginner"],
+      "language": null,
+      "duration": "12 weeks at 6 to 18 hours a week (edX estimate)",
+      "mode": "online_self_paced",
+      "notes": null
     },
     {
-      "id": "demo-python-beginners",
-      "status": "demo",
+      "id": "elements-of-ai-introduction",
+      "title": "Elements of AI: Introduction to AI",
       "category": "course",
-      "title": "Example Python for Beginners",
-      "provider": "Example Learning Lab",
-      "summary": "A fictional introductory Python course with an optional paid certificate.",
-      "description": "This demonstration record shows a free course where only the certificate costs money, a common pattern the site makes visible.",
-      "level": ["Beginner"],
-      "mode": "Online, self-paced",
-      "language": ["English"],
-      "duration": "About 6 weeks",
+      "provider": "Elements of AI",
+      "summary": "Free online course on what artificial intelligence is and how it works, with no programming. The certificate is free.",
+      "description": "A free online course for everyone interested in learning what AI is. It needs no programming and only some basic, non-advanced math. Learners work at their own pace, about 4 to 8 hours per part.",
+      "eligibility": "For everyone interested in learning what AI is. No programming required; some non-advanced math is used.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
       "cost": {
-        "type": "free_with_paid_certificate",
-        "note": "Learning is free; the certificate is paid (example)."
+        "type": "free",
+        "certificate": "free",
+        "note": "The Introduction to AI certificate is free of charge and digital only. The separate Building AI course is also free, but its certificate costs 50 euros."
       },
       "deadline": {
-        "type": "rolling"
+        "kind": "none",
+        "date": null,
+        "note": "Self-paced. The provider suggests finishing in about six weeks."
       },
-      "eligibility": "No prior programming experience needed (example).",
-      "somaliaEligibility": {
-        "grade": "not_stated"
-      },
-      "officialUrl": "https://example.org/lab/python",
-      "sources": [
-        {
-          "url": "https://example.org/lab/python",
-          "label": "Course page (example)"
-        }
+      "official_url": "https://www.elementsofai.com/",
+      "source_url": "https://www.elementsofai.com/faq/i-have-passed-an-elements-of-ai-course-where-is-my-certificate-2",
+      "additional_sources": [
+        "https://www.elementsofai.com/faq/how-many-hours-will-the-course-take",
+        "https://www.elementsofai.com/faq/is-there-any-math-in-the-course"
       ],
-      "verifiedOn": "2026-11-30"
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["artificial-intelligence", "ai", "no-programming"],
+      "level": ["beginner"],
+      "language": null,
+      "duration": "About 4 to 8 hours per part",
+      "mode": "online_self_paced",
+      "notes": "Several language versions exist, each a separate course, but the official FAQ does not publish the full list."
     },
     {
-      "id": "demo-cloud-bootcamp",
-      "status": "demo",
+      "id": "mit-opencourseware",
+      "title": "MIT OpenCourseWare",
+      "category": "course",
+      "provider": "Massachusetts Institute of Technology (MIT)",
+      "summary": "Free, openly licensed materials from thousands of MIT courses. No registration needed. No credit or certificates.",
+      "description": "A free and open collection of material from thousands of MIT courses. There are no start or end dates and no account is needed. The material uses a Creative Commons licence (BY-NC-SA 4.0), so it can be reused with credit to MIT OpenCourseWare.",
+      "eligibility": null,
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "free",
+        "certificate": "none",
+        "note": "MIT does not offer credit or certification to users of OCW."
+      },
+      "deadline": { "kind": "none", "date": null, "note": "No start or end dates." },
+      "official_url": "https://ocw.mit.edu/",
+      "source_url": "https://ocw.mit.edu/about/",
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["open-courseware", "self-study", "creative-commons"],
+      "level": ["not_stated"],
+      "language": null,
+      "duration": null,
+      "mode": "online_self_paced",
+      "notes": null
+    },
+    {
+      "id": "freecodecamp",
+      "title": "freeCodeCamp",
       "category": "tech_program",
-      "title": "Example Cloud Skills Bootcamp",
-      "provider": "Example Tech Institute",
-      "summary": "A fictional 12-week online bootcamp, showing a programme whose eligibility excludes some countries.",
-      "description": "This demonstration record shows how the site presents a programme with country restrictions: the exact restriction is quoted, with its source.",
-      "level": ["Intermediate"],
-      "mode": "Online, live classes",
-      "language": ["English"],
-      "duration": "12 weeks",
+      "provider": "freeCodeCamp (nonprofit charity)",
+      "summary": "Free, self-paced full-stack web development curriculum with free certifications, run by a donor-supported charity.",
+      "description": "An open-source curriculum where you learn by building projects. Certifications include Responsive Web Design, JavaScript, Front-End Development Libraries, Python, Relational Databases, and Back-End Development and APIs. There are also English-for-developers certifications.",
+      "eligibility": null,
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
       "cost": {
         "type": "free",
-        "note": "Free for accepted participants (example)."
+        "certificate": "free",
+        "note": "Every aspect of freeCodeCamp is 100% free: the courses, the projects and the certifications."
       },
-      "deadline": {
-        "type": "fixed",
-        "date": "2027-02-20"
-      },
-      "eligibility": "Applicants aged 18–30 with basic programming knowledge (example).",
-      "somaliaEligibility": {
-        "grade": "excluded",
-        "quote": "Open to residents of the listed countries only; Somalia is not included. (example text)",
-        "sourceUrl": "https://example.org/institute/cloud-bootcamp/faq"
-      },
-      "officialUrl": "https://example.org/institute/cloud-bootcamp",
-      "sources": [
-        {
-          "url": "https://example.org/institute/cloud-bootcamp/faq",
-          "label": "Programme FAQ (example)"
-        }
-      ],
-      "verifiedOn": "2026-12-01"
+      "deadline": { "kind": "none", "date": null, "note": "Self-paced." },
+      "official_url": "https://www.freecodecamp.org/",
+      "source_url": "https://www.freecodecamp.org/news/about/",
+      "additional_sources": ["https://github.com/freeCodeCamp/freeCodeCamp"],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["web-development", "javascript", "python", "databases", "certification"],
+      "level": ["not_stated"],
+      "language": null,
+      "duration": "Around 300 hours per certification (freeCodeCamp FAQ)",
+      "mode": "online_self_paced",
+      "notes": "The FAQ that gives the 300-hour estimate was last updated in 2019."
     },
     {
-      "id": "demo-javascript-practice",
-      "status": "demo",
-      "category": "resource",
-      "title": "Example JavaScript Practice Platform",
-      "provider": "Example Code Commons",
-      "summary": "A fictional free practice site with exercises and solutions for JavaScript learners.",
-      "description": "This demonstration record shows a programming resource: no application or deadline, just a link to start learning.",
-      "level": ["Beginner", "Intermediate", "Advanced"],
-      "mode": "Online",
-      "language": ["English"],
+      "id": "the-odin-project",
+      "title": "The Odin Project",
+      "category": "tech_program",
+      "provider": "The Odin Project (open-source, volunteer-run)",
+      "summary": "Free, open-source full-stack curriculum: Foundations, then Full Stack JavaScript or Full Stack Ruby on Rails.",
+      "description": "A free, open-source coding curriculum taken entirely online. It starts with Foundations and continues with Full Stack JavaScript (7 courses) or Full Stack Ruby on Rails (8 courses), taken in the order shown. Volunteers maintain it and the community funds it.",
+      "eligibility": null,
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
       "cost": {
         "type": "free",
-        "note": "Free to use (example)."
+        "certificate": "unknown",
+        "note": "The curriculum is free. The official pages do not mention a certificate."
+      },
+      "deadline": { "kind": "not_stated", "date": null, "note": null },
+      "official_url": "https://www.theodinproject.com/",
+      "source_url": "https://www.theodinproject.com/about",
+      "additional_sources": ["https://www.theodinproject.com/paths"],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["web-development", "javascript", "ruby-on-rails", "full-stack", "open-source"],
+      "level": ["not_stated"],
+      "language": null,
+      "duration": null,
+      "mode": "online",
+      "notes": null
+    },
+    {
+      "id": "ibm-skillsbuild",
+      "title": "IBM SkillsBuild",
+      "category": "tech_program",
+      "provider": "IBM",
+      "summary": "Free online learning in AI, cybersecurity, data and cloud, with digital credentials. Offered in more than 20 languages.",
+      "description": "IBM's free learning platform for AI and technology skills. Topics include AI, cybersecurity, data and cloud computing, with digital credentials issued through Credly for completed activities. A free IBM SkillsBuild account is needed.",
+      "eligibility": null,
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "free",
+        "certificate": "unknown",
+        "note": "IBM describes the learning as 100% free. The official pages do not say whether digital credentials cost anything."
+      },
+      "deadline": { "kind": "not_stated", "date": null, "note": null },
+      "official_url": "https://skillsbuild.org/",
+      "source_url": "https://skillsbuild.org/adult-learners",
+      "additional_sources": ["https://skillsbuild.org/faq", "https://skillsbuild.org/digital-credentials"],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["artificial-intelligence", "cybersecurity", "data", "cloud", "credentials"],
+      "level": ["not_stated"],
+      "language": null,
+      "duration": null,
+      "mode": "online",
+      "notes": "IBM says it offers learning in more than 20 languages but the pages checked do not list them."
+    },
+    {
+      "id": "mdn-learn-web-development",
+      "title": "MDN Learn Web Development",
+      "category": "resource",
+      "provider": "Mozilla (MDN Web Docs)",
+      "summary": "Mozilla's free web development learning material, from HTML and CSS to JavaScript, accessibility and testing. Made for complete beginners.",
+      "description": "Structured learning modules: getting started, HTML, CSS styling and layout, JavaScript, frameworks, accessibility, design, version control, then extension modules on web APIs, forms, tools, server-side websites, performance and testing. Designed to take learners from beginner to comfortable.",
+      "eligibility": null,
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "free",
+        "certificate": "unknown",
+        "note": "MDN describes itself as a free platform. No certificate is mentioned."
       },
       "deadline": {
-        "type": "not_stated"
+        "kind": "none",
+        "date": null,
+        "note": "Reference material: there is nothing to apply for."
       },
-      "eligibility": "Anyone (example).",
-      "somaliaEligibility": {
-        "grade": "all_countries",
-        "quote": "Available worldwide. (example text)",
-        "sourceUrl": "https://example.org/commons/javascript"
+      "official_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "additional_sources": ["https://developer.mozilla.org/en-US/about"],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["web-development", "html", "css", "javascript", "accessibility", "documentation"],
+      "level": ["beginner"],
+      "language": null,
+      "duration": null,
+      "mode": "online_self_paced",
+      "notes": null
+    },
+    {
+      "id": "exercism",
+      "title": "Exercism",
+      "category": "resource",
+      "provider": "Exercism (UK not-for-profit)",
+      "summary": "Free coding practice in 85 programming languages, with exercises and mentoring, from a UK not-for-profit.",
+      "description": "A coding practice platform that combines learning, practice and mentoring across 85 programming languages. Exercism is a not-for-profit organisation registered in the UK.",
+      "eligibility": null,
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
       },
-      "officialUrl": "https://example.org/commons/javascript",
-      "sources": [
-        {
-          "url": "https://example.org/commons/javascript",
-          "label": "Resource page (example)"
-        }
-      ],
-      "verifiedOn": "2026-12-05"
+      "cost": {
+        "type": "free",
+        "certificate": "unknown",
+        "note": "Exercism says it is 100% free, forever. No certificate is mentioned."
+      },
+      "deadline": {
+        "kind": "none",
+        "date": null,
+        "note": "A practice website: there is nothing to apply for."
+      },
+      "official_url": "https://exercism.org/",
+      "source_url": "https://exercism.org/about",
+      "additional_sources": ["https://exercism.org/tracks"],
+      "verification_date": "2026-12-13",
+      "verification_status": "verified",
+      "tags": ["programming-practice", "mentoring", "exercises"],
+      "level": ["not_stated"],
+      "language": null,
+      "duration": null,
+      "mode": "online",
+      "notes": "The site navigation says \"65+ languages\" while the about and tracks pages say 85; the tracks page lists 85."
     }
   ]
 }

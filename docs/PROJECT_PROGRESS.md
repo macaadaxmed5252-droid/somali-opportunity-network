@@ -11,7 +11,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T3   | Application architecture and routing                | Complete    | 2026-12-13 |
 | T4   | Complete responsive frontend                        | Complete    | 2026-12-13 |
 | T5   | Shared application state and data flow              | Complete    | 2026-12-13 |
-| T6   | (next, awaiting the task brief)                     | Not started | —          |
+| T6   | Verified education opportunity dataset              | Complete    | 2026-12-13 |
+| T7   | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -104,9 +105,25 @@ Details in `docs/STATE_MANAGEMENT.md`.
 | T4 pages unchanged in behaviour                       | `check:pages`, `check:routes`, `check:a11y`                                                         | 67/67, 22/22, 0 violations                                                        | Passed |
 | Lint / build                                          | `npm run lint`, `npm run build`                                                                     | clean, 0 warnings                                                                 | Passed |
 
+## T6 evidence
+
+Details in `docs/DATA_SOURCES.md`.
+
+| Requirement                                                                                          | Test                                                                                | Result                                         | Status |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------- | ------ |
+| Official sources, verified URLs                                                                      | research on official pages; `validate:data -- --online`                             | 12 records; 40/40 URLs HTTP 200 on 2026-12-13  | Passed |
+| Schema + automated validation                                                                        | `npm run validate:data`                                                             | 12 records, 0 problems                         | Passed |
+| Invalid URLs, missing fields, duplicate ids, wrong categories, expired deadlines, unverified records | `npm test` (`opportunitySchema.test.mjs`, 15 tests)                                 | all rejected                                   | Passed |
+| Tests catch real bugs                                                                                | 6 deliberate validator bugs                                                         | each failed the suite; file restored           | Passed |
+| Somalia not over-claimed                                                                             | schema rule + test                                                                  | 4 records with quoted evidence, 8 "not stated" | Passed |
+| Free audit ≠ free certificate                                                                        | schema rule + test                                                                  | separate `cost.certificate` field              | Passed |
+| Site works on the real data                                                                          | `check:pages` (fixture + live section), `check:state`, `check:routes`, `check:a11y` | 71/71, 23/23, 22/22, 0 violations              | Passed |
+| Unit tests / lint / build                                                                            | `npm test`, `npm run lint`, `npm run build`                                         | 44/44, clean, 0 warnings                       | Passed |
+
 ## Known issues and notes
 
-- All opportunity records are fictional demonstration records (clearly labelled) until verified data is added.
+- The live dataset has 12 verified records (`docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
+- `npm run validate:data` uses today's date: it will fail after the CS50x term ends (2027-06-30) and when records pass 180 days (2027-06-11). That is intended: re-verify, then update.
 - The assistant workspace has no agents yet: replies, status, results, sources and permissions are labelled placeholders.
 
 - `serve_site.mjs` prints "dist has no agent-manifest.json". This is expected until T8.

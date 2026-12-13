@@ -13,7 +13,10 @@ import {
 import * as query from "../public/core/opportunity-query.js";
 import * as config from "../src/config/opportunities.js";
 
-const DATA = JSON.parse(readFileSync(new URL("../public/data/opportunities.json", import.meta.url)));
+import * as schema from "../public/core/opportunity-schema.js";
+
+// The demonstration fixture keeps these tests independent of the live dataset.
+const DATA = JSON.parse(readFileSync(new URL("./fixtures/demo-opportunities.json", import.meta.url)));
 const A = "demo-python-beginners";
 const B = "demo-cloud-bootcamp";
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -92,7 +95,7 @@ test("invalid data file: bad JSON, wrong shape", async () => {
   const bad = setup({ loadData: async () => JSON.parse("{not json") });
   await bad.store.load();
   assert.equal(bad.store.getSnapshot().records.error, "The opportunity data file is not valid JSON.");
-  for (const data of [null, [], { schemaVersion: 2, records: [] }, { schemaVersion: 1, records: "x" }]) {
+  for (const data of [null, [], { schemaVersion: 1, records: [] }, { schemaVersion: 2, records: "x" }]) {
     assert.throws(() => parseDataset(data), /unexpected format/);
   }
 });
@@ -101,19 +104,20 @@ test("invalid records are dropped and reported; valid ones are kept", () => {
   const good = DATA.records[0];
   const variants = [
     { ...good, id: "Bad Id" },
-    { ...good, id: "x-1", officialUrl: "javascript:alert(1)" },
-    { ...good, id: "x-2", officialUrl: "http://example.org/" },
-    { ...good, id: "x-3", applicationUrl: "https://example.org/apply" }, // demo + apply link
+    { ...good, id: "x-1", official_url: "javascript:alert(1)" },
+    { ...good, id: "x-2", source_url: "http://example.org/" },
+    { ...good, id: "x-3", apply_url: "https://example.org/apply" }, // unknown field
     { ...good, id: "x-4", category: "loans" },
-    { ...good, id: "x-5", deadline: { type: "fixed", date: "2027-13-45" } },
+    { ...good, id: "x-5", deadline: { kind: "fixed", date: "2027-13-45", note: null } },
     { ...good, id: "x-6", title: "" },
-    { ...good, id: "x-7", sources: [] },
-    { ...good, id: "x-8", somaliaEligibility: { grade: "maybe" } },
+    { ...good, id: "x-7", tags: [] },
+    { ...good, id: "x-8", country_restrictions: { ...good.country_restrictions, somalia: "maybe" } },
+    { ...good, id: "x-9", verification_status: "unverified" },
     "not an object",
     good, // duplicate of the first record
   ];
   const { items, rejected } = parseDataset({
-    schemaVersion: 1,
+    schemaVersion: 2,
     dataset: "demo",
     records: [good, ...variants],
   });
@@ -122,8 +126,25 @@ test("invalid records are dropped and reported; valid ones are kept", () => {
     [good.id],
   );
   assert.equal(rejected.length, variants.length);
-  assert.equal(rejected.at(-1).problem, "duplicate id");
-  assert.match(rejected[1].problem, /https/);
+  assert.equal(rejected.at(-1).problem, "id: duplicate id");
+  assert.match(rejected[1].problem, /^official_url: .*https/);
+  assert.match(rejected[9].problem, /unverified records are not shown/);
+});
+
+test("a verified file shows verified records only, never demonstration ones", () => {
+  const demo = DATA.records[0];
+  const real = { ...demo, id: "real-record", verification_status: "verified" };
+  const { items, rejected, notice } = parseDataset({
+    schemaVersion: 2,
+    dataset: "verified",
+    records: [demo, real],
+  });
+  assert.deepEqual(
+    items.map((r) => [r.id, r.status]),
+    [["real-record", "verified"]],
+  );
+  assert.equal(rejected[0].id, demo.id);
+  assert.equal(notice, null, "a verified file has no demonstration notice");
 });
 
 test("stored saved list: malformed values are ignored", () => {
@@ -387,6 +408,8 @@ test("the UI option lists match the store's vocabulary", () => {
   );
   assert.deepEqual(Object.keys(config.ELIGIBILITY_GRADES), query.ELIGIBILITY_GRADES);
   assert.deepEqual(Object.keys(config.COST_TYPES), query.COST_TYPES);
+  assert.deepEqual(Object.keys(config.CERTIFICATE_TYPES), schema.CERTIFICATE_TYPES);
+  assert.deepEqual(query.CATEGORIES, schema.CATEGORIES);
   assert.deepEqual(
     config.SORT_OPTIONS.map((o) => o.value),
     query.SORTS,
