@@ -1,0 +1,8 @@
+# Official runtime: copied unchanged, verified by scripts/verify-runtime.mjs
+public/runtime/
+runtime.lock.json
+dist/
+node_modules/
+package-lock.json
+LICENSE
+NOTICE

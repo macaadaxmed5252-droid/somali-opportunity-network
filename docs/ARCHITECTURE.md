@@ -1,0 +1,88 @@
+# Architecture
+
+Status: **approved architecture v2**, T1 foundation in place. Sections marked _planned_ are not
+built yet.
+
+## 1. Shape
+
+A static website with no application server. Vercel (planned) serves files and headers only.
+
+```
+                ┌──────────────────── visitor's browser ────────────────────┐
+React UI ──────►│  public/core/<store>.js   (ONE module instance)            │◄── site-actions.js ◄── official runtime
+(src/, bundled) │     ▲ curated data module                                  │      (public/, as-is)   (public/runtime/)
+                │     └ subscribe() → React re-renders                       │                              │
+                └────────────────────────────────────────────────────────────┘                              ▼
+                                                                                     LLM router chosen by the visitor
+                                                     consent card ──► partner network (other origin), run here
+```
+
+## 2. Key decision: what is bundled and what is served as-is
+
+| Code                                             | Location          | Bundled by Vite? | Why                                                                      |
+| ------------------------------------------------ | ----------------- | ---------------- | ------------------------------------------------------------------------ |
+| React app                                        | `src/`            | yes              | Normal SPA code                                                          |
+| Official runtime                                 | `public/runtime/` | **no**           | Copied unchanged. It loads its own modules by relative URL               |
+| Shared store + data                              | `public/core/`    | **no**           | The runtime imports the actions module, and through it the store, by URL |
+| Agent files (manifest, network, actions, bridge) | `public/`         | **no**           | Read by the runtime and by other sites over HTTP                         |
+
+### Verified in T1
+
+1. **The runtime loads the actions module with a native `import()` of a same-origin URL.**
+   `runtime/action-transport.js`, `loadActionModule()`:
+   `await import(sameOriginAsset(scope.base, path))`. `sameOriginAsset` refuses another
+   origin. So `site-actions.js` must be a real file on our origin, not part of a bundle.
+2. **The module instance is keyed by URL.** The skill requires one URL with no `?v=` query
+   (`references/site_actions.md` §6, `references/bundle_and_hosting.md` on
+   `trusted-types.js`). T1 proved it in headless Chrome, in dev and in `dist`. The React hook,
+   a plain page script and the runtime's own `loadActionModule` + `ActionRegistry.execute`
+   all got the same store instance (same random id). A change made through any of them
+   re-rendered React.
+3. **Vite 8 constant-folds a string-literal dynamic import.** It then tries to bundle it, even
+   with `/* @vite-ignore */`, and the build fails: `UNRESOLVED_IMPORT ... '/runtime/index.js'`.
+   Fix: `src/lib/publicModule.js` builds the absolute URL at runtime
+   (`new URL(path, origin + BASE_URL)`) and calls `import()` with it. The absolute URL equals
+   the URL public scripts resolve `"/core/..."` to, so the instance is still shared.
+
+## 3. Agent network (_planned_: T7–T9)
+
+- Network `somali_opportunity_network`, protocol name `nsdeploy`.
+- `opportunity_concierge` is the front agent. It understands the request, delegates research,
+  explains results, saves items and updates the page. It calls a partner only after consent.
+- `opportunity_researcher` is internal. It holds the read-only website actions: search/filter,
+  get details (also used to compare), and eligibility evidence. The concierge has no search
+  tool, so delegation is required and shows in the runtime's "agents" panel.
+- Website actions use the official `registerActions(actions)` pattern, with effects
+  `read`/`write`/`irreversible`. Only `clear_saved_list` is irreversible.
+- Known gap, disclosed: the patched runtime runs `write` actions without a dialog
+  (`runtime/README.md`). Spec §3.1 asks for writes to be shown. Our writes only change the
+  visitor's saved list, and they can be undone.
+
+## 4. Interoperability (_planned_: T11–T12)
+
+- A bridge shares the public read actions with `callerOrigins: "*"`. Writes are never shared.
+- The concierge calls one second-origin partner network: Opportunity Compass if
+  `check_partner.mjs` passes, otherwise a separately deployed site of our own. The consent card,
+  `peer_policy: closed` and `allowed_peers` are used.
+
+## 5. Security baseline (T1)
+
+- There are no secrets in the project. The visitor's LLM key is held by the runtime in the
+  visitor's browser. `.env*` is git-ignored. `.env.example` documents that `VITE_*` values
+  are public.
+- `public/runtime/` is byte-identical to upstream. `npm run verify:runtime` checks it against
+  `runtime.lock.json`. `.gitattributes` marks it `-text`, so git never rewrites its line endings.
+- `vercel.json` (draft, verified on deploy in T14) adds `Access-Control-Allow-Origin: *` to the
+  public agent files. It also adds the official CSP for `runtime/sandbox-worker.js`.
+
+## 6. Decisions log
+
+| #   | Decision                                                              | Reason                                                                                                                      |
+| --- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Implement spec Profile 0.2 (= 0.3 normatively)                        | `docs/SPECIFICATION_VERSION.md`                                                                                             |
+| D2  | Runtime pinned at reference commit `c664b0f`, exported from git blobs | The reference clone uses `core.autocrlf=true`, so its checkout has CRLF line endings. Git blobs are the true upstream bytes |
+| D3  | Runtime, store and agent files in `public/`; React in `src/`          | §2                                                                                                                          |
+| D4  | `importPublicModule()` helper for public modules                      | Vite 8 bundling behaviour, §2.3                                                                                             |
+| D5  | ESLint (flat config) + Prettier; both ignore `public/runtime/`        | Catch hook/JS mistakes. The runtime must never be reformatted                                                               |
+| D6  | No backend, no database                                               | Curated static data. Keys stay in the browser. Partners run in the browser                                                  |
+| D7  | Two agents, education-only MVP                                        | Spec §6 needs two agents. `network_design.md` warns against extra agents                                                    |

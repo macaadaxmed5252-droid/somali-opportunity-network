@@ -1,0 +1,11 @@
+Somali Opportunity Network
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project includes third-party software:
+
+- public/runtime/: the agentify-website browser runtime from
+  https://github.com/cognizant-ai-labs/agentic-web (skills/agentify-website/runtime),
+  pinned at commit c664b0f2a7b8bb9a7d2a82468dfe474c4725001a. It is a patched copy of the
+  nsdeploy browser runtime (https://github.com/cognizant-ai-lab/nsdeploy), Apache License 2.0,
+  see public/runtime/LICENSE.txt and public/runtime/README.md. It is copied unchanged;
+  runtime.lock.json records the SHA-256 of every file.
