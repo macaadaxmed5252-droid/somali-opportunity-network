@@ -29,7 +29,8 @@
     "build:network": "node ../agentic-web-reference/skills/agentify-website/scripts/build_network.mjs public/somali_opportunity_network.hocon --manifest public/agent-manifest.json",
     "check:network": "node ../agentic-web-reference/skills/agentify-website/scripts/build_network.mjs public/somali_opportunity_network.hocon --manifest public/agent-manifest.json --check",
     "live:network": "node scripts/live-network.mjs",
-    "check:assistant": "node scripts/check-assistant.mjs"
+    "check:assistant": "node scripts/check-assistant.mjs",
+    "check:public": "node scripts/check-public-files.mjs"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",

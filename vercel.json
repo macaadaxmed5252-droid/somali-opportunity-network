@@ -29,15 +29,6 @@
       ]
     },
     {
-      "source": "/bridge/agent-manifest.json",
-      "headers": [
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        }
-      ]
-    },
-    {
       "source": "/(.*)\\.network\\.json",
       "headers": [
         {
