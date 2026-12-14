@@ -19,6 +19,9 @@ export async function launch({ args = [] } = {}) {
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`,
       "--no-first-run",
+      // A clean browser: extensions installed for this computer load even in a new profile,
+      // and one broke the partner bridge handshake in T13 (docs/SECURITY_TEST_RESULTS.md).
+      "--disable-extensions",
       ...args,
       "about:blank",
     ],

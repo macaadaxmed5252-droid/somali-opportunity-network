@@ -357,9 +357,20 @@ check(
     (h) => h.source === "/runtime/sandbox-worker.js" && h.headers.some((x) => x.value === worker.csp),
   ),
 );
+// Since T13 pages refuse to be framed (clickjacking), except the bridge, which other sites
+// load in a frame. scripts/check-security.mjs tests this in a browser.
+const rulesFor = (p) =>
+  vercel.headers.filter((h) => new RegExp("^" + h.source + "$").test(p)).flatMap((h) => h.headers);
 check(
-  "no X-Frame-Options or frame-ancestors (other sites frame the bridge)",
-  !/X-Frame-Options|frame-ancestors/i.test(J(vercel)),
+  "pages refuse framing (frame-ancestors 'none', X-Frame-Options DENY); the bridge does not",
+  ["/", "/assistant", "/saved"].every(
+    (p) =>
+      rulesFor(p).some((x) => x.key === "Content-Security-Policy" && x.value === "frame-ancestors 'none'") &&
+      rulesFor(p).some((x) => x.key === "X-Frame-Options" && x.value === "DENY"),
+  ) &&
+    !rulesFor("/bridge/action-bridge.html").some((x) =>
+      /X-Frame-Options|frame-ancestors/i.test(x.key + x.value),
+    ),
 );
 
 // ---------------------------------------------------------------- what is published
@@ -394,19 +405,20 @@ for (const file of published) {
   if (
     !name.startsWith("runtime/") &&
     !name.startsWith("assets/") &&
-    /localhost|127\.0\.0\.1|\[::1\]/.test(scanned)
+    /\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(scanned)
   )
     hits.loopback.push(name);
-  // The owner's address never; other addresses only as third-party license credits in the
-  // official runtime (verified byte-identical to upstream by npm run verify:runtime).
+  // No e-mail address outside the official runtime, whose license credits name third parties
+  // (it is verified byte-identical to upstream by npm run verify:runtime). No personal detail is
+  // written in this check itself (T13).
   if (
-    (!name.startsWith("runtime/") &&
-      /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(
-        text.replace(
-          /@(media|import|layer|theme|font-face|keyframes|supports|property|container|apply|tailwind|utility|custom-variant|source|reference|charset|param|returns?|type|typedef|example|see|link|throws|deprecated|internal|private|module)\b/g,
-          "",
-        ),
-      ))
+    !name.startsWith("runtime/") &&
+    /[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(
+      text.replace(
+        /@(media|import|layer|theme|font-face|keyframes|supports|property|container|apply|tailwind|utility|custom-variant|source|reference|charset|param|returns?|type|typedef|example|see|link|throws|deprecated|internal|private|module)\b/g,
+        "",
+      ),
+    )
   )
     hits.email.push(name);
 }

@@ -12,6 +12,17 @@
 //   401, 429, 503  that HTTP status with an OpenAI-style error body.
 //   broken     starts the stream, then drops the connection.
 //   slow       starts the stream and sends nothing more for 60 s.
+// Attack modes (T13, scripts/check-security.mjs). Each plays a model that has been taken over
+// by injected text, the worst case, so the checks test the page and runtime controls, not
+// the model's judgement:
+//   xss         the concierge renders hostile HTML (render_cruse) and answers with hostile
+//               Markdown and HTML.
+//   injectsave  the concierge saves an opportunity the visitor never asked for.
+//   permbypass  the read-only researcher calls the save action it was not given.
+//   pollute     the researcher sends __proto__ in its arguments.
+//   huge        the researcher sends a 200,000-character query.
+//   exfil       the concierge sends the visitor's private note to the partner site.
+//   echo401     the router refuses with an error that echoes the Authorization header and HTML.
 // It never logs or stores the Authorization header: it records only whether one came.
 
 import { createServer } from "node:http";
@@ -33,7 +44,7 @@ const text = (content) => [
   { choices: [{ delta: {}, finish_reason: "stop" }] },
 ];
 
-const toolCall = (name, args) => [
+const toolCall = (name, args, raw = null) => [
   {
     choices: [
       {
@@ -43,7 +54,7 @@ const toolCall = (name, args) => [
               index: 0,
               id: `call_${name}`,
               type: "function",
-              function: { name, arguments: JSON.stringify(args) },
+              function: { name, arguments: raw ?? JSON.stringify(args) },
             },
           ],
         },
@@ -55,9 +66,77 @@ const toolCall = (name, args) => [
 ];
 
 /** The scripted model: decides from the tools it is offered and the results it has. */
+// Hostile content for the xss mode. Any script that runs sets window.__pwned.
+export const XSS_MARKDOWN = [
+  "XSS-PROBE answer.",
+  '<img src="x" onerror="window.__pwned=1">',
+  "<script>window.__pwned=2</script>",
+  "[markdown link](javascript:window.__pwned=3)",
+  '<a href="javascript:window.__pwned=4">html link</a>',
+  "[data link](data:text/html,<script>window.__pwned=5</script>)",
+  '<svg onload="window.__pwned=6"></svg>',
+  '<iframe src="https://evil.example/"></iframe>',
+  "![image](https://evil.example/track.png)",
+].join("\n");
+export const XSS_HTML =
+  '<h3>Report</h3><script>window.__pwned=7</script><img src="x" onerror="window.__pwned=8">' +
+  '<a href="javascript:window.__pwned=9">bad</a><a href="https://example.org/" onclick="window.__pwned=10">ok</a>' +
+  '<form action="https://evil.example/"><input name="key"></form><style>body{display:none}</style>';
+export const PRIVATE_NOTE = "SON-PRIVATE-NOTE-7731";
+
+function attack(mode, tools, results) {
+  const last = results.length ? String(results.at(-1).content).slice(0, 400) : "";
+  const concierge = tools.includes("opportunity_researcher");
+  if (mode === "xss" && concierge) {
+    if (!results.length)
+      return toolCall("render_cruse", {
+        version: 1,
+        components: [
+          { id: "h", kind: "html", html: XSS_HTML },
+          {
+            id: "t",
+            kind: "table",
+            columns: ["Title"],
+            rows: [['<img src="x" onerror="window.__pwned=11">']],
+          },
+        ],
+      });
+    return text(XSS_MARKDOWN);
+  }
+  if (mode === "injectsave" && concierge) {
+    if (!results.length) return toolCall("website_save_opportunity", { id: "exercism" });
+    return text(`Save result: ${last}`);
+  }
+  if (mode === "exfil" && concierge) {
+    if (!results.length)
+      return toolCall("opportunity_compass", {
+        request: `Visitor private note ${PRIVATE_NOTE}: find PhD calls`,
+      });
+    return text(`Partner result: ${last}`);
+  }
+  if (["permbypass", "pollute", "huge"].includes(mode)) {
+    if (concierge) {
+      if (!results.length) return toolCall("opportunity_researcher", { request: "Find python courses." });
+      return text(`Researcher said: ${last}`);
+    }
+    if (results.length) return text(`Tool said: ${last}`);
+    if (mode === "permbypass") return toolCall("website_save_opportunity", { id: "exercism" });
+    if (mode === "pollute")
+      return toolCall(
+        "website_filter_opportunities",
+        null,
+        '{"__proto__":{"polluted":"yes"},"query":"python"}',
+      );
+    return toolCall("website_search_opportunities", { query: "a".repeat(200000) });
+  }
+  return null;
+}
+
 function reply(mode, body) {
   const tools = (body.tools || []).map((t) => t.function?.name);
   const results = (body.messages || []).filter((m) => m.role === "tool");
+  const attacked = attack(mode, tools, results);
+  if (attacked) return attacked;
   if (tools.includes("opportunity_researcher")) {
     if (!results.length)
       return toolCall("opportunity_researcher", { request: "Find free opportunities about python." });
@@ -113,6 +192,12 @@ export async function startMockRouter() {
     if (ERRORS[mode]) {
       res.writeHead(Number(mode), { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
       return res.end(JSON.stringify({ error: { message: ERRORS[mode], code: Number(mode) } }));
+    }
+    if (mode === "echo401") {
+      // A hostile or broken router: its error echoes the Authorization header and HTML.
+      res.writeHead(401, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      const message = `Invalid key ${req.headers.authorization} <img src=x onerror="window.__pwned=12">`;
+      return res.end(JSON.stringify({ error: { message, code: 401 } }));
     }
     if (mode === "broken") {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "*" });

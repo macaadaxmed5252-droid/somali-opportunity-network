@@ -33,6 +33,8 @@
     "check:public": "node scripts/check-public-files.mjs",
     "check:peer": "node scripts/check-peer-interop.mjs",
     "check:partner": "node scripts/check-partner-live.mjs",
+    "check:security": "node scripts/check-security.mjs",
+    "check:security-static": "node scripts/check-security-static.mjs",
     "test:official": "node scripts/run-official-tests.mjs"
   },
   "dependencies": {

@@ -98,11 +98,11 @@ node ../agentic-web-reference/skills/agentify-website/scripts/check_partner.mjs 
 npm run check:public -- http://127.0.0.1:8090
 ```
 
-| Check                                                                                                                                                        | Result                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Official `check_partner.mjs` (reads the manifest, network, `links.json` and bridge as a caller does, and validates the network)                              | "OK: … can be called from other sites"                |
-| `check:public`: status, content type and CORS of 13 files; manifest; network schema; cross-references; `vercel.json`; content scan; since T11 the page's CSP | 63/63 (61 in T10)                                     |
-| Mutation test: delete `links.json`, add an unknown agent, change `agent-mcp.json`, add a key and a localhost URL                                             | 8 checks failed, as expected; restored → 61/61        |
-| `npm run build:network`                                                                                                                                      | Regenerated files are identical to the committed ones |
+| Check                                                                                                                                                        | Result                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Official `check_partner.mjs` (reads the manifest, network, `links.json` and bridge as a caller does, and validates the network)                              | "OK: … can be called from other sites"                                                                            |
+| `check:public`: status, content type and CORS of 13 files; manifest; network schema; cross-references; `vercel.json`; content scan; since T11 the page's CSP | 64/64 (61 in T10, 63 in T11, 64 since T12; since T13 it checks that pages refuse framing and the bridge does not) |
+| Mutation test: delete `links.json`, add an unknown agent, change `agent-mcp.json`, add a key and a localhost URL                                             | 8 checks failed, as expected; restored → 61/61                                                                    |
+| `npm run build:network`                                                                                                                                      | Regenerated files are identical to the committed ones                                                             |
 
 Not tested yet: the same headers on the real Vercel deployment (T14).

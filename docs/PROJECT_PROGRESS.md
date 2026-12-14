@@ -18,7 +18,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T10  | Public Open Agentic Web artifacts                   | Complete    | 2026-12-14 |
 | T11  | Open Agentic Web compliance audit                   | Complete    | 2026-12-14 |
 | T12  | Real second-origin agent network interoperability   | Complete    | 2026-12-14 |
-| T13  | (next, awaiting the task brief)                     | Not started | —          |
+| T13  | Application security and privacy review             | Complete    | 2026-12-14 |
+| T14  | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -224,6 +225,21 @@ network on `https://opportunity-compass.github.io`.
 | `npm test`                                                                             | 71/71                                                                                                                                                                                                                                       | Passed |
 | Browser suites, Chrome and Edge                                                        | assistant 40, actions 23, pages 67, state 23, routes 22, a11y 0 violations                                                                                                                                                                  | Passed |
 | Same flow on a real model (`check:partner -- --live`, OpenRouter `openai/gpt-4o-mini`) | 50/50: after the card, the real concierge asked Compass and Compass ran its bridge read; the visitor got the real call RESILIOUS-DC04; the key went only to the router; `.env.local` deleted                                                | Passed |
+
+## T13 evidence
+
+Threat model in `docs/THREAT_MODEL.md`, controls in `docs/SECURITY.md`, results and findings in
+`docs/SECURITY_TEST_RESULTS.md`. No Critical or High finding.
+
+| Check                                                                                                     | Result                                             | Status                |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------- |
+| `check:security` (attacks in the browser, headers, clickjacking), Chrome and Edge                         | 54/54 each                                         | Passed                |
+| `check:security-static` (sinks, secrets in all history, supply chain, npm audit)                          | 40/40; mutation test caught a planted sink and key | Passed                |
+| `npm test` (6 new fuzz tests: 2,400 hostile action calls and more)                                        | 77/77                                              | Passed                |
+| `check:public`, `check:partner`, `check:peer`, `test:official`                                            | 64/64; 42/42; 35/35; 147/147 and 60 + 3 skipped    | Passed                |
+| Browser suites (assistant 40, actions 23, pages 67, state 23, routes 22, a11y)                            | all passed                                         | Passed                |
+| Fixed: SEC-01 clickjacking (Medium), SEC-02 headers, SEC-03 local-network links (Low)                     | `vercel.json`, `opportunity-schema.js`             | Passed                |
+| Open: SEC-04 personal identifier in old commits; SEC-05/06/07 upstream runtime; SEC-13 real headers (T14) | documented                                         | Not tested / accepted |
 
 ## Known issues and notes
 

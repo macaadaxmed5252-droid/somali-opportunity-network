@@ -81,12 +81,26 @@ export const isIsoDate = (v) => {
 const days = (from, to) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
-/** An absolute https URL without credentials. Rejects javascript:, data:, http: and relative links. */
+// Hosts a public link never needs: IP addresses and names that point into the visitor's own
+// computer or network (T13), so a record cannot link to a router or printer on their LAN.
+const PRIVATE_HOST =
+  /^(\d{1,3}(\.\d{1,3}){3}|\[.*\]|localhost)$|\.(localhost|local|internal|lan|home|arpa)$/i;
+
+/**
+ * An absolute https URL on a public host name, without credentials. Rejects javascript:,
+ * data:, http:, relative links, IP addresses and local network names.
+ */
 export function isHttpsUrl(v) {
   if (typeof v !== "string" || v.length > 500 || v !== v.trim()) return false;
   try {
     const url = new URL(v);
-    return url.protocol === "https:" && !url.username && !url.password && url.hostname.includes(".");
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      url.hostname.includes(".") &&
+      !PRIVATE_HOST.test(url.hostname)
+    );
   } catch {
     return false;
   }
