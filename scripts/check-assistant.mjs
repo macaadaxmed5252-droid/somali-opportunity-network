@@ -1,0 +1,354 @@
+#!/usr/bin/env node
+// Browser tests of the assistant (T9): the official runtime booted by public/site.js in the
+// React assistant page, with its own LLM client, runner, settings and chat, in headless
+// Chrome. The model is a local OpenAI-compatible router (scripts/lib/mock-router.mjs) that
+// can show faults on demand; with --live, the same page also runs against a real provider.
+//
+//   npx vite preview --port 4173 --strictPort
+//   node scripts/check-assistant.mjs http://localhost:4173            # mock router only
+//   node scripts/check-assistant.mjs http://localhost:4173 --live     # plus a real provider
+//
+// --live reads LLM_API_KEY (and LLM_BASE_URL, LLM_MODEL) from the environment or from the
+// git-ignored .env.local, and puts it in the browser's BYOK store, as the settings panel
+// does. The key is never printed; the checks below prove it never reaches logs, the page
+// text, URLs or any host but the router.
+
+import { existsSync } from "node:fs";
+import { launch, reporter, sleep } from "./lib/cdp.mjs";
+import { startMockRouter } from "./lib/mock-router.mjs";
+
+const base = (process.argv[2] || "").replace(/\/$/, "");
+const live = process.argv.includes("--live");
+if (!base) {
+  console.error("Usage: node scripts/check-assistant.mjs <base-url> [--live]");
+  process.exit(2);
+}
+const TEST_KEY = "test-key-not-a-secret";
+const router = await startMockRouter();
+const page = await launch();
+const { check, section, finish } = reporter();
+const { evaluate, waitFor, goto } = page;
+const J = JSON.stringify;
+
+// Everything the page logs, and every request with its Authorization header's presence.
+const consoleText = [];
+const sent = [];
+page.on((msg) => {
+  if (msg.method === "Runtime.consoleAPICalled")
+    consoleText.push(msg.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
+  if (msg.method === "Log.entryAdded") consoleText.push(msg.params.entry.text);
+  if (msg.method === "Network.requestWillBeSent") {
+    const headers = msg.params.request.headers || {};
+    const auth = Object.entries(headers).find(([k]) => k.toLowerCase() === "authorization")?.[1] || "";
+    sent.push({ url: msg.params.request.url, auth });
+  }
+});
+page.quiet = true; // the runtime logs expected 404s for a router's agent-manifest.json
+
+const phase = () =>
+  evaluate(`document.querySelector('[data-testid="assistant-status"]')?.dataset.phase || ""`);
+const lastBot = () =>
+  evaluate(
+    `(() => { const b = [...document.querySelectorAll("#ns-msgs .ns-msg.bot")]; return b.at(-1)?.innerText || ""; })()`,
+  );
+
+/** Saves one BYOK setup, as the settings panel's Save and start does, and reloads. */
+async function useSetup({ router: url, model, key }) {
+  await evaluate(`(() => {
+    sessionStorage.clear();
+    const now = new Date().toISOString();
+    localStorage.setItem("nsweb-byok-profiles-v1", JSON.stringify({ version: 1, selectedId: "t", updatedAt: now,
+      profiles: [{ id: "t", name: "Test", key: ${J(key)}, model: ${J(model)}, router: ${J(url)}, runner: false, updatedAt: now }] }));
+  })()`);
+  await goto(`${base}/assistant`);
+  await waitFor(`!!document.querySelector("#ns-msgs")`, 15000);
+  await waitFor(
+    `["ready","needs_key","boot_failed"].includes(document.querySelector('[data-testid="assistant-status"]')?.dataset.phase)`,
+    15000,
+  );
+}
+
+/** Sends a message through the runtime's own chat input and waits for the turn to end. */
+async function ask(text, { until = ["done", "failed", "stopped"], timeout = 60000 } = {}) {
+  await evaluate(`(() => { const i = document.querySelector("#ns-input"); i.value = ${J(text)};
+    document.querySelector("#ns-send").click(); })()`);
+  await waitFor(
+    `${J(until)}.includes(document.querySelector('[data-testid="assistant-status"]')?.dataset.phase)`,
+    timeout,
+  );
+  return { phase: await phase(), answer: await lastBot() };
+}
+
+/** The trace of the last turn: agents started and tool results, from the runtime. */
+const traceOfLastTurn = () =>
+  evaluate(`(() => {
+    const ev = window.__nsweb.trace.events;
+    const start = ev.map((e) => e.kind === "run" && e.phase === "start").lastIndexOf(true);
+    const turn = ev.slice(start);
+    return {
+      agents: turn.filter((e) => e.kind === "agent" && e.phase === "start").map((e) => e.agent),
+      tools: turn.filter((e) => e.kind === "tool_result").map((e) => ({ tool: e.tool, preview: e.preview })),
+    };
+  })()`);
+
+try {
+  // ------------------------------------------------------------------ missing key
+  section("Missing key");
+  await goto(`${base}/assistant`);
+  await evaluate(`localStorage.clear(); sessionStorage.clear()`);
+  await goto(`${base}/assistant`);
+  const mounted = await waitFor(`!!document.querySelector("#agent-app.ns-composed-app #ns-msgs")`, 15000);
+  check("the official runtime mounts in the assistant page (chat, agents, settings slots)", mounted);
+  await waitFor(
+    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "needs_key"`,
+    10000,
+  );
+  check("state: AI provider needed", (await phase()) === "needs_key", await phase());
+  check(
+    "the settings panel offers Connect with OpenRouter and Connect with Otari",
+    await evaluate(
+      `!!document.querySelector("#ns-connect-openrouter") && !!document.querySelector("#ns-connect-otari")`,
+    ),
+  );
+  const before = sent.length;
+  await evaluate(
+    `(() => { const i = document.querySelector("#ns-input"); i.value = "Free Python courses?"; document.querySelector("#ns-send").click(); })()`,
+  );
+  await sleep(1500);
+  const noKeyAnswer = await lastBot();
+  check(
+    "a message without a key stops with a clear setup message",
+    /key|provider/i.test(noKeyAnswer),
+    noKeyAnswer.slice(0, 120),
+  );
+  const afterNoKey = sent.slice(before).filter((r) => !r.url.startsWith(base));
+  check(
+    "nothing is sent to any other host without a key",
+    afterNoKey.length === 0,
+    J(afterNoKey.map((r) => r.url)),
+  );
+
+  // ------------------------------------------------------------------ success, delegation, tools
+  section("Successful request, delegation and tool invocation (mock router)");
+  await useSetup({ router: router.url("ok"), model: "mock-model", key: TEST_KEY });
+  check("state: ready with a saved setup", (await phase()) === "ready", await phase());
+  const shown = await evaluate(
+    `[document.querySelector('[data-testid="assistant-router"]')?.textContent, document.querySelector('[data-testid="assistant-model"]')?.textContent]`,
+  );
+  check(
+    "the page shows the active router host and model",
+    shown[0] === new URL(router.url("ok")).host && shown[1] === "mock-model",
+    J(shown),
+  );
+  const ok = await ask("Free Python courses available in Somalia.");
+  check("state: answered", ok.phase === "done", ok.phase);
+  check(
+    "the answer carries the real records the researcher found",
+    /CS50x/.test(ok.answer) && /freeCodeCamp/.test(ok.answer),
+    ok.answer.slice(0, 160),
+  );
+  const okTrace = await traceOfLastTurn();
+  check(
+    "the concierge delegated to the researcher (runtime trace)",
+    J(okTrace.agents) === J(["opportunity_concierge", "opportunity_researcher"]),
+    J(okTrace.agents),
+  );
+  const filter = okTrace.tools.find((t) => t.tool === "website_filter_opportunities");
+  check(
+    "the researcher invoked the real website action, which succeeded",
+    !!filter && /"status":"succeeded"/.test(filter.preview),
+    filter?.preview.slice(0, 80),
+  );
+  const okCalls = router.log.filter((c) => c.mode === "ok");
+  check(
+    "two agents called the model: concierge then researcher",
+    okCalls.length >= 3 &&
+      okCalls[0].tools.includes("opportunity_researcher") &&
+      okCalls[1].tools.includes("website_filter_opportunities"),
+    J(okCalls.map((c) => c.tools.length)),
+  );
+  check(
+    "the concierge is not offered the read tools (it must delegate)",
+    !okCalls[0].tools.includes("website_filter_opportunities"),
+  );
+  check(
+    "every model call carried the key to the router",
+    okCalls.every((c) => c.authorized),
+  );
+
+  section("Chat survives navigation (one runtime per page load)");
+  const engineId = await evaluate(
+    `(window.__sonEngine ??= window.__nsweb.engine, window.__nsweb.engine === window.__sonEngine)`,
+  );
+  await evaluate(`document.querySelector('header a[href="/opportunities"]')?.click()`);
+  await waitFor(`location.pathname === "/opportunities"`, 5000);
+  await evaluate(`document.querySelector('header a[href="/assistant"]')?.click()`);
+  await waitFor(`location.pathname === "/assistant" && !!document.querySelector("#ns-msgs")`, 5000);
+  const kept = await evaluate(
+    `[window.__nsweb.engine === window.__sonEngine, document.querySelectorAll("#ns-msgs .ns-msg.user").length,
+      /CS50x/.test(document.querySelector("#ns-msgs").innerText)]`,
+  );
+  check(
+    "leaving and returning keeps the same engine and the chat",
+    engineId && kept[0] && kept[1] >= 1 && kept[2],
+    J(kept),
+  );
+
+  // ------------------------------------------------------------------ tool execution failure
+  section("Execution failure");
+  await useSetup({ router: router.url("toolerror"), model: "mock-model", key: TEST_KEY });
+  const te = await ask("Tell me about an opportunity.");
+  const teTrace = await traceOfLastTurn();
+  const bad = teTrace.tools.find((t) => t.tool === "website_get_opportunity_details");
+  check(
+    "a failing tool call is refused and reported to the agent, not run",
+    !!bad && /Error|Invalid|not/i.test(bad.preview),
+    bad?.preview.slice(0, 100),
+  );
+  check(
+    "the turn still finishes with an answer",
+    te.phase === "done" && /tool said/i.test(te.answer),
+    te.answer.slice(0, 120),
+  );
+  await useSetup({ router: router.url("broken"), model: "mock-model", key: TEST_KEY });
+  const br = await ask("Free Python courses?");
+  check("a dropped model stream ends the turn as failed", br.phase === "failed", br.phase);
+  check("the chat shows the failure", br.answer.startsWith("⚠️"), br.answer.slice(0, 120));
+
+  // ------------------------------------------------------------------ provider errors
+  section("Provider errors (visible, with what to do)");
+  for (const [mode, phrase, label] of [
+    ["401", /did not accept the key/, "invalid key (401)"],
+    ["429", /has reached its limit/, "rate limit (429)"],
+    ["503", /busy or unavailable/, "provider unavailable (503)"],
+  ]) {
+    await useSetup({ router: router.url(mode), model: "mock-model", key: TEST_KEY });
+    const r = await ask("Free Python courses?");
+    check(
+      `${label}: state "Could not finish" and a clear message`,
+      r.phase === "failed" && phrase.test(r.answer),
+      r.answer.slice(0, 140),
+    );
+  }
+  await useSetup({ router: "http://127.0.0.1:9/v1", model: "mock-model", key: TEST_KEY });
+  const down = await ask("Free Python courses?");
+  check(
+    "provider unreachable: a clear connection message",
+    down.phase === "failed" && /Couldn.t connect/.test(down.answer),
+    down.answer.slice(0, 140),
+  );
+
+  // ------------------------------------------------------------------ cancellation
+  section("Cancellation");
+  await useSetup({ router: router.url("slow"), model: "mock-model", key: TEST_KEY });
+  await evaluate(
+    `(() => { const i = document.querySelector("#ns-input"); i.value = "Free Python courses?"; document.querySelector("#ns-send").click(); })()`,
+  );
+  const running = await waitFor(
+    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "running" && !!document.querySelector('[data-testid="assistant-stop"]')`,
+    10000,
+  );
+  check("state: working, with a Stop button", running);
+  for (let i = 0; i < 50 && !router.log.at(-1)?.slowStarted; i++) await sleep(100);
+  await sleep(500);
+  await evaluate(`document.querySelector('[data-testid="assistant-stop"]').click()`);
+  const stopped = await waitFor(
+    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "stopped"`,
+    5000,
+  );
+  check("Stop ends the turn within seconds: state Stopped", stopped, await phase());
+  check(
+    "the chat says it was stopped",
+    /Stopped by you/.test(await lastBot()),
+    (await lastBot()).slice(0, 100),
+  );
+  await sleep(300);
+  check("the model request was cancelled (connection closed)", router.log.at(-1)?.closedByClient === true);
+  check("the chat accepts a new message", await evaluate(`!document.querySelector("#ns-input").disabled`));
+
+  // ------------------------------------------------------------------ key hygiene
+  section("Key handling");
+  const leaksConsole = consoleText.filter((t) => t.includes(TEST_KEY));
+  check(
+    "the key never appears in the browser console",
+    leaksConsole.length === 0,
+    `${leaksConsole.length} lines`,
+  );
+  check(
+    "the key never appears in the page text",
+    !(await evaluate(`document.body.innerText.includes(${J(TEST_KEY)})`)),
+  );
+  check("the key never appears in a URL", !sent.some((r) => r.url.includes(TEST_KEY)));
+  // The routers these tests selected: the mock router and the unreachable one.
+  const routerHosts = [new URL(router.url("ok")).host, "127.0.0.1:9"];
+  const authElsewhere = sent.filter((r) => r.auth && !routerHosts.includes(new URL(r.url).host));
+  check(
+    "the key is sent only to the selected routers",
+    authElsewhere.length === 0,
+    J(authElsewhere.map((r) => r.url)),
+  );
+
+  // ------------------------------------------------------------------ a real provider
+  if (live) {
+    section("Real provider (--live)");
+    const envFile = new URL("../.env.local", import.meta.url);
+    if (!process.env.LLM_API_KEY && existsSync(envFile)) process.loadEnvFile(envFile);
+    const key = process.env.LLM_API_KEY || "";
+    if (!key) {
+      check("a real key is available (LLM_API_KEY or .env.local)", false, "Blocked: no key");
+    } else {
+      const liveRouter = process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1";
+      const liveModel = process.env.LLM_MODEL || "openai/gpt-4o-mini";
+      const sentBefore = sent.length;
+      const consoleBefore = consoleText.length;
+      await useSetup({ router: liveRouter, model: liveModel, key });
+      const real = await ask("Free Python courses available in Somalia.", { timeout: 90000 });
+      const realTrace = await traceOfLastTurn();
+      check("real model: state answered", real.phase === "done", real.phase);
+      check(
+        "real model: the concierge delegated to the researcher",
+        realTrace.agents.includes("opportunity_researcher"),
+        J(realTrace.agents),
+      );
+      check(
+        "real model: the researcher's website read succeeded",
+        realTrace.tools.some((t) => t.tool.startsWith("website_") && /"status":"succeeded"/.test(t.preview)),
+        J(realTrace.tools.map((t) => t.tool)),
+      );
+      check(
+        "real model: the answer names the real Python records",
+        /CS50|freeCodeCamp/i.test(real.answer),
+        real.answer.slice(0, 160),
+      );
+      const host = new URL(liveRouter).host;
+      check(
+        "real model: the key went only to the router",
+        !sent.slice(sentBefore).some((r) => r.auth && new URL(r.url).host !== host),
+      );
+      check(
+        "real model: the key is not in the console",
+        !consoleText.slice(consoleBefore).some((t) => t.includes(key)),
+      );
+      check(
+        "real model: the key is not in the page text",
+        !(await evaluate(`document.body.innerText.includes(${J(key)})`)),
+      );
+      await useSetup({
+        router: liveRouter,
+        model: liveModel,
+        key: ["sk", "or", "v1", "0".repeat(64)].join("-"), // a well-formed key no account has
+      });
+      const invalid = await ask("Free Python courses?");
+      check(
+        "real provider, invalid key: a clear 'did not accept the key' message",
+        invalid.phase === "failed" && /did not accept the key|refused/.test(invalid.answer),
+        invalid.answer.slice(0, 140),
+      );
+    }
+  }
+} finally {
+  await evaluate(`localStorage.clear(); sessionStorage.clear()`).catch(() => {});
+  page.close();
+  await router.close();
+}
+process.exit(finish());

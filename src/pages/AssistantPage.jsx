@@ -1,267 +1,166 @@
-import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Bot, FileSearch, Info, Link2, Send, ShieldQuestion, Trash2, UserRound } from "lucide-react";
-import { Alert, Badge, Button, Card, TextAreaField } from "../components/ui";
-import { MAX_QUERY_LENGTH } from "../components/opportunity";
+import { CircleStop, KeyRound, ShieldCheck, Workflow } from "lucide-react";
+import { Alert, Badge, Button, Card, Spinner } from "../components/ui";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
+import { useAssistant } from "../hooks/useAssistant.js";
 
-const MAX_MESSAGE = 500;
+// What each execution phase (public/site.js) means for the visitor. Text, not colour alone.
+const PHASES = {
+  loading: { label: "Starting", tone: "neutral" },
+  idle: { label: "Starting", tone: "neutral" },
+  needs_key: { label: "AI provider needed", tone: "warning" },
+  ready: { label: "Ready", tone: "success" },
+  running: { label: "Working", tone: "info" },
+  done: { label: "Answered", tone: "success" },
+  failed: { label: "Could not finish", tone: "danger" },
+  stopped: { label: "Stopped", tone: "warning" },
+  boot_failed: { label: "Unavailable", tone: "danger" },
+  load_failed: { label: "Unavailable", tone: "danger" },
+};
 
-const AGENTS = [
-  {
-    name: "Opportunity Concierge",
-    role: "Understands your request and decides what to search for.",
-  },
-  {
-    name: "Opportunity Researcher",
-    role: "Searches and compares this site's verified records through its published actions.",
-  },
-];
-
-// Marks a panel whose content is a layout preview, not a working feature.
-function PlaceholderBadge({ children = "Not connected yet" }) {
-  return <Badge tone="accent">{children}</Badge>;
-}
-
-function Panel({ id, title, icon: Icon, badge, children }) {
+function StatusBar({ state, stop }) {
+  const phase = PHASES[state.phase] ?? PHASES.loading;
+  const running = state.phase === "running";
+  const setup = state.setup;
   return (
-    <Card as="section" aria-labelledby={id} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={id} className="flex items-center gap-2 text-lg">
-          <Icon aria-hidden="true" className="size-5 text-ink-accent" />
-          {title}
-        </h2>
-        {badge}
+    <Card as="section" aria-labelledby="assistant-status-title" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="assistant-status-title" className="font-sans text-base font-semibold">
+            Assistant status
+          </h2>
+          <Badge tone={phase.tone}>{phase.label}</Badge>
+          {running && <Spinner size="sm" decorative />}
+        </div>
+        {running && (
+          <Button variant="secondary" size="sm" icon={CircleStop} onClick={stop} data-testid="assistant-stop">
+            Stop
+          </Button>
+        )}
       </div>
-      {children}
+      <p
+        id="assistant-status"
+        role="status"
+        className="text-sm"
+        data-testid="assistant-status"
+        data-phase={state.phase}
+      >
+        {statusText(state)}
+      </p>
+      {setup && (
+        <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+          <dt className="text-ink-muted">AI provider</dt>
+          <dd className="font-mono" data-testid="assistant-router">
+            {setup.router || "none"}
+          </dd>
+          <dt className="text-ink-muted">Model</dt>
+          <dd className="font-mono" data-testid="assistant-model">
+            {setup.model || "none"}
+          </dd>
+          <dt className="text-ink-muted">Your key</dt>
+          <dd>{setup.keySaved ? "Saved in this browser only (never shown)" : "Not set"}</dd>
+        </dl>
+      )}
     </Card>
   );
 }
 
-function Message({ message }) {
-  if (message.from === "user")
-    return (
-      <li className="flex flex-col items-end gap-1">
-        <span className="flex items-center gap-1 text-xs font-medium text-ink-muted">
-          <UserRound aria-hidden="true" className="size-3.5" />
-          You
-        </span>
-        <p className="max-w-[85%] rounded-md bg-action px-4 py-2.5 break-words whitespace-pre-wrap text-on-action">
-          {message.text}
-        </p>
-      </li>
-    );
-  const query = message.text.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
-  return (
-    <li className="flex flex-col items-start gap-1">
-      <span className="flex items-center gap-1 text-xs font-medium text-ink-muted">
-        <Info aria-hidden="true" className="size-3.5" />
-        Site notice, not an assistant reply
-      </span>
-      <div className="max-w-[85%] rounded-md border border-line bg-sunken px-4 py-2.5 text-sm">
-        <p>Not sent: the assistant is not connected yet. Your message stayed in this browser tab.</p>
-        <p className="mt-1">
-          You can{" "}
-          <Link to={`/opportunities?q=${encodeURIComponent(query)}`}>
-            search the opportunities for these words
-          </Link>{" "}
-          instead.
-        </p>
-      </div>
-    </li>
-  );
-}
-
-function Conversation() {
-  const [messages, setMessages] = useState([]);
-  const [draft, setDraft] = useState("");
-  const [error, setError] = useState("");
-  const logRef = useRef(null);
-  const nextId = useRef(1);
-
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [messages]);
-
-  const send = () => {
-    const text = draft.trim();
-    if (!text) {
-      setError("Write a message first.");
-      return;
-    }
-    const id = nextId.current;
-    nextId.current += 2;
-    setMessages((list) => [...list, { id, from: "user", text }, { id: id + 1, from: "notice", text }]);
-    setDraft("");
-    setError("");
-  };
-
-  return (
-    <section aria-labelledby="conversation-title" className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="conversation-title" className="text-2xl">
-          Conversation
-        </h2>
-        {messages.length > 0 && (
-          <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setMessages([])}>
-            Clear conversation
-          </Button>
-        )}
-      </div>
-      <div
-        ref={logRef}
-        role="log"
-        aria-label="Conversation messages"
-        tabIndex={0}
-        className="flex max-h-[28rem] min-h-48 flex-col overflow-y-auto rounded-md border border-line bg-surface p-4"
-      >
-        {messages.length === 0 ? (
-          <p className="m-auto max-w-sm text-center text-sm text-ink-muted">
-            Your messages appear here. Assistant replies will appear here too once the assistant is connected.
-            Nothing you type is stored or sent anywhere.
-          </p>
-        ) : (
-          <ol className="flex flex-col gap-4" aria-label="Messages">
-            {messages.map((message) => (
-              <Message key={message.id} message={message} />
-            ))}
-          </ol>
-        )}
-      </div>
-      <form
-        noValidate
-        className="flex flex-col gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          send();
-        }}
-      >
-        <TextAreaField
-          label="Your message"
-          hint={`Describe what you are looking for, up to ${MAX_MESSAGE} characters. Enter sends; Shift+Enter starts a new line.`}
-          error={error}
-          value={draft}
-          maxLength={MAX_MESSAGE}
-          placeholder="For example: free online courses in data science for beginners"
-          onChange={(event) => {
-            setDraft(event.target.value);
-            if (error) setError("");
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              send();
-            }
-          }}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-ink-muted" aria-hidden="true">
-            {draft.length} / {MAX_MESSAGE}
-          </span>
-          <Button type="submit" icon={Send}>
-            Send
-          </Button>
-        </div>
-      </form>
-    </section>
-  );
+function statusText(state) {
+  switch (state.phase) {
+    case "needs_key":
+      return "To start, connect an AI provider in ⚙ AI model settings below. Nothing is sent until you do.";
+    case "ready":
+      return "Ready. Write your question in the chat below.";
+    case "running":
+      return `${state.step || "Working"}…`;
+    case "done":
+      return "Answered. Every fact comes from this site's verified records; check the official links before you apply.";
+    case "failed":
+      return "The request could not finish. The chat below says why and what to try next.";
+    case "stopped":
+      return "You stopped the request. Nothing more runs for it. You can ask again.";
+    case "boot_failed":
+    case "load_failed":
+      return "The assistant could not load. You can still browse and search the opportunities yourself.";
+    default:
+      return "Starting the assistant…";
+  }
 }
 
 export default function AssistantPage() {
+  const { ref, state, limits, stop } = useAssistant();
+  const unavailable = state.phase === "boot_failed" || state.phase === "load_failed";
+
   return (
     <>
       <PageHeader
         title="Opportunity assistant"
-        lead="Ask for opportunities in your own words. The assistant will search and compare the same verified records you can browse."
+        lead="Ask in your own words. Two agents search, compare and explain the same verified records you can browse."
       />
-      <PageBody className="flex flex-col gap-8">
-        <Alert tone="info" title="The assistant is not connected yet">
+      <PageBody className="flex flex-col gap-6">
+        <Alert tone="info" title="What is sent, and where">
           <p>
-            <strong>Works now:</strong> writing a message, and searching the opportunities for its words.
-          </p>
-          <p className="mt-1">
-            <strong>Not connected yet:</strong> assistant replies, agent status, results, sources and partner
-            permissions. Those panels show the layout only, and are marked “Not connected yet” or “Preview”.
+            Your messages, and the opportunity records the assistant reads, go to the AI provider you choose
+            in ⚙ AI model settings. Your key stays in this browser and is sent only to that provider: never to
+            this site, partner sites or anyone else. You approve every save before it happens.
           </p>
         </Alert>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-          <Conversation />
+        <StatusBar state={state} stop={stop} />
 
-          <div className="flex flex-col gap-4">
-            <Panel id="status-title" title="Agent status" icon={Bot} badge={<PlaceholderBadge />}>
-              <ul className="flex flex-col gap-3">
-                {AGENTS.map((agent) => (
-                  <li
-                    key={agent.name}
-                    className="flex flex-col gap-1 border-b border-line pb-3 last:border-b-0 last:pb-0"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-sans text-base font-semibold">{agent.name}</h3>
-                      <Badge>Not running</Badge>
-                    </div>
-                    <p className="text-sm text-ink-muted">{agent.role}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-sm text-ink-muted">
-                When connected, each step the agents take (searching, comparing, asking you) is listed here as
-                it happens.
-              </p>
-            </Panel>
+        {unavailable && (
+          <Alert
+            tone="error"
+            title="The assistant is unavailable"
+            action={<Link to="/opportunities">Browse opportunities</Link>}
+          >
+            <p>The page still works: you can browse, search, compare and save opportunities yourself.</p>
+          </Alert>
+        )}
 
-            <Panel id="results-title" title="Results" icon={FileSearch} badge={<PlaceholderBadge />}>
-              <p className="text-sm text-ink-muted">
-                No results yet. Opportunities the assistant finds will be listed here, each linked to its full
-                record.
-              </p>
-            </Panel>
+        <section aria-label="Assistant chat, agents and AI model settings" className="min-w-0">
+          <div ref={ref} data-testid="assistant-mount" />
+        </section>
 
-            <Panel id="sources-title" title="Sources" icon={Link2} badge={<PlaceholderBadge />}>
-              <p className="text-sm text-ink-muted">
-                Every answer will list the records and official pages it is based on, so you can check them.
-              </p>
-            </Panel>
-
-            <Panel
-              id="permissions-title"
-              title="Partner sharing"
-              icon={ShieldQuestion}
-              badge={<PlaceholderBadge>Preview</PlaceholderBadge>}
-            >
-              <p className="text-sm">
-                Before the assistant asks another website for help, you will see a request like this one.
-                Nothing is sent unless you allow it.
-              </p>
-              <figure className="rounded-md border border-dashed border-line-strong bg-canvas p-4">
-                <figcaption className="text-xs font-medium tracking-wide text-ink-muted uppercase">
-                  Preview: example request, not interactive
-                </figcaption>
-                <p className="mt-2 text-sm font-semibold text-ink-strong">
-                  Share your question with <span className="font-mono font-normal">partner.example</span>?
-                </p>
-                <dl className="mt-2 grid gap-1 text-sm">
-                  <div className="flex gap-2">
-                    <dt className="text-ink-muted">Will be sent:</dt>
-                    <dd>your question only</dd>
-                  </div>
-                  <div className="flex gap-2">
-                    <dt className="text-ink-muted">Never sent:</dt>
-                    <dd>your API key, saved list or other messages</dd>
-                  </div>
-                </dl>
-                <div className="mt-3 flex flex-wrap gap-2" aria-hidden="true">
-                  <span className="rounded-md border border-line-strong px-3 py-1.5 text-sm text-ink-muted">
-                    Allow once
-                  </span>
-                  <span className="rounded-md border border-line-strong px-3 py-1.5 text-sm text-ink-muted">
-                    Don’t allow
-                  </span>
-                </div>
-              </figure>
-            </Panel>
-          </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card as="section" aria-labelledby="agents-title" className="flex flex-col gap-2">
+            <h2 id="agents-title" className="flex items-center gap-2 font-sans text-base font-semibold">
+              <Workflow aria-hidden="true" className="size-5 text-ink-accent" />
+              Two agents
+            </h2>
+            <p className="text-sm">
+              The <strong>Opportunity Concierge</strong> understands your request and explains the answer. It
+              hands every search to the <strong>Opportunity Researcher</strong>, which reads this site's
+              verified records and changes nothing. The Agents panel shows each step.
+            </p>
+          </Card>
+          <Card as="section" aria-labelledby="limits-title" className="flex flex-col gap-2">
+            <h2 id="limits-title" className="flex items-center gap-2 font-sans text-base font-semibold">
+              <ShieldCheck aria-hidden="true" className="size-5 text-ink-accent" />
+              Limits
+            </h2>
+            <p className="text-sm">
+              {limits
+                ? `Each question stops after ${limits.seconds} seconds, ${limits.agentCalls} agent runs or ${limits.stepsPerAgent} steps per agent. You can press Stop at any time.`
+                : "Each question has a time limit and a step limit, and you can press Stop at any time."}
+            </p>
+          </Card>
+          <Card as="section" aria-labelledby="setup-title" className="flex flex-col gap-2">
+            <h2 id="setup-title" className="flex items-center gap-2 font-sans text-base font-semibold">
+              <KeyRound aria-hidden="true" className="size-5 text-ink-accent" />
+              Connect an AI provider
+            </h2>
+            <ol className="list-decimal pl-5 text-sm">
+              <li>Open ⚙ AI model settings below the chat.</li>
+              <li>
+                Select <strong>Connect with OpenRouter</strong> or <strong>Connect with Otari</strong> and
+                approve a key there, with nothing to copy. Or paste a key you made on the provider's site.
+              </li>
+              <li>
+                Select <strong>Save and start</strong>. To remove it later, use <strong>Delete setup</strong>.
+              </li>
+            </ol>
+          </Card>
         </div>
       </PageBody>
     </>

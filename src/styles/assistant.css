@@ -1,0 +1,105 @@
+/* The official runtime's assistant (public/runtime/ui.js), styled with the site's tokens.
+   Adapted from the agentify-website skill's templates/assistant.css. The runtime reads the
+   --ns-* variables. White or ivory text sits on --ns-primary and --ns-accent, so both stay
+   dark (forest and pine: 13.7:1 and 9.4:1 with ivory). */
+#agent-app {
+  --ns-font: var(--font-sans);
+  --ns-bg: var(--color-surface);
+  --ns-fg: var(--color-ink);
+  --ns-primary: var(--color-forest);
+  --ns-accent: var(--color-pine);
+  --ns-border: var(--color-line-strong);
+  --ns-panelbg: var(--color-surface);
+  --ns-msgbg: var(--color-sunken);
+  --ns-muted: var(--color-ink-muted);
+  min-width: 0;
+}
+
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: 640px;
+}
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+}
+
+/* Site-wide rules that would reach the runtime's own controls. */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] {
+  width: auto;
+}
+#agent-app .ns-header {
+  flex-wrap: wrap;
+}
+#agent-app .ns-settings-body label {
+  margin: 4px 0;
+  font-weight: 400;
+}
+#agent-app .ns-w-label {
+  font-family: inherit;
+}
+#agent-app .ns-widget label {
+  margin: 0;
+}
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle {
+  font-weight: 400;
+}
+#agent-app .ns-w-toggle {
+  font-size: 13px;
+}
+#agent-app button {
+  margin: 0;
+}
+#agent-app .ns-w-choice {
+  color: var(--ns-fg);
+}
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover {
+  background: transparent;
+}
+#agent-app .ns-consent {
+  background: var(--color-amber-tint);
+}
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
+  display: none;
+}
+/* The runtime's own amber for its setup warning is under 4.5:1 on the site's ivory. */
+#agent-app .ns-hint.warn {
+  color: var(--color-amber-ink);
+}
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+}
+#agent-app .ns-consent-actions {
+  flex-wrap: wrap;
+}
+#agent-app .ns-consent-actions button {
+  white-space: nowrap;
+}
+
+/* The runtime's own dialog (for actions this site does not review itself) sits under <body>. */
+body > dialog h2 {
+  margin: 0 0 12px;
+  font: 700 1.25em var(--font-sans);
+}
+body > dialog button {
+  margin-right: 8px;
+}
+
+@media (max-width: 760px) {
+  .assistant-panels {
+    grid-template-columns: 1fr;
+  }
+  #agent-app.ns-composed-app [data-ns-slot="chat"] {
+    height: 560px;
+  }
+}

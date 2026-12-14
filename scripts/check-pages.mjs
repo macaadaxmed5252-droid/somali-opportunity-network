@@ -4,7 +4,7 @@
 //   npx vite preview --port 4173 --strictPort   → node scripts/check-pages.mjs http://localhost:4173
 //
 // Covers every page: content, forms, filters, sorting, keyboard use, loading / empty / error
-// states, saved list persistence, the assistant workspace's honest placeholders, heading order,
+// states, saved list persistence, the assistant page's structure, heading order,
 // mobile overflow, console errors and requests to other origins.
 
 import { readFileSync } from "node:fs";
@@ -398,75 +398,34 @@ check(
 await evaluate("localStorage.clear()");
 
 // ---------------------------------------------------------------- Assistant
-section("Assistant workspace");
+// T9 replaced the T4 placeholders with the official runtime (scripts/check-assistant.mjs
+// tests its turns, errors and Stop). Here: the page's structure without a key.
+section("Assistant (official runtime, no key)");
+await evaluate("localStorage.clear(); sessionStorage.clear()");
 await loadPage("/assistant");
+await waitFor(`!!document.querySelector("#agent-app.ns-composed-app #ns-msgs")`, 15000);
 const ws = await evaluate(`({
   panels: [...document.querySelectorAll("main h2")].map(h => h.textContent.trim()),
-  log: !!document.querySelector('[role="log"]'),
-  textarea: !!document.querySelector("main textarea[id]") && !!document.querySelector('label[for="' + document.querySelector("main textarea").id + '"]'),
-  badges: [...document.querySelectorAll("main section span")].filter(s => /^(Not connected yet|Preview)$/.test(s.textContent.trim())).length,
+  phase: document.querySelector('[data-testid="assistant-status"]')?.dataset.phase,
+  slots: ["chat", "agents", "settings"].map(n => !!document.querySelector('#agent-app [data-ns-slot="' + n + '"]')),
+  input: !!document.querySelector("#ns-input"),
+  text: document.querySelector("main").innerText,
 })`);
 check(
-  "conversation, input, status, results, sources, permissions",
-  ws.log &&
-    ws.textarea &&
-    ["Conversation", "Agent status", "Results", "Sources", "Partner sharing"].every((p) =>
-      ws.panels.includes(p),
-    ),
+  "status, chat, agents, limits and setup sections",
+  ["Assistant status", "Two agents", "Limits", "Connect an AI provider"].every((p) =>
+    ws.panels.includes(p),
+  ) &&
+    ws.slots.every(Boolean) &&
+    ws.input,
   ws.panels.join(" | "),
 );
-check("every placeholder panel is labelled", ws.badges === 4, `${ws.badges} labels`);
-await click("main button", "Send");
-await sleep(100);
-const empty = await evaluate(
-  `({ invalid: document.querySelector("main textarea").getAttribute("aria-invalid"), msg: document.querySelector("main textarea").getAttribute("aria-describedby")?.split(" ").map(id => document.getElementById(id)?.textContent).join(" ") })`,
-);
+check("without a key: state 'AI provider needed', nothing sent", ws.phase === "needs_key", ws.phase);
 check(
-  "empty message → error tied to the field",
-  empty.invalid === "true" && empty.msg.includes("Write a message first."),
-  empty.msg,
+  "says what is sent and where, and that the key stays in this browser",
+  ws.text.includes("Your key stays in this browser") && ws.text.includes("never to this site, partner sites"),
 );
-await evaluate(`document.querySelector("main textarea").focus()`);
-await page.type("first line");
-await page.key("Enter", { shift: true });
-await page.type("second line");
-const multi = await evaluate(`document.querySelector("main textarea").value`);
-check("Shift+Enter adds a new line", multi === "first line\nsecond line", J(multi));
-await evaluate(
-  `(() => { const t = document.querySelector("main textarea"); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; set.call(t, ""); t.dispatchEvent(new Event("input", { bubbles: true })); })()`,
-);
-await page.type("python course");
-await page.key("Enter");
-await sleep(150);
-const convo =
-  await evaluate(`({ items: [...document.querySelectorAll('[role="log"] li')].map(li => li.textContent.trim()), value: document.querySelector("main textarea").value,
-  link: document.querySelector('[role="log"] a')?.getAttribute("href") })`);
-check(
-  "Enter sends: message shown, field cleared",
-  convo.items.length === 2 && convo.items[0].endsWith("python course") && convo.value === "",
-);
-check(
-  "reply is a labelled site notice, not a simulated AI answer",
-  convo.items[1].startsWith("Site notice, not an assistant reply") && convo.items[1].includes("Not sent"),
-);
-await click('[role="log"] a');
-await waitFor(
-  `location.pathname === "/opportunities" && !!document.querySelector('section[aria-label="Results"] h2')`,
-);
-check(
-  "notice link searches the opportunities",
-  convo.link === "/opportunities?q=python%20course" && (await resultsHeading())?.startsWith("1 of 6"),
-  await resultsHeading(),
-);
-await page.send("Page.navigate", { url: "about:blank" });
-await loadPage("/assistant");
-await evaluate(`document.querySelector("main textarea").focus()`);
-await page.type("hello");
-await page.key("Enter");
-await sleep(100);
-await click("main button", "Clear conversation");
-await sleep(100);
-check("clear conversation", (await evaluate(`document.querySelectorAll('[role="log"] li').length`)) === 0);
+check("no placeholder panels remain", !/Not connected yet|Preview: example request/.test(ws.text));
 
 // ---------------------------------------------------------------- How it works / About
 section("How it works and About");

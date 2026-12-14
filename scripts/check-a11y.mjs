@@ -121,7 +121,7 @@ const load = async () => {
   // for the fonts that content uses.
   for (let i = 0; i < 100; i++) {
     const busy = await evaluate(
-      `[...document.querySelectorAll('[role="status"]')].some(el => /^Loading/.test(el.textContent.trim()))`,
+      `[...document.querySelectorAll('[role="status"]')].some(el => /^(Loading|Starting)/.test(el.textContent.trim()))`,
     );
     if (!busy) break;
     await sleep(50);

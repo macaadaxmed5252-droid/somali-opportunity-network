@@ -59,6 +59,14 @@ React UI ──────►│  public/core/<store>.js   (ONE module instance
 - There is no `clear_saved_list` action (T7 kept five actions, none irreversible). The runtime's
   write-confirmation gap is closed by the page's own approval dialog (`WEBSITE_ACTIONS.md` §4).
 
+## 3a. Browser runtime and inference (T9, see `LLM_CONFIGURATION.md`)
+
+- `public/site.js` boots the runtime once into a mount the React assistant page attaches and
+  detaches; the chat survives navigation. It publishes execution states from the trace and adds
+  Stop through the LLM client's `signal`, without changing runtime files.
+- Inference is BYOK only: Otari is the published default router, OpenRouter and others through
+  the runtime's settings panel. The key stays in this browser and goes only to the selected router.
+
 ## 4. Interoperability (_planned_: T11–T12)
 
 - A bridge shares the public read actions with `callerOrigins: "*"`. Writes are never shared.
@@ -96,3 +104,4 @@ React UI ──────►│  public/core/<store>.js   (ONE module instance
 | D14 | One shared store (`public/core/opportunity-store.js`) in the official page-object shape, plus `subscribe`/`getSnapshot` for React; data in `public/data/opportunities.json`                            | The runtime's actions and React must share one instance (T5, `STATE_MANAGEMENT.md`)                                                                       |
 | D15 | Five `local-only` website actions in `public/site-actions.js` (4 `read`, `save_opportunity` `write`), registered by `agent-manifest.json`; writes need the visitor's approval in the page's own dialog | Real capabilities for agents with the official mechanism; closes the runtime's write-confirmation gap without patching it (T7, `WEBSITE_ACTIONS.md`)      |
 | D16 | Two-agent network: front `opportunity_concierge` (delegates, explains, saves) + read-only `opportunity_researcher`; built with the official `build_network.mjs`                                        | `network_design.md` "separate permissions" test, as in the guesthouse example; T8, `AGENT_NETWORK.md`                                                     |
+| D17 | Official runtime booted by `public/site.js` into the React page; BYOK with Otari as default, OpenRouter offered; site-level Stop via `AbortSignal`                                                     | Runtime unchanged (`verify:runtime`); spec §4 BYOK; the runtime has no turn cancel; T9, `LLM_CONFIGURATION.md`                                            |
