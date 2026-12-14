@@ -3,13 +3,13 @@
 The site's real capabilities, exposed to agents through the official agentify-website
 workflow (T7).
 
-| File                                             | Role                                                                           |
-| ------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `public/agent-manifest.json` → `actions`         | Registration: the module, and the names that become agent tools (`agentTools`) |
-| `public/site-actions.js`                         | The five actions. Each wraps the shared store the page uses                    |
-| `public/core/opportunity-store.js`               | The rules: search, filters, record lookup, `checkSave`, `save`                 |
-| `public/core/action-approval.js`                 | The visitor's approval for writes (§4)                                         |
-| `src/components/layout/ActionApprovalDialog.jsx` | The page's approval dialog (mounted on every page)                             |
+| File                                             | Role                                                                                             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `public/agent-manifest.json` → `actions`         | Registration: the module, and the names that become agent tools (`agentTools`)                   |
+| `public/site-actions.js`                         | The six actions (T7, plus `get_partner_sites` in T12). Each wraps the shared store the page uses |
+| `public/core/opportunity-store.js`               | The rules: search, filters, record lookup, `checkSave`, `save`                                   |
+| `public/core/action-approval.js`                 | The visitor's approval for writes (§4)                                                           |
+| `src/components/layout/ActionApprovalDialog.jsx` | The page's approval dialog (mounted on every page)                                               |
 
 ## 1. What the official workflow requires
 
@@ -71,7 +71,7 @@ Sources (read-only reference repository):
 
 ## 2. The actions
 
-All five validate twice:
+All six validate twice:
 
 - the runtime checks arguments against the schema before `execute` runs;
 - the store checks again, and direct calls check `limit`, `sort`, `open_only` and
@@ -149,6 +149,15 @@ so the model cannot name an opportunity that does not exist. Every result includ
     `certificate`, `deadline`, `deadline_status`, `days_left?`, `level`, `mode`,
     `duration`, `verified_on`, `official_url`, `saved`.
   - `same_in_all` and `different` name the compared fields.
+
+### get_partner_sites (`read`, T12)
+
+- **Purpose:** give the concierge the partner sites it may ask, with each one's page link, so it
+  can send the visitor there (the template's `partner_rules` name this action).
+- **Input:** none (`additionalProperties: false`).
+- **Result:** `partners`, each with `name`, `page_url`, `origin`, `tool_name`, `answers`,
+  `receives` and `cannot`, from `public/core/partner-sites.js`, the list the page panel shows.
+- It contacts no site and changes nothing. It is local-only: not shared through the bridge.
 
 ### save_opportunity (`write`)
 

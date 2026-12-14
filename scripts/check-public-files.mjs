@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { parseHocon } from "../public/runtime/hocon.js";
 import { AgentNetwork, validateNetwork } from "../public/runtime/kernel.js";
 import { reporter } from "./lib/cdp.mjs";
+import { PARTNER_SITES } from "../public/core/partner-sites.js";
 
 const base = (process.argv[2] || "").replace(/\/$/, "");
 if (!base) {
@@ -148,18 +149,25 @@ check(
   !!network.llm_config?.model_name,
   network.llm_config?.model_name,
 );
+// Since T12 the concierge calls one partner site (docs/PEER_INTEROPERABILITY.md).
+const partnerOrigins = PARTNER_SITES.map((p) => p.origin);
 check(
-  "peer policy: closed, no allowed peers, no denied origins listed",
+  "peer policy: closed; allowed_peers is exactly the partner sites' https origins; no denied origins listed",
   manifest.peer_policy?.mode === "closed" &&
-    same(manifest.allowed_peers, []) &&
+    same(manifest.allowed_peers, partnerOrigins) &&
+    partnerOrigins.every((o) => o.startsWith("https://")) &&
     same(manifest.peer_policy?.deny_origins, []),
+  J(manifest.allowed_peers),
 );
 const urlRefs = [...agents.values()].flatMap((a) =>
   (a.tools || []).filter((t) => typeof t !== "string" || /^https?:/.test(t)),
 );
 check(
-  "peer policy is consistent: the network calls no other site and no MCP server",
-  urlRefs.length === 0,
+  "peer policy is consistent: the network calls only the partner networks, labelled, and no MCP server",
+  same(
+    urlRefs,
+    PARTNER_SITES.map((p) => p.network_url),
+  ) && PARTNER_SITES.every((p) => network.link_labels?.[p.network_url] === p.name),
   J(urlRefs),
 );
 check(
@@ -206,9 +214,15 @@ check(
 const missing = [];
 for (const agent of agents.values()) {
   for (const ref of agent.tools || [])
-    if (typeof ref === "string" && !agents.has(ref)) missing.push(`${agent.name} → ${ref}`);
+    // A partner network URL is not an agent here; the peer policy checks cover it.
+    if (typeof ref === "string" && !agents.has(ref) && !/^https:\/\//.test(ref))
+      missing.push(`${agent.name} → ${ref}`);
 }
-check("every agent and tool an agent references exists", missing.length === 0, J(missing));
+check(
+  "every agent and tool an agent references exists (partner URLs aside)",
+  missing.length === 0,
+  J(missing),
+);
 const reachable = new Set([entry.front_man]);
 for (let grew = true; grew;) {
   grew = false;
@@ -439,5 +453,15 @@ check(
   pageCsp.slice(0, 80),
 );
 check("the published page loads no third-party script", !/<script[^>]+src="https?:/i.test(home.text));
+const frameSrc =
+  pageCsp
+    .match(/frame-src ([^;]*)/)?.[1]
+    .trim()
+    .split(/\s+/) || [];
+check(
+  "the page CSP allows frames only from itself and the partner origins (their action bridges)",
+  same(frameSrc, ["'self'", ...partnerOrigins]),
+  J(frameSrc),
+);
 
 process.exit(finish());

@@ -64,6 +64,7 @@ test("exactly the manifest's agentTools are registered, local-only, with the rig
     filter_opportunities: ["read", "local-only"],
     get_opportunity_details: ["read", "local-only"],
     compare_opportunities: ["read", "local-only"],
+    get_partner_sites: ["read", "local-only"],
     save_opportunity: ["write", "local-only"],
   });
   assert.equal(MANIFEST.actions.module, "./site-actions.js");
@@ -263,6 +264,23 @@ test("compare_opportunities: 2 to 4 different known ids only", async () => {
   schemaRejects("compare_opportunities", { ids: "harvard-cs50x" });
   const dup = await result("compare_opportunities", { ids: ["harvard-cs50x", "harvard-cs50x"] });
   assert.deepEqual(dup, { ok: false, reason: "Give 2 to 4 different opportunity ids.", field: "ids" });
+});
+
+// ------------------------------------------------------------------ get_partner_sites
+
+test("get_partner_sites: the partner list, read only, with no request to any site", async () => {
+  const { PARTNER_SITES } = await import("../public/core/partner-sites.js");
+  const before = state();
+  const calls = fetches;
+  const r = await result("get_partner_sites", {});
+  assert.equal(fetches, calls, "it contacts no site");
+  assert.equal(state(), before, "it changes nothing");
+  assert.deepEqual(
+    r.partners.map((p) => [p.name, p.page_url, p.origin, p.tool_name]),
+    PARTNER_SITES.map((p) => [p.name, p.page_url, p.origin, p.tool_name]),
+  );
+  assert.ok(Object.isFrozen(PARTNER_SITES) && PARTNER_SITES.every(Object.isFrozen));
+  schemaRejects("get_partner_sites", { url: "https://evil.example/" });
 });
 
 // ------------------------------------------------------------------ save_opportunity

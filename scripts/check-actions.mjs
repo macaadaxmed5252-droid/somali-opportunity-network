@@ -30,6 +30,7 @@ const NAMES = [
   "filter_opportunities",
   "get_opportunity_details",
   "compare_opportunities",
+  "get_partner_sites",
   "save_opportunity",
 ];
 
@@ -96,12 +97,13 @@ check(
       ["filter_opportunities", "read", "local-only"],
       ["get_opportunity_details", "read", "local-only"],
       ["compare_opportunities", "read", "local-only"],
+      ["get_partner_sites", "read", "local-only"],
       ["save_opportunity", "write", "local-only"],
     ]) && booted.issues.length === 0,
   J(booted.catalog),
 );
 check(
-  "buildToolTable gives this site's agents website_* tools for all five",
+  "buildToolTable gives this site's agents website_* tools for all six",
   J(booted.tools) === J(NAMES.map((n) => `website_${n}`)),
   booted.tools.join(", "),
 );

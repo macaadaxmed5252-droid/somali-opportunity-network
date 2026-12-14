@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
 
 // The page's Content-Security-Policy (spec §4 "Threat boundary": the visitor's key is in this
 // origin's storage, so only this site's own scripts may run). Built pages only: the dev
@@ -10,7 +11,16 @@ import tailwindcss from "@tailwindcss/vite";
 // - style-src 'unsafe-inline': the runtime adds its own <style> element and style properties.
 // - connect-src https: the visitor chooses the AI provider; loopback http for a router on the
 //   visitor's own computer. Nothing else.
-// - frame-src 'self': this network calls no partner site; add a partner's origin with it.
+// - frame-src: this site, plus each partner origin in agent-manifest.json allowed_peers. The
+//   official runtime runs a partner's shared reads in a hidden frame on the partner's origin
+//   (runtime/action-transport.js); every other origin stays blocked.
+const MANIFEST = JSON.parse(readFileSync(new URL("./public/agent-manifest.json", import.meta.url), "utf8"));
+export const PARTNER_ORIGINS = (MANIFEST.allowed_peers || []).map((peer) => {
+  const url = new URL(peer);
+  if (url.protocol !== "https:" || url.origin !== peer)
+    throw new Error(`allowed_peers: ${peer} is not an https origin`);
+  return url.origin;
+});
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
@@ -18,7 +28,7 @@ export const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self' https: http://localhost:* http://127.0.0.1:*",
-  "frame-src 'self'",
+  ["frame-src 'self'", ...PARTNER_ORIGINS].join(" "),
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

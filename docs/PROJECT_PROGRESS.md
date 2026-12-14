@@ -17,7 +17,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T9   | LLM and official browser runtime integration        | Complete    | 2026-12-14 |
 | T10  | Public Open Agentic Web artifacts                   | Complete    | 2026-12-14 |
 | T11  | Open Agentic Web compliance audit                   | Complete    | 2026-12-14 |
-| T12  | (next, awaiting the task brief)                     | Not started | —          |
+| T12  | Real second-origin agent network interoperability   | Complete    | 2026-12-14 |
+| T13  | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -208,6 +209,22 @@ The full audit, with one row per requirement, is `docs/COMPLIANCE_AUDIT.md`. Sum
 | Step limit reported as failure (spec §5)                                           | trace and `runner.js`                                                     | official runtime returns empty text, span ok; mitigated in `result_rules`                                                      | Failed (upstream) |
 | Firefox, Safari; public HTTPS; real key under the CSP; untrusted peer instructions | —                                                                         | not available or not deterministic                                                                                             | Not tested        |
 
+## T12 evidence
+
+Full evidence in `docs/PEER_INTEROPERABILITY.md`. Peer: Opportunity Compass, another team's
+network on `https://opportunity-compass.github.io`.
+
+| Check                                                                                  | Result                                                                                                                                                                                                                                      | Status     |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Official `check_partner.mjs` on Compass from this origin                               | "can be called from http://localhost:4173"                                                                                                                                                                                                  | Passed     |
+| `check:partner` (real Compass over the internet, official MockRouter), Chrome and Edge | 42/42 each: card first (0 requests before), Compass's network run locally, its bridge read on its origin, result in its published data, visitor's router and model, no key, cookie or private note to Compass, limit, decline, policy error | Passed     |
+| Official build, `check:network`                                                        | no warnings; concierge 4,983 characters                                                                                                                                                                                                     | Passed     |
+| `check:public`                                                                         | 64/64 (allowed_peers, link label, CSP frame-src)                                                                                                                                                                                            | Passed     |
+| `check:peer`, `test:official`                                                          | 35/35; 147/147 and 60 + 3 skipped                                                                                                                                                                                                           | Passed     |
+| `npm test`                                                                             | 71/71                                                                                                                                                                                                                                       | Passed     |
+| Browser suites, Chrome and Edge                                                        | assistant 40, actions 23, pages 67, state 23, routes 22, a11y 0 violations                                                                                                                                                                  | Passed     |
+| Same flow on a real model (`check:partner -- --live`)                                  | no key in this session                                                                                                                                                                                                                      | Not tested |
+
 ## Known issues and notes
 
 - The live dataset has 12 verified records (`docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
@@ -218,7 +235,7 @@ The full audit, with one row per requirement, is `docs/COMPLIANCE_AUDIT.md`. Sum
 - `check:state` now evaluates in its test frame through DevTools (`evaluateInFrame`), because the page's CSP forbids `eval` (T11).
 - `check:pages` replaced its T4 placeholder checks with the real page's structure (71 → 67 checks); `check:assistant` covers the turns.
 
-- `public/agent-manifest.json` lists the T8 network; `allowed_peers` stays empty until partners (T11–T12).
+- `public/agent-manifest.json` lists the T8 network; since T12 `allowed_peers` holds Opportunity Compass's origin only.
 - Website writes: the pinned runtime asks only before `irreversible` actions, while the specification asks before writes too. The site's own approval dialog closes that gap for `save_opportunity` (`docs/WEBSITE_ACTIONS.md` §4).
 - The T1 spike files were removed in T5; the real store (`public/core/opportunity-store.js`) replaced them.
 - The design-system reference sheet moved to `/design-system` (not in navigation, `noindex`).

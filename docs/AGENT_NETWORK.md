@@ -11,7 +11,7 @@ with the visitor's own model key. Nothing runs on a server.
 | `public/agent-manifest.json`                         | Lists the network, front agent, sample queries, router, peers, actions  |
 | `public/agent-mcp.json`, `public/.well-known/*.json` | Discovery files. **Generated** from the manifest                        |
 | `public/bridge/*`                                    | The action bridge other agent sites load. **Generated**; shares nothing |
-| `public/site-actions.js`                             | The five website actions the agents call (T7, `WEBSITE_ACTIONS.md`)     |
+| `public/site-actions.js`                             | The six website actions the agents call (T7; `get_partner_sites` T12)   |
 
 ```shell
 npm run build:network   # official build_network.mjs: HOCON → network JSON + discovery files
@@ -74,7 +74,8 @@ visitor's request and approval). The agent that does the research gets only read
 prompt injected through record text cannot make it write. The split also gives the
 researcher its own **workflow** rules (search, then filter, then evidence, then unknowns),
 which would crowd the front agent. No third agent passes any of the tests. There are no
-other systems, no MCP server and no partners yet (T11–T12).
+other systems and no MCP server. Since T12 the concierge can ask one partner site, Opportunity
+Compass, on another origin (§4, `PEER_INTEROPERABILITY.md`).
 
 Delegation is plain delegation, not AAOSA. The concierge calls `opportunity_researcher`
 like a tool, with `{"request": "..."}`. The runtime runs the researcher as its own agent,
@@ -215,5 +216,10 @@ default model and a visitor's own choice may differ.
 
 With a key, the visitor's messages go to the visitor's chosen model provider (Otari by
 default). So do the agents' instructions and the website tool results, which are public
-opportunity records. Nothing else is sent: no saved list, no partner, no other origin.
-There are no partners in T8 (`allowed_peers: []`, `peer_policy.mode: closed`).
+opportunity records. Nothing else is sent: no saved list and no other origin.
+
+Since T12 there is one exception, a partner. When the visitor selects Allow on the consent
+card, the concierge's short request goes to Opportunity Compass's network. That network runs
+in this browser, on the same provider and key, and gets no chat history, no saved list and no
+`sly_data`. Compass's origin only serves its public files (`PEER_INTEROPERABILITY.md` §5).
+`allowed_peers` lists only its origin, and `peer_policy.mode` is `closed`.

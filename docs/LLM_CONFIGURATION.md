@@ -31,8 +31,8 @@ visitor's browser (assistant page)
   model call with a clear setup error").
 - **Model:** the network's `llm_config.model_name` (`alibaba/qwen3.8-flash`, an Otari model),
   unless the visitor sets one in the settings.
-- **Peers:** none (`allowed_peers: []`, closed policy). If partners are added later, they run on
-  this caller's router in this browser and never receive the key (spec §4 "Router-only
+- **Peers:** one, Opportunity Compass (`allowed_peers`, closed policy; T12). Its network runs on
+  this caller's router in this browser and never receives the key; `check:partner` checks it (spec §4 "Router-only
   disclosure", `selectPeerRouter`).
 
 ## 2. Provider choice and trade-offs

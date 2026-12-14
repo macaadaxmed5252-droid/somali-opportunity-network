@@ -1,8 +1,9 @@
 import { Link } from "react-router";
-import { CircleStop, KeyRound, ShieldCheck, Workflow } from "lucide-react";
+import { CircleStop, Globe, KeyRound, ShieldCheck, Workflow } from "lucide-react";
 import { Alert, Badge, Button, Card, Spinner } from "../components/ui";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { useAssistant } from "../hooks/useAssistant.js";
+import { usePartnerSites } from "../hooks/usePartnerSites.js";
 
 // What each execution phase (public/site.js) means for the visitor. Text, not colour alone.
 const PHASES = {
@@ -87,6 +88,60 @@ function statusText(state) {
   }
 }
 
+/**
+ * The partner sites the assistant may ask, with each one's origin and network, what it
+ * receives and what it cannot do. The assistant asks one only after the visitor approves a
+ * card in the chat, which names the same site and shows the request first.
+ */
+function PartnerSitesCard() {
+  const { partners, failed } = usePartnerSites();
+
+  return (
+    <Card
+      as="section"
+      aria-labelledby="partners-title"
+      className="flex flex-col gap-2"
+      data-testid="partner-sites"
+    >
+      <h2 id="partners-title" className="flex items-center gap-2 font-sans text-base font-semibold">
+        <Globe aria-hidden="true" className="size-5 text-ink-accent" />
+        Partner site
+      </h2>
+      {failed && <p className="text-sm">The partner list could not be loaded.</p>}
+      {partners?.map((p) => (
+        <div key={p.network_url} className="flex flex-col gap-1 text-sm" data-partner-origin={p.origin}>
+          <p>
+            For research calls such as PhD positions, the assistant can ask{" "}
+            <a
+              href={p.page_url}
+              className="font-semibold underline"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {p.name}
+            </a>
+            . {p.run_by} It asks only after you select <strong>Allow</strong> on a card in the chat.
+          </p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <dt className="font-semibold">Origin</dt>
+            <dd className="break-all" data-testid="partner-origin">
+              {p.origin}
+            </dd>
+            <dt className="font-semibold">Network</dt>
+            <dd className="break-all" data-testid="partner-network">
+              {p.network_url}
+            </dd>
+            <dt className="font-semibold">It gets</dt>
+            <dd>{p.receives}</dd>
+            <dt className="font-semibold">It cannot</dt>
+            <dd>{p.cannot}</dd>
+          </dl>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
 export default function AssistantPage() {
   const { ref, state, limits, stop } = useAssistant();
   const unavailable = state.phase === "boot_failed" || state.phase === "load_failed";
@@ -162,6 +217,8 @@ export default function AssistantPage() {
             </ol>
           </Card>
         </div>
+
+        <PartnerSitesCard />
       </PageBody>
     </>
   );

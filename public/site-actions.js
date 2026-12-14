@@ -13,6 +13,7 @@
 // docs/WEBSITE_ACTIONS.md describes each action.
 import { store } from "./core/opportunity-store.js";
 import { requestApproval } from "./core/action-approval.js";
+import { PARTNER_SITES } from "./core/partner-sites.js";
 
 const MAX_RESULTS = 25;
 const DEFAULT_RESULTS = 10;
@@ -524,6 +525,15 @@ const OUTPUT = {
     same_in_all: strs,
     different: strs,
   }),
+  get_partner_sites: RESULT({
+    partners: {
+      type: "array",
+      items: obj(
+        { name: str, page_url: str, origin: str, tool_name: str, answers: str, receives: str, cannot: str },
+        ["name", "page_url", "origin", "tool_name"],
+      ),
+    },
+  }),
   save_opportunity: RESULT({
     changed: bool,
     id: str,
@@ -534,6 +544,22 @@ const OUTPUT = {
     note: str,
   }),
 };
+
+/** The partner sites the assistant may ask, with each one's page link. Changes nothing. */
+export function getPartnerSites() {
+  return {
+    ok: true,
+    partners: PARTNER_SITES.map((p) => ({
+      name: p.name,
+      page_url: p.page_url,
+      origin: p.origin,
+      tool_name: p.tool_name,
+      answers: p.answers,
+      receives: p.receives,
+      cannot: p.cannot,
+    })),
+  };
+}
 
 /** The action definitions, with id enums built from the loaded catalogue. */
 export function actionDefinitions(ids) {
@@ -635,6 +661,15 @@ export function actionDefinitions(ids) {
       },
       outputSchema: OUTPUT.compare_opportunities,
       execute: compareOpportunities,
+    },
+    {
+      name: "get_partner_sites",
+      description:
+        "List the partner sites this assistant can ask: sites run by other teams. Gives each one's name, page link (page_url), origin, tool name, what it answers, what it receives and what it cannot do. Changes nothing and contacts no site.",
+      effect: "read",
+      inputSchema: { type: "object", additionalProperties: false, properties: {} },
+      outputSchema: OUTPUT.get_partner_sites,
+      execute: async () => getPartnerSites(),
     },
     {
       name: "save_opportunity",
