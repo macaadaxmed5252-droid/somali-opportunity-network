@@ -266,6 +266,45 @@ try {
   check("the model request was cancelled (connection closed)", router.log.at(-1)?.closedByClient === true);
   check("the chat accepts a new message", await evaluate(`!document.querySelector("#ns-input").disabled`));
 
+  // ------------------------------------------------------------------ step limit
+  section("Bounded execution: an agent that never stops (spec §3.1)");
+  await useSetup({ router: router.url("loop"), model: "mock-model", key: TEST_KEY });
+  const loopStart = router.log.length;
+  const loop = await ask("Free Python courses?", { timeout: 90000 });
+  const loopCalls = router.log
+    .slice(loopStart)
+    .filter((c) => c.tools.includes("website_filter_opportunities"));
+  check(
+    "the runtime stops the researcher at max_steps (12 model calls)",
+    loopCalls.length === 12,
+    `${loopCalls.length} calls`,
+  );
+  check("the turn ends instead of running on", ["done", "failed"].includes(loop.phase), loop.phase);
+
+  // ------------------------------------------------------------------ delete setup
+  section("Delete setup (spec §4 Reference storage)");
+  await useSetup({ router: router.url("ok"), model: "mock-model", key: TEST_KEY });
+  const keyIn = `JSON.stringify({ local: Object.keys(localStorage).filter((k) => localStorage[k].includes(${J(TEST_KEY)})),
+    session: Object.keys(sessionStorage).filter((k) => sessionStorage[k].includes(${J(TEST_KEY)})),
+    cookie: decodeURIComponent(document.cookie).includes(${J(TEST_KEY)}) })`;
+  check(
+    "before: the saved setup holds the key in this browser",
+    JSON.parse(await evaluate(keyIn)).local.length === 1,
+  );
+  await evaluate(`document.querySelector("#ns-delete-profile").click()`);
+  const afterDelete = JSON.parse(await evaluate(keyIn));
+  check(
+    "Delete setup removes the key from localStorage, sessionStorage and the loopback cookie",
+    afterDelete.local.length === 0 && afterDelete.session.length === 0 && !afterDelete.cookie,
+    J(afterDelete),
+  );
+  await goto(`${base}/assistant`);
+  await waitFor(
+    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "needs_key"`,
+    15000,
+  );
+  check("after a reload the page asks for a provider again", (await phase()) === "needs_key", await phase());
+
   // ------------------------------------------------------------------ key hygiene
   section("Key handling");
   const leaksConsole = consoleText.filter((t) => t.includes(TEST_KEY));
@@ -286,6 +325,32 @@ try {
     "the key is sent only to the selected routers",
     authElsewhere.length === 0,
     J(authElsewhere.map((r) => r.url)),
+  );
+
+  // ------------------------------------------------------------------ content security policy
+  section("Content-Security-Policy (spec §4 Threat boundary)");
+  const csp = await evaluate(
+    `document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || ""`,
+  );
+  check(
+    "the built page has a CSP: own scripts only, with Trusted Types",
+    /script-src 'self'(;|$)/.test(csp) && csp.includes("require-trusted-types-for 'script'"),
+    csp.slice(0, 90),
+  );
+  const violations = consoleText.filter((t) =>
+    /Content Security Policy|Trusted ?(HTML|Script|Type)/i.test(t),
+  );
+  check(
+    "every turn above ran with no CSP or Trusted Types violation",
+    violations.length === 0,
+    J(violations.slice(0, 3)),
+  );
+  // Last: this probe makes one blocked HTML write on purpose.
+  check(
+    "Trusted Types is enforced in this page (the runtime's policy is the one in use)",
+    await evaluate(
+      `!!window.trustedTypes && (() => { try { document.createElement("div").innerHTML = "<b>x</b>"; return false; } catch { return true; } })()`,
+    ),
   );
 
   // ------------------------------------------------------------------ a real provider

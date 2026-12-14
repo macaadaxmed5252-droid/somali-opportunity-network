@@ -372,10 +372,15 @@ for (const file of published) {
   if (SECRET.test(text)) hits.secret.push(name);
   if (LOCAL_PATH.test(text)) hits.path.push(name);
   // The official runtime's code mentions loopback hosts to decide its own behaviour; artifacts must not.
+  // One exception, checked exactly: the page CSP's connect-src lets a visitor use an AI router on
+  // their own computer (spec §1.2 "local model servers"). It names no URL the site uses.
+  const scanned = text
+    .replaceAll("&#39;", "'")
+    .replace(/(connect-src 'self' https: )http:\/\/localhost:\* http:\/\/127\.0\.0\.1:\*/g, "$1");
   if (
     !name.startsWith("runtime/") &&
     !name.startsWith("assets/") &&
-    /localhost|127\.0\.0\.1|\[::1\]/.test(text)
+    /localhost|127\.0\.0\.1|\[::1\]/.test(scanned)
   )
     hits.loopback.push(name);
   // The owner's address never; other addresses only as third-party license credits in the
@@ -417,5 +422,22 @@ check(
   "the network carries no private context (no sly_data allowances or link bindings)",
   !/"(allow|sly_data|links|link_slots)"\s*:/.test(files[networkPath].text),
 );
+
+const home = await get("/");
+const pageCsp =
+  home.text
+    .match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)?.[1]
+    ?.replaceAll("&#39;", "'") || "";
+check(
+  "the published page has a restrictive CSP: own scripts only, Trusted Types, no object or base hijack",
+  /script-src 'self'(;|$)/.test(pageCsp) &&
+    pageCsp.includes("require-trusted-types-for 'script'") &&
+    pageCsp.includes("trusted-types agentify-website") &&
+    pageCsp.includes("object-src 'none'") &&
+    pageCsp.includes("base-uri 'self'") &&
+    !/unsafe-eval|script-src[^;]*https:/.test(pageCsp),
+  pageCsp.slice(0, 80),
+);
+check("the published page loads no third-party script", !/<script[^>]+src="https?:/i.test(home.text));
 
 process.exit(finish());

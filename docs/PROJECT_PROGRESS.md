@@ -16,7 +16,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T8   | Neuro SAN two-agent network                         | Complete    | 2026-12-13 |
 | T9   | LLM and official browser runtime integration        | Complete    | 2026-12-14 |
 | T10  | Public Open Agentic Web artifacts                   | Complete    | 2026-12-14 |
-| T11  | (next, awaiting the task brief)                     | Not started | —          |
+| T11  | Open Agentic Web compliance audit                   | Complete    | 2026-12-14 |
+| T12  | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -191,12 +192,30 @@ Details in `docs/PUBLIC_AGENT_FILES.md`. Served with the skill's `serve_site.mjs
 | Final run                                                                                         | lint, format, build, `npm test`, `check:network`, data, imports, tokens, contrast, runtime, audit, `check:public`, `check:assistant`, `check:pages`, `check:actions`, `check:routes` | clean, 0 warnings, 69/69, OK ×6, 0 vulnerabilities, 61/61, 32/32, 67/67, 23/23, 22/22                                        | Passed           |
 | Same headers on Vercel                                                                            | deploy + fetch                                                                                                                                                                       | —                                                                                                                            | Not tested (T14) |
 
+## T11 evidence
+
+The full audit, with one row per requirement, is `docs/COMPLIANCE_AUDIT.md`. Summary:
+
+| Area                                                                               | Validators                                                                | Result                                                                                                                         | Status            |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Official runtime tests on this site's runtime                                      | `npm run test:official` (reference tests, mirrored with `public/runtime`) | 147/147, 0 skipped                                                                                                             | Passed            |
+| Official linking tests on this site's runtime                                      | same                                                                      | 60 passed, 3 skipped (reference repo has no tour site)                                                                         | Passed            |
+| Official linking Chrome check                                                      | same, `--chrome-linking`                                                  | port 8081 held by another session's process                                                                                    | Blocked           |
+| Another origin loads and runs this network                                         | `check:peer` (official caller, build, server and router)                  | 35/35: consent first, decline sends nothing, denied origin, exact name, invalid network, key and router isolation, no sly_data | Passed            |
+| Public files                                                                       | `check:public`, official `check_partner.mjs`                              | 63/63; "can be called from other sites"                                                                                        | Passed            |
+| Assistant                                                                          | `check:assistant` (Chrome and Edge)                                       | 40/40, including step limit, Delete setup and CSP                                                                              | Passed            |
+| CSP (spec §4 SHOULD)                                                               | was missing                                                               | added at build; every suite runs under it with 0 violations                                                                    | Passed (fixed)    |
+| Step limit reported as failure (spec §5)                                           | trace and `runner.js`                                                     | official runtime returns empty text, span ok; mitigated in `result_rules`                                                      | Failed (upstream) |
+| Firefox, Safari; public HTTPS; real key under the CSP; untrusted peer instructions | —                                                                         | not available or not deterministic                                                                                             | Not tested        |
+
 ## Known issues and notes
 
 - The live dataset has 12 verified records (`docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
 - `npm run validate:data` uses today's date: it will fail after the CS50x term ends (2027-06-30) and when records pass 180 days (2027-06-11). That is intended: re-verify, then update.
 - The assistant page runs the official runtime (T9). Without a key it says so and sends nothing; there is no site-funded model route (it would need a proxy with spending caps).
 - Stop (T9) aborts model calls through the runtime's own `signal` option; website reads already running finish. The runtime itself has no turn cancel, only steering.
+- Official runtime finding (T11): an agent that reaches `max_steps` returns empty text with an ok span (`runner.js`). Reported in `COMPLIANCE_AUDIT.md`; mitigated in the network's `result_rules`.
+- `check:state` now evaluates in its test frame through DevTools (`evaluateInFrame`), because the page's CSP forbids `eval` (T11).
 - `check:pages` replaced its T4 placeholder checks with the real page's structure (71 → 67 checks); `check:assistant` covers the turns.
 
 - `public/agent-manifest.json` lists the T8 network; `allowed_peers` stays empty until partners (T11–T12).

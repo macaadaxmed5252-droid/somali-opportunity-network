@@ -256,8 +256,10 @@ await evaluate(`(async () => {
   return true;
 })()`);
 // The iframe has its own module map, so its store is a separate instance, like another tab.
-const other = await evaluate(
-  `window.__frame.contentWindow.eval('import(location.origin + "/core/opportunity-store.js").then(async ({ store }) => { await store.load(); return store.remove(${J(B)}); })')`,
+// Evaluated through DevTools: the page's CSP forbids eval, and the app needs none.
+const other = await page.evaluateInFrame(
+  "/about",
+  `import(location.origin + "/core/opportunity-store.js").then(async ({ store }) => { await store.load(); return store.remove(${J(B)}); })`,
 );
 await waitFor(
   `(() => { const a = document.querySelector('main article a[href="/opportunities/${B}"]'); return a?.closest("article").querySelector("button[aria-pressed]").getAttribute("aria-pressed") === "false"; })()`,

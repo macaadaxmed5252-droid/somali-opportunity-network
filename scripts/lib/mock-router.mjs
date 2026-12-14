@@ -8,6 +8,7 @@
 //   ok         the concierge delegates to the researcher, which filters the real records
 //              for "python"; both answer from the tool results they get.
 //   toolerror  as ok, but the researcher asks for an id that does not exist.
+//   loop       the researcher never stops calling tools, to show the runtime's step limit.
 //   401, 429, 503  that HTTP status with an OpenAI-style error body.
 //   broken     starts the stream, then drops the connection.
 //   slow       starts the stream and sends nothing more for 60 s.
@@ -63,6 +64,8 @@ function reply(mode, body) {
     return text(`Concierge answer, from the researcher: ${String(results.at(-1).content).slice(0, 400)}`);
   }
   if (tools.includes("website_filter_opportunities")) {
+    if (mode === "loop")
+      return toolCall("website_filter_opportunities", { query: `python ${results.length}` });
     if (!results.length) {
       return mode === "toolerror"
         ? toolCall("website_get_opportunity_details", { id: "not-a-real-id" })

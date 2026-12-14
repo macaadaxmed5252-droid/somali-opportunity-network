@@ -88,7 +88,10 @@ Where the key lives:
   site can read that cookie, so use a key with a low limit for local tests.
 
 Any script on the page could read the key (spec §4 "Threat boundary"). The site therefore loads
-no third-party scripts, and fonts are self-hosted.
+no third-party scripts, and fonts are self-hosted. Since T11 the built page also carries a
+Content-Security-Policy (`vite.config.js`): only the site's own scripts run, every HTML write
+goes through the runtime's Trusted Types policy, and `connect-src` allows any https router
+plus a router on the visitor's own computer.
 
 **For the automated live tests only** (`npm run live:network`, `npm run check:assistant --
 --live`): the key can come from a git-ignored `.env.local`, created in PowerShell without the

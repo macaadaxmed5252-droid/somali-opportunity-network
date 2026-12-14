@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch() {
+export async function launch({ args = [] } = {}) {
   const chromePath = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
   const port = 9800 + Math.floor(Math.random() * 150);
   const chrome = spawn(
@@ -19,6 +19,7 @@ export async function launch() {
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${mkdtempSync(join(tmpdir(), "cdp-"))}`,
       "--no-first-run",
+      ...args,
       "about:blank",
     ],
     { stdio: "ignore" },
@@ -38,14 +39,18 @@ export async function launch() {
   let seq = 0;
   const pending = new Map();
   const listeners = new Set();
-  const page = { problems: [], quiet: false, requests: [] };
+  const page = { problems: [], quiet: false, requests: [], contexts: [] };
   ws.addEventListener("message", (event) => {
     const msg = JSON.parse(event.data);
     if (msg.id && pending.has(msg.id)) return (pending.get(msg.id)(msg), pending.delete(msg.id));
     for (const l of [...listeners]) l(msg);
     if (msg.method === "Network.requestWillBeSent") page.requests.push(msg.params.request.url);
-    if (page.quiet) return;
     const p = msg.params;
+    if (msg.method === "Runtime.executionContextCreated") page.contexts.push(p.context);
+    if (msg.method === "Runtime.executionContextDestroyed")
+      page.contexts = page.contexts.filter((c) => c.id !== p.executionContextId);
+    if (msg.method === "Runtime.executionContextsCleared") page.contexts = [];
+    if (page.quiet) return;
     if (msg.method === "Runtime.exceptionThrown")
       page.problems.push(`exception: ${p.exceptionDetails.exception?.description}`);
     if (msg.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(p.type))
@@ -71,6 +76,26 @@ export async function launch() {
     if (r.exceptionDetails)
       throw new Error(
         `${r.exceptionDetails.exception?.description || "evaluate failed"}\n  in: ${expression.slice(0, 200)}`,
+      );
+    return r.result.value;
+  };
+  // Evaluates in a child frame's main world through DevTools, as page.evaluate does for the
+  // page. DevTools evaluation is not script on the page, so the page's CSP does not apply.
+  page.evaluateInFrame = async (urlPart, expression) => {
+    const { frameTree } = await page.send("Page.getFrameTree");
+    const frame = (frameTree.childFrames || []).find((c) => c.frame.url.includes(urlPart))?.frame;
+    if (!frame) throw new Error(`No child frame with ${urlPart}`);
+    const contexts = page.contexts.filter((c) => c.auxData?.frameId === frame.id && c.auxData?.isDefault);
+    if (!contexts.length) throw new Error(`No main-world context for frame ${frame.url}`);
+    const r = await page.send("Runtime.evaluate", {
+      expression,
+      contextId: contexts.at(-1).id,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (r.exceptionDetails)
+      throw new Error(
+        `${r.exceptionDetails.exception?.description || "evaluate failed"}\n  in frame: ${expression.slice(0, 200)}`,
       );
     return r.result.value;
   };
