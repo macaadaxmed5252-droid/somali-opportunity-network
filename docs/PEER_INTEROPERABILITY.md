@@ -137,11 +137,35 @@ It now lists the Compass hop as "asks the visitor first". Also passing:
 - `check:assistant` 40, `check:actions` 23, `check:pages` 67, `check:state` 23 and
   `check:routes` 22, in Chrome and Edge, plus a11y.
 
-## 8. Not tested
+## 8. A real model (`check:partner -- --live`, 2026-12-14)
 
-| Item                                           | Why                                                                                       | How to run it                                                                                                                                                              |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The same flow with a **real model**            | No key in this session. A real key is never asked for in chat                             | Create `.env.local` with PowerShell `Read-Host -AsSecureString` (`LLM_CONFIGURATION.md`), then `npm run build` and `npm run check:partner -- --live`. Delete it afterwards |
-| Whether a real model follows the partner rules | Depends on the model                                                                      | Covered in part by `--live`, which checks the card, Compass's read, the answer and the key's isolation                                                                     |
-| From the public deployment                     | The site is not deployed yet (T14)                                                        | Run `check_partner.mjs` and `check:partner` against the https site                                                                                                         |
-| Compass's onward hops (Deadline Desk, nodes)   | Each is Compass's own choice, behind its own card. The scripted router does not take them | Visible in a `--live` run if the model chooses one                                                                                                                         |
+The same check ran with one more turn on a real model, `openai/gpt-4o-mini` through
+OpenRouter. The key was typed into a git-ignored `.env.local` with PowerShell
+`Read-Host -AsSecureString`, never in chat. The file was deleted after the run.
+Result: **50/50** in Chrome.
+
+| Check                                                              | Evidence                                                                                                                                     | Status |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| The real concierge chose to ask Compass, and the card named it     | Card: "Contact Opportunity Compass on your behalf? opportunity-compass.github.io · est. ~168 tokens “PhD positions about machine learning.”" | Passed |
+| Compass's network ran in this browser                              | Agents started: `opportunity_concierge`, `compass_assistant`                                                                                 | Passed |
+| Compass's agent ran its real bridge read                           | Tool results: `website_search_found_calls` (succeeded), then `opportunity_compass`                                                           | Passed |
+| The answer reached the visitor                                     | Phase `done`. The answer is quoted below                                                                                                     | Passed |
+| Authorization went only to the visitor's router (`openrouter.ai`)  | Every request with an Authorization header went to the router                                                                                | Passed |
+| Nothing sent to Compass held the key, a cookie or the private note | Checked on every request to `opportunity-compass.github.io`                                                                                  | Passed |
+| The key is not in the console or the page text                     | Checked                                                                                                                                      | Passed |
+
+The visitor saw this answer (first lines shown). It describes Compass's call
+`RESILIOUS-DC04` from its published data, with the deadline, the documents and the source:
+
+> There is one available PhD position related to machine learning:
+> DC04: Predictive Robotic Inspection for Resilient Undersea Cable Infrastructure.
+> Host Organization: MARBLE (Centar izvrsnosti MARBLE d.o.o.), Croatia. Degree Awarded By:
+> University of Trento. … Deadline: 31 Dec 2026, 23:59 (UTC+01:00). Duration: 36 months. …
+> For more details, you can visit the official source. Last verified on 2026-11-27.
+
+## 9. Not tested
+
+| Item                                         | Why                                                                                       | How to run it                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| From the public deployment                   | The site is not deployed yet (T14)                                                        | Run `check_partner.mjs` and `check:partner` against the https site |
+| Compass's onward hops (Deadline Desk, nodes) | Each is Compass's own choice, behind its own card. The scripted router does not take them | Visible in a `--live` run if the model chooses one                 |
