@@ -238,3 +238,69 @@ test("a tampered saved list in storage is read safely", () => {
   }
   assert.equal({}.polluted, undefined);
 });
+
+// ---------------------------------------------------------------- T13 guards in public/site.js
+
+const { redactText, redactDeep, HIDDEN } = await import("../public/core/redact.js");
+const { guardFetch } = await import("../public/core/network-guard.js");
+
+test("redact: the key and key-shaped strings are hidden in text and in nested trace events", () => {
+  const key = ["sk", "or", "v1", "0123456789abcdef0123456789abcdef"].join("-");
+  const custom = "my-private-router-key-1234";
+  const echoed = `Invalid key Bearer ${custom} and ${key}; also AIza${"x".repeat(35)}`;
+  const out = redactText(echoed, [custom]);
+  assert.ok(!out.includes(custom) && !out.includes(key) && !out.includes("AIza"), out);
+  assert.equal(out.split(HIDDEN).length - 1, 3);
+  // Short values and the runtime's "demo" placeholder are never treated as keys.
+  assert.equal(redactText("a demo of keys", ["demo", "a"]), "a demo of keys");
+  const event = { kind: "model_call", responseText: echoed, nested: [{ deep: { error: custom } }], n: 4 };
+  const safe = redactDeep(event, [custom]);
+  assert.ok(!JSON.stringify(safe).includes(custom));
+  assert.equal(event.responseText, echoed, "the original event is not changed");
+  assert.equal(safe.n, 4);
+  const clean = { kind: "run", input: "Free Python courses?" };
+  assert.equal(redactDeep(clean, [custom]), clean, "nothing hidden: the same object comes back");
+  const error = new Error(custom);
+  assert.equal(redactDeep({ error }, [custom]).error, error, "class instances are left as they are");
+  const cyclic = { a: {} };
+  cyclic.a.self = cyclic;
+  assert.doesNotThrow(() => redactDeep(cyclic, [custom]));
+});
+
+test("network guard: partner requests time out or stop; other requests pass unchanged", async () => {
+  const seen = [];
+  const never = (input, init = {}) => {
+    seen.push({ url: String(input), signal: init.signal });
+    return new Promise((resolve, reject) => {
+      if (!init.signal) return; // an unguarded request would hang
+      init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true });
+    });
+  };
+  const partner = "https://partner.example";
+  let stop = new AbortController();
+  const guarded = guardFetch(never, { origins: [partner], timeoutMs: 200, stopSignal: () => stop.signal });
+  assert.equal(guarded.sonGuard, true);
+
+  const started = Date.now();
+  await assert.rejects(guarded(`${partner}/agent-manifest.json`), (e) => e.name === "TimeoutError");
+  const took = Date.now() - started;
+  assert.ok(took >= 150 && took < 2000, `${took} ms`);
+
+  const stopped = guarded(`${partner}/links.json`);
+  stop.abort(new DOMException("Stopped by you.", "AbortError"));
+  await assert.rejects(stopped, (e) => e.name === "AbortError");
+
+  stop = new AbortController();
+  const own = new AbortController();
+  const withOwn = guarded(new Request(`${partner}/x.json`), { signal: own.signal });
+  own.abort(new DOMException("caller", "AbortError"));
+  await assert.rejects(withOwn, (e) => e.message === "caller");
+
+  seen.length = 0;
+  const passthrough = guardFetch(async (input, init) => ({ input, init }), { origins: [partner] });
+  const init = { method: "POST", body: "{}" };
+  const other = await passthrough("https://router.example/v1/chat/completions", init);
+  assert.equal(other.init, init, "a request to any other origin is passed on unchanged");
+  const lookalike = await passthrough("https://partner.example.evil.test/agent-manifest.json", init);
+  assert.equal(lookalike.init, init, "only the exact partner origin is limited");
+});

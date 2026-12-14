@@ -142,6 +142,12 @@ try {
       /camera=\(\)/.test(pageHeaders["permissions-policy"] || "") &&
       pageHeaders["cross-origin-opener-policy"] === "same-origin-allow-popups",
   );
+  check(
+    "pages: HSTS, Cross-Origin-Resource-Policy same-origin, no cross-domain policy files",
+    /max-age=\d{8}/.test(pageHeaders["strict-transport-security"] || "") &&
+      pageHeaders["cross-origin-resource-policy"] === "same-origin" &&
+      pageHeaders["x-permitted-cross-domain-policies"] === "none",
+  );
   for (const p of [
     "/",
     "/assistant",
@@ -155,8 +161,10 @@ try {
   for (const p of ["/agent-manifest.json", "/somali_opportunity_network.network.json", "/links.json"]) {
     const h = await fetchHeaders(p);
     check(
-      `${p}: CORS * (public agent file, no credentials)`,
-      h["access-control-allow-origin"] === "*" && !("access-control-allow-credentials" in h),
+      `${p}: CORS * and CORP cross-origin (public agent file, no credentials)`,
+      h["access-control-allow-origin"] === "*" &&
+        !("access-control-allow-credentials" in h) &&
+        h["cross-origin-resource-policy"] === "cross-origin",
     );
   }
   const bridgeHeaders = headersFor(vercel, "/bridge/action-bridge.html");
@@ -360,12 +368,14 @@ try {
     echo.phase === "failed" && /did not accept the key|refused/i.test(echo.answer),
     echo.answer.slice(0, 160),
   );
-  // Finding SEC-07 (Low, official runtime, docs/SECURITY_TEST_RESULTS.md): the runtime quotes
-  // the provider's error text. A router that echoes the key makes it appear in this visitor's
-  // own chat and trace. Reported, not failed: it is runtime code this site may not change.
-  const echoShown = await evaluate(`document.body.innerText.includes(${J(KEY)})`);
-  const echoTraced = (await traceText()).includes(KEY);
-  console.log(`  FINDING SEC-07: echoed key on the page: ${echoShown}; in the trace: ${echoTraced}`);
+  // SEC-07: the runtime quotes the provider's error text. site.js hides the key in it, and in
+  // every trace event, before either is shown (core/redact.js).
+  check(
+    "the echoed key is hidden in the chat (SEC-07)",
+    !(await evaluate(`document.body.innerText.includes(${J(KEY)})`)) && /\[key hidden\]/.test(echo.answer),
+    echo.answer.slice(0, 200),
+  );
+  check("the echoed key is hidden in the trace (SEC-07)", !(await traceText()).includes(KEY));
   check("the echoed HTML did not run", (await pwned()) === null);
   check("the key is not in the console", !consoleText.slice(consoleBefore).some((t) => t.includes(KEY)));
   check(
@@ -399,6 +409,48 @@ try {
     holders.every((h) => /^local:nsweb-byok-profiles-v1$|^session:nsweb/.test(h)) &&
       holders.includes("local:nsweb-byok-profiles-v1"),
     J(holders),
+  );
+
+  // ---------------------------------------------------------------- limits
+  section("Resource limits and guards (control 9; SEC-05, SEC-06, SEC-09, SEC-14)");
+  check(
+    "the guards cover every model client (the class, so partner clients too) and fetch",
+    (await evaluate(
+      `Object.getPrototypeOf(window.__nsweb.engine.top.llm).chat.sonGuard === true && fetch.sonGuard === true`,
+    )) === true,
+  );
+  check(
+    "the chat input takes at most 2,000 characters",
+    (await evaluate(`document.querySelector("#ns-input").maxLength`)) === 2000,
+  );
+  const longStart = router.log.length;
+  const long = await ask("x".repeat(5000));
+  const longChars = Math.max(0, ...router.log.slice(longStart).map((e) => e.userChars));
+  check(
+    "a 5,000-character message set by script is cut to 2,000 before the model gets it",
+    long.phase === "done" && longChars > 0 && longChars <= 2000,
+    `${longChars} characters`,
+  );
+  await setup("toploop");
+  const loop = await ask("Show me partner sites.", { timeout: 90000 });
+  check(
+    "a turn that ends at the step limit with no text says so (SEC-06)",
+    loop.phase === "done" && /step limit/.test(loop.answer),
+    loop.answer.slice(0, 160),
+  );
+  await setup("hang");
+  const hangStart = router.log.length;
+  const started = Date.now();
+  const hang = await ask("Free Python courses?", { timeout: 160000 });
+  const seconds = Math.round((Date.now() - started) / 1000);
+  check(
+    "a router that never answers: the page stops the turn after 2 minutes (SEC-05)",
+    hang.phase === "stopped" && seconds >= 115 && seconds <= 150 && /within 2 minutes/.test(hang.answer),
+    `${hang.phase} after ${seconds} s: ${hang.answer.slice(0, 120)}`,
+  );
+  check(
+    "the hanging request was cancelled, not left open",
+    router.log.slice(hangStart).some((e) => e.closedByClient),
   );
 
   section("Every attack ran under the page CSP");

@@ -231,15 +231,16 @@ network on `https://opportunity-compass.github.io`.
 Threat model in `docs/THREAT_MODEL.md`, controls in `docs/SECURITY.md`, results and findings in
 `docs/SECURITY_TEST_RESULTS.md`. No Critical or High finding.
 
-| Check                                                                                                     | Result                                             | Status                |
-| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------- |
-| `check:security` (attacks in the browser, headers, clickjacking), Chrome and Edge                         | 54/54 each                                         | Passed                |
-| `check:security-static` (sinks, secrets in all history, supply chain, npm audit)                          | 40/40; mutation test caught a planted sink and key | Passed                |
-| `npm test` (6 new fuzz tests: 2,400 hostile action calls and more)                                        | 77/77                                              | Passed                |
-| `check:public`, `check:partner`, `check:peer`, `test:official`                                            | 64/64; 42/42; 35/35; 147/147 and 60 + 3 skipped    | Passed                |
-| Browser suites (assistant 40, actions 23, pages 67, state 23, routes 22, a11y)                            | all passed                                         | Passed                |
-| Fixed: SEC-01 clickjacking (Medium), SEC-02 headers, SEC-03 local-network links (Low)                     | `vercel.json`, `opportunity-schema.js`             | Passed                |
-| Open: SEC-04 personal identifier in old commits; SEC-05/06/07 upstream runtime; SEC-13 real headers (T14) | documented                                         | Not tested / accepted |
+| Check                                                                                                                                                                                         | Result                                                              | Status                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------- |
+| `check:security` (attacks in the browser, headers, clickjacking), Chrome and Edge                                                                                                             | 63/63 each                                                          | Passed                |
+| `check:security-static` (sinks, secrets in all history, supply chain, npm audit)                                                                                                              | 40/40; mutation test caught a planted sink and key                  | Passed                |
+| `npm test` (8 security tests: fuzz, key hiding, partner time limit)                                                                                                                           | 79/79                                                               | Passed                |
+| `check:public`, `check:partner`, `check:peer`, `test:official`                                                                                                                                | 64/64; 42/42; 35/35; 147/147 and 60 + 3 skipped                     | Passed                |
+| Browser suites (assistant 40, actions 23, pages 67, state 23, routes 22, a11y)                                                                                                                | all passed                                                          | Passed                |
+| Fixed: SEC-01 clickjacking (Medium), SEC-02 headers, SEC-03 local-network links (Low)                                                                                                         | `vercel.json`, `opportunity-schema.js`                              | Passed                |
+| Fixed after review: SEC-04 history rewrite (force-push approved), SEC-05 time limits, SEC-06 empty answer, SEC-07 key hiding, SEC-09 message cap, SEC-14 Stop for partner calls, more headers | `site.js`, `core/redact.js`, `core/network-guard.js`, `vercel.json` |
+| Residual: Informational only (SEC-08 BYOK by design, SEC-10 dev cookie, SEC-11, SEC-13 real headers in T14, GitHub cache of the old commit)                                                   | documented                                                          | Not tested / accepted |
 
 ## Known issues and notes
 

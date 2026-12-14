@@ -10,9 +10,20 @@
 // - It adds a Stop control: the runtime has no cancel for a running turn, so stop() aborts
 //   the model calls of the current turn through the AbortSignal the runtime's LLM client
 //   already accepts. Website reads already running finish; nothing is repeated.
+// - Security guards from the T13 review (docs/SECURITY.md), all outside the official runtime:
+//   Stop and key hiding cover every model client, the partner's too (SEC-14); a turn is
+//   stopped after TURN_HARD_LIMIT_MS (SEC-05); each request to a partner site has a time limit
+//   (core/network-guard.js, SEC-05); an answer left empty at the step limit gets a message
+//   (SEC-06); a chat message is cut to MAX_MESSAGE_CHARS (SEC-09); the key is hidden in error
+//   text and in the trace (core/redact.js, SEC-07).
 //
-// It never reads, logs or forwards the visitor's key. The runtime keeps it in this
-// browser and sends it only to the selected router (spec §4).
+// It never logs or forwards the visitor's key. It compares it, in memory only, with error
+// text and trace events to hide it there. The runtime keeps the key in this browser and sends
+// it only to the selected router (spec §4).
+
+import { guardFetch } from "./core/network-guard.js";
+import { PARTNER_SITES } from "./core/partner-sites.js";
+import { redactDeep, redactText } from "./core/redact.js";
 
 /** The runtime engine's per-turn limits, from runtime/engine.js (runTurn). Shown on the page. */
 export const TURN_LIMITS = Object.freeze({ seconds: 90, agentCalls: 24, stepsPerAgent: 12 });
@@ -24,6 +35,22 @@ const AGENT_LABELS = {
 };
 
 const STOP_MESSAGE = "Stopped by you. Nothing more runs for this request.";
+
+/** The most characters of one chat message (SEC-09). */
+export const MAX_MESSAGE_CHARS = 2000;
+
+/**
+ * A turn still running after this long is stopped. The runtime's 90-second deadline only
+ * stops new work; this also ends a model call or a partner load that never answers.
+ */
+export const TURN_HARD_LIMIT_MS = 120000;
+
+const TIMEOUT_MESSAGE =
+  "Stopped: no answer within 2 minutes. Nothing more runs for this request. Please try again, or ask a narrower question.";
+
+/** Shown when the runtime ends a turn at the step limit with no answer (SEC-06). */
+export const EMPTY_ANSWER =
+  "I could not finish this request within my step limit, so I have no answer to show. Please ask a narrower question.";
 
 export class AssistantMount {
   /** The first chat message once the visitor has an AI provider set up. */
@@ -91,6 +118,7 @@ export class AssistantMount {
   static async start(element) {
     AssistantMount.update({ phase: "loading" });
     const siteBase = new URL("./", import.meta.url).href;
+    AssistantMount.guardNetwork();
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
@@ -100,8 +128,10 @@ export class AssistantMount {
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.trace = booted.trace;
+      AssistantMount.guardTrace(booted.trace);
       AssistantMount.watchTrace(booted.trace);
-      AssistantMount.addStop(booted.engine);
+      AssistantMount.guardTurns(booted.engine);
+      AssistantMount.capInput(element);
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (!needsKey) AssistantMount.greet();
       AssistantMount.update({ phase: needsKey ? "needs_key" : "ready" });
@@ -171,7 +201,8 @@ export class AssistantMount {
     trace.addEventListener("event", (event) => {
       const ev = event.detail;
       if (ev.kind === "run" && ev.phase === "start") {
-        AssistantMount.turn = { controller: new AbortController(), runSpan: ev.id };
+        const timer = setTimeout(() => AssistantMount.stop(TIMEOUT_MESSAGE), TURN_HARD_LIMIT_MS);
+        AssistantMount.turn = { controller: new AbortController(), runSpan: ev.id, timer };
         AssistantMount.update({ phase: "running", step: "Planning your request" });
         return;
       }
@@ -179,10 +210,14 @@ export class AssistantMount {
       if (!turn) return;
       if (ev.kind === "run" && ev.phase === "end" && ev.id === turn.runSpan) {
         const stopped = turn.controller.signal.aborted;
+        clearTimeout(turn.timer);
         AssistantMount.turn = null;
         if (stopped) AssistantMount.update({ phase: "stopped" });
         else if (ev.status === "error") AssistantMount.update({ phase: "failed", error: ev.error || "" });
-        else AssistantMount.update({ phase: "done" });
+        else {
+          if (!String(ev.answerPreview || "").trim()) AssistantMount.fillEmptyAnswer();
+          AssistantMount.update({ phase: "done" });
+        }
         return;
       }
       if (AssistantMount.state.phase !== "running") return;
@@ -203,40 +238,138 @@ export class AssistantMount {
     });
   }
 
-  // ---------------------------------------------------------------- stop
+  // ---------------------------------------------------------------- stop and guards
 
   /**
-   * Give each model call of the running turn the turn's stop signal as well as its own.
-   * The runtime passes `signal` to fetch (runtime/llm.js), so aborting it ends the call, and
-   * every later model call of that turn ends at once. The client is checked at each turn,
-   * because the runtime creates a new one when the settings change.
+   * Guard every turn: cap the message (SEC-09) and make sure the model calls are guarded.
+   * The client check runs at each turn, because the runtime creates clients as it goes.
    */
-  static addStop(engine) {
+  static guardTurns(engine) {
     const original = engine.streamTurn.bind(engine);
-    engine.streamTurn = (...args) => {
-      AssistantMount.wrapClient(engine.top?.llm);
-      return original(...args);
+    engine.streamTurn = (userText, ...rest) => {
+      AssistantMount.guardModelCalls(engine);
+      const text = typeof userText === "string" ? userText.slice(0, MAX_MESSAGE_CHARS) : userText;
+      return original(text, ...rest);
     };
+    AssistantMount.guardModelCalls(engine);
   }
 
-  static wrapClient(llm) {
-    if (!llm || llm.__sonStop) return;
-    const chat = llm.chat.bind(llm);
-    llm.chat = (request) => {
+  /**
+   * Guard the runtime's model client class, so that every client gets it: this site's and
+   * each partner network's, which the runtime creates on its own (engine.js _compile). Each
+   * call also gets the running turn's stop signal; the runtime passes `signal` to fetch
+   * (runtime/llm.js), so Stop ends the call and every later call of that turn. An error is
+   * passed on with the key hidden in its text (SEC-07).
+   */
+  static guardModelCalls(engine) {
+    const llm = engine.top?.llm;
+    const proto = llm && Object.getPrototypeOf(llm);
+    if (!proto || typeof proto.chat !== "function" || proto.chat.sonGuard) return;
+    const chat = proto.chat;
+    const guarded = async function (request) {
       const stop = AssistantMount.turn?.controller.signal;
-      if (!stop) return chat(request);
-      stop.throwIfAborted();
-      const signal = request.signal ? AbortSignal.any([request.signal, stop]) : stop;
-      return chat({ ...request, signal });
+      let next = request;
+      if (stop) {
+        stop.throwIfAborted();
+        next = { ...request, signal: request?.signal ? AbortSignal.any([request.signal, stop]) : stop };
+      }
+      try {
+        return await chat.call(this, next);
+      } catch (error) {
+        throw AssistantMount.hideKey(error, this?.apiKey);
+      }
     };
-    llm.__sonStop = true;
+    guarded.sonGuard = true;
+    proto.chat = guarded;
+  }
+
+  /** The values to hide: the saved key, when there is one. Never logged or sent. */
+  static secrets(...more) {
+    const engine = AssistantMount.engine;
+    return [engine?.byokKey, engine?.top?.llm?.apiKey, ...more].filter(
+      (value) => typeof value === "string" && value !== "demo",
+    );
+  }
+
+  /** Hide the key in an error's text. Read-only fields are left as they are. */
+  static hideKey(error, key) {
+    const secrets = AssistantMount.secrets(key);
+    if (typeof error === "string") return redactText(error, secrets);
+    if (error && typeof error === "object") {
+      for (const field of ["message", "body", "stack"]) {
+        if (typeof error[field] !== "string") continue;
+        try {
+          error[field] = redactText(error[field], secrets);
+        } catch {
+          // A read-only message, such as a DOMException's: it holds no provider text.
+        }
+      }
+    }
+    return error;
+  }
+
+  /**
+   * Hide the key in everything the trace records: the trace panel shows it and it can be
+   * exported. fail() goes through end(), so it is covered too.
+   */
+  static guardTrace(trace) {
+    if (!trace || trace.sonGuard) return;
+    for (const method of ["start", "update", "end", "note"]) {
+      const original = trace[method].bind(trace);
+      trace[method] = (first, fields = {}) => original(first, redactDeep(fields, AssistantMount.secrets()));
+    }
+    for (let i = 0; i < trace.events.length; i++)
+      trace.events[i] = redactDeep(trace.events[i], AssistantMount.secrets());
+    trace.sonGuard = true;
+  }
+
+  /**
+   * Give each request to a partner site a time limit and the running turn's stop signal
+   * (core/network-guard.js). Other requests are passed on unchanged.
+   */
+  static guardNetwork() {
+    if (globalThis.fetch?.sonGuard) return;
+    globalThis.fetch = guardFetch(globalThis.fetch.bind(globalThis), {
+      origins: PARTNER_SITES.map((partner) => partner.origin),
+      stopSignal: () => AssistantMount.turn?.controller.signal,
+    });
+  }
+
+  /** Cap what the visitor can type in one message (SEC-09). */
+  static capInput(element) {
+    const input = element.querySelector("#ns-input");
+    if (input) input.maxLength = MAX_MESSAGE_CHARS;
+  }
+
+  /**
+   * The runtime ends a turn at the step limit with no text, and then draws nothing at all
+   * (runtime/ui.js removes an empty answer) (SEC-06). Once the runtime has finished the turn,
+   * add EMPTY_ANSWER when nothing follows the visitor's message: no answer, card or widget.
+   */
+  static fillEmptyAnswer(tries = 40) {
+    const root = AssistantMount.element;
+    const busy = root?.querySelector('.ns-inputbar[data-turn-active="true"]');
+    if (busy && tries > 0) {
+      setTimeout(() => AssistantMount.fillEmptyAnswer(tries - 1), 50);
+      return;
+    }
+    const msgs = root?.querySelector("#ns-msgs");
+    const lastUser = [...(msgs?.querySelectorAll(".ns-msg.user") || [])].at(-1);
+    if (!lastUser) return;
+    let next = lastUser.nextElementSibling;
+    while (next?.classList.contains("ns-turn-status")) next = next.nextElementSibling;
+    if (next) return;
+    const note = document.createElement("div");
+    note.className = "ns-msg bot";
+    note.textContent = EMPTY_ANSWER;
+    msgs.append(note);
   }
 
   /** Stop the running turn. Returns false when nothing is running. */
-  static stop() {
+  static stop(message = STOP_MESSAGE) {
     const turn = AssistantMount.turn;
     if (!turn || turn.controller.signal.aborted) return false;
-    turn.controller.abort(new DOMException(STOP_MESSAGE, "AbortError"));
+    turn.controller.abort(new DOMException(message, "AbortError"));
     AssistantMount.update({ ...AssistantMount.state, phase: "running", step: "Stopping" });
     return true;
   }

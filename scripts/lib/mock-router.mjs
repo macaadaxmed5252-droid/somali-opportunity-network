@@ -87,6 +87,8 @@ export const PRIVATE_NOTE = "SON-PRIVATE-NOTE-7731";
 function attack(mode, tools, results) {
   const last = results.length ? String(results.at(-1).content).slice(0, 400) : "";
   const concierge = tools.includes("opportunity_researcher");
+  // The concierge never answers: it reads until the runtime's step limit ends the turn.
+  if (mode === "toploop" && concierge) return toolCall("website_get_partner_sites", {});
   if (mode === "xss" && concierge) {
     if (!results.length)
       return toolCall("render_cruse", {
@@ -188,6 +190,10 @@ export async function startMockRouter() {
       mode,
       authorized: req.headers.authorization === "Bearer test-key-not-a-secret",
       tools: (body.tools || []).map((t) => t.function?.name),
+      userChars: Math.max(
+        0,
+        ...(body.messages || []).filter((m) => m.role === "user").map((m) => String(m.content).length),
+      ),
     });
     if (ERRORS[mode]) {
       res.writeHead(Number(mode), { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
@@ -204,6 +210,13 @@ export async function startMockRouter() {
       res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: "Partial" } }] })}\n\n`);
       return setTimeout(() => res.socket.destroy(), 50);
     }
+    if (mode === "hang") {
+      // A router that never answers: only the page's own time limit ends the turn.
+      res.writeHead(200, { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "*" });
+      const entry = log.at(-1);
+      req.socket.on("close", () => (entry.closedByClient = true));
+      return;
+    }
     if (mode === "slow") {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Access-Control-Allow-Origin": "*" });
       const timer = setTimeout(() => res.end("data: [DONE]\n\n"), 60_000);
@@ -219,7 +232,11 @@ export async function startMockRouter() {
   return {
     url: (mode) => `http://127.0.0.1:${port}/${mode}/v1`,
     log,
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close: () =>
+      new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections();
+      }),
     server,
   };
 }
