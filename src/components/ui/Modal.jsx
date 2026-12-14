@@ -33,6 +33,9 @@ export function Modal({ open, onClose, title, description, footer, children, cla
     const dialog = ref.current;
     if (!dialog) return;
     const handleClose = () => {
+      // The browser sends "close" a moment later. If the dialog has been opened again by then,
+      // the event belongs to the earlier opening and must not answer this one (T14, QA-05).
+      if (dialog.open) return;
       returnFocus.current?.focus?.();
       if (open) onClose?.();
     };

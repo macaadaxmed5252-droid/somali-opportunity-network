@@ -437,7 +437,8 @@ check(
   "status table and eligibility legend",
   how.rows === 6 &&
     how.legend === 4 &&
-    how.text.includes("Not connected yet") &&
+    !/not connected yet|being built/i.test(how.text) &&
+    how.text.includes("Opportunity Compass") &&
     how.text.includes("Verified"),
 );
 await loadPage("/about");

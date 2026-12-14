@@ -69,6 +69,15 @@
 #agent-app .ns-consent {
   background: var(--color-amber-tint);
 }
+/* On the amber tint, the muted ink and the runtime's own amber are under 4.5:1 (T14, QA-04). */
+#agent-app .ns-consent-sub,
+#agent-app .ns-consent-req {
+  color: var(--color-ink);
+}
+#agent-app .ns-consent-actions button.ghost {
+  border-color: var(--color-line-strong);
+  color: var(--color-ink-strong);
+}
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
   display: none;
 }

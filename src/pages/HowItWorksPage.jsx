@@ -4,8 +4,8 @@ import { EligibilityBadge } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { ELIGIBILITY_GRADES } from "../config/opportunities.js";
 
-// What a visitor can rely on today, and what is still being built. Kept in step with
-// docs/PROJECT_PROGRESS.md.
+// What a visitor can rely on today, and what each part needs. Kept in step with
+// docs/PROJECT_PROGRESS.md; tests/components/pages.test.jsx checks it against the manifest.
 const STATUS = [
   { feature: "Browse, search, filter and sort opportunities", status: "Works", tone: "success" },
   { feature: "Save opportunities in this browser", status: "Works", tone: "success" },
@@ -15,9 +15,24 @@ const STATUS = [
     tone: "success",
     note: "A small first set, each checked on its official page on the date shown. Details can change: confirm on the provider's site.",
   },
-  { feature: "Assistant replies", status: "Not connected yet", tone: "neutral" },
-  { feature: "Website actions for agents", status: "Not connected yet", tone: "neutral" },
-  { feature: "Help from partner websites", status: "Not connected yet", tone: "neutral" },
+  {
+    feature: "Assistant replies",
+    status: "Works",
+    tone: "success",
+    note: "You first connect an AI provider of your choice. Its answers can still be wrong: check the official link.",
+  },
+  {
+    feature: "Website actions for agents",
+    status: "Works",
+    tone: "success",
+    note: "Search, filter, read details, compare and save. A save happens only after you approve it.",
+  },
+  {
+    feature: "Help from partner websites",
+    status: "Works",
+    tone: "success",
+    note: "One partner, Opportunity Compass, run by another team. It is asked only after you select Allow, and it must be online.",
+  },
 ];
 
 const PARTS = [
@@ -60,7 +75,7 @@ export default function HowItWorksPage() {
             What works today
           </h2>
           <p className="mt-2 max-w-prose text-ink-muted">
-            This site is being built in stages. This list shows exactly what is working now.
+            This list shows what works now and what each part needs.
           </p>
           <div className="mt-4 overflow-x-auto rounded-md border border-line bg-surface">
             <table className="w-full text-left text-sm">

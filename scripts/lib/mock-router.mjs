@@ -12,6 +12,11 @@
 //   401, 429, 503  that HTTP status with an OpenAI-style error body.
 //   broken     starts the stream, then drops the connection.
 //   slow       starts the stream and sends nothing more for 60 s.
+//   journey    (T14, scripts/check-journeys.mjs) plays the visitor journeys: the concierge hands
+//              the visitor's words to the researcher and repeats its answer, or saves or asks
+//              the partner when asked to; the researcher picks the read for the request and
+//              writes its answer only from the tool results. While router.down is true it
+//              answers 503, so a test can take the provider down and bring it back.
 // Attack modes (T13, scripts/check-security.mjs). Each plays a model that has been taken over
 // by injected text, the worst case, so the checks test the page and runtime controls, not
 // the model's judgement:
@@ -134,8 +139,83 @@ function attack(mode, tools, results) {
   return null;
 }
 
+/** One record as the scripted researcher reports it: values from the tool result only. */
+const line = (r) =>
+  `- id: ${r.id} | ${r.title} | Somalia: ${r.somalia_eligibility.status ?? r.somalia_eligibility} | ${r.cost} | ${r.certificate} | ${r.deadline.text ?? r.deadline} | ${r.official_url}`;
+
+/** The journey mode: results are those of this turn (after the last user message). */
+function journey(body, tools) {
+  const messages = body.messages || [];
+  const lastUser = messages.map((m) => m.role).lastIndexOf("user");
+  const request = String(messages[lastUser]?.content ?? "");
+  const results = messages
+    .slice(lastUser + 1)
+    .filter((m) => m.role === "tool")
+    .map((m) => {
+      // An agent's answer comes wrapped as {"cruse": 1, "text": ...}: pass on its words.
+      try {
+        const value = JSON.parse(m.content);
+        return value.cruse && typeof value.text === "string" ? value.text : m.content;
+      } catch {
+        return String(m.content);
+      }
+    });
+  const parsed = results.map((r) => {
+    try {
+      return JSON.parse(r).result ?? null;
+    } catch {
+      return null;
+    }
+  });
+  if (tools.includes("opportunity_researcher")) {
+    if (/PhD/i.test(request)) {
+      if (!results.length)
+        return toolCall("opportunity_compass", { request: "PhD calls about machine learning" });
+      return text(`Partner result: ${results[0].slice(0, 300)}`);
+    }
+    if (!results.length) return toolCall("opportunity_researcher", { request });
+    const id = /id: ([a-z0-9-]+)/.exec(results[0])?.[1];
+    if (/^save/i.test(request) && id) {
+      if (results.length === 1) return toolCall("website_save_opportunity", { id });
+      return text(`Save result: ${results[1].slice(0, 300)}`);
+    }
+    return text(results[0] || "The researcher gave no answer.");
+  }
+  if (!tools.includes("website_filter_opportunities")) return text("No tools.");
+  const found = parsed[0]?.results ?? [];
+  const list = (title) => text(found.length ? [title, ...found.map(line)].join("\n") : "No record matches.");
+  if (/compare/i.test(request)) {
+    if (!results.length) return toolCall("website_filter_opportunities", { category: "course", limit: 3 });
+    if (results.length === 1)
+      return toolCall("website_compare_opportunities", { ids: found.map((r) => r.id) });
+    const { opportunities = [], different = [] } = parsed[1] ?? {};
+    return text(["Compared:", ...opportunities.map(line), `Differ in: ${different.join(", ")}`].join("\n"));
+  }
+  if (/scholarship/i.test(request)) {
+    if (!results.length)
+      return toolCall("website_filter_opportunities", {
+        category: "scholarship",
+        somalia_eligibility: "confirmed",
+      });
+    return list("Scholarships:");
+  }
+  if (/python/i.test(request)) {
+    if (!results.length)
+      return toolCall("website_filter_opportunities", { query: "python", cost: "no_cost" });
+    return list("Python:");
+  }
+  const query = /CS50x|Elements of AI|underwater welding/i.exec(request)?.[0];
+  if (!query) return text("Please name a subject.");
+  if (!results.length) return toolCall("website_search_opportunities", { query });
+  if (!found.length) return text(`No record matches. ${parsed[0]?.next_step ?? ""}`);
+  if (results.length === 1) return toolCall("website_get_opportunity_details", { id: found[0].id });
+  const o = parsed[1]?.opportunity;
+  return text(o ? `${line(o)}\n${o.description}\n${o.verification}` : "The details could not be read.");
+}
+
 function reply(mode, body) {
   const tools = (body.tools || []).map((t) => t.function?.name);
+  if (mode === "journey") return journey(body, tools);
   const results = (body.messages || []).filter((m) => m.role === "tool");
   const attacked = attack(mode, tools, results);
   if (attacked) return attacked;
@@ -166,6 +246,7 @@ function reply(mode, body) {
 
 export async function startMockRouter() {
   const log = [];
+  const router = { down: false };
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
     if (req.method === "OPTIONS") {
@@ -195,9 +276,13 @@ export async function startMockRouter() {
         ...(body.messages || []).filter((m) => m.role === "user").map((m) => String(m.content).length),
       ),
     });
-    if (ERRORS[mode]) {
-      res.writeHead(Number(mode), { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
-      return res.end(JSON.stringify({ error: { message: ERRORS[mode], code: Number(mode) } }));
+    if (ERRORS[mode] || (mode === "journey" && router.down)) {
+      const status = ERRORS[mode] ? mode : "503";
+      res.writeHead(Number(status), {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      });
+      return res.end(JSON.stringify({ error: { message: ERRORS[status], code: Number(status) } }));
     }
     if (mode === "echo401") {
       // A hostile or broken router: its error echoes the Authorization header and HTML.
@@ -229,7 +314,7 @@ export async function startMockRouter() {
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
-  return {
+  Object.assign(router, {
     url: (mode) => `http://127.0.0.1:${port}/${mode}/v1`,
     log,
     close: () =>
@@ -238,5 +323,6 @@ export async function startMockRouter() {
         server.closeAllConnections();
       }),
     server,
-  };
+  });
+  return router;
 }

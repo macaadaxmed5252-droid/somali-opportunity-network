@@ -208,6 +208,43 @@ check(
   J(declined.result),
 );
 
+// A new request straight after a declined one must wait for the visitor. Before T14 the last
+// dialog's late "close" event declined many of them (QA-05), so this repeats it.
+const unasked = await evaluate(`(async () => {
+  const { requestApproval } = await import(location.origin + "/core/action-approval.js");
+  const request = (title) => ({ action: "test", origin: location.origin, title, summary: "", details: [], arguments: {} });
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shown = async (title) => {
+    for (let i = 0; i < 400; i++) {
+      const d = document.querySelector("dialog[open]");
+      if (d?.textContent.includes(title)) return d;
+      await pause(5);
+    }
+    return null;
+  };
+  const decline = (d) => [...(d?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === "Don't allow")?.click();
+  let count = 0;
+  for (let i = 0; i < 60; i++) {
+    const first = requestApproval(request("First"));
+    decline(await shown("First"));
+    await first;
+    let answered = false;
+    const second = requestApproval(request("Second")).then(() => (answered = true));
+    await shown("Second");
+    await pause(40);
+    if (answered) count++;
+    else decline(document.querySelector("dialog[open]"));
+    await second;
+    await pause(20);
+  }
+  return count;
+})()`);
+check(
+  "60 requests, each straight after a declined one, all wait for the visitor",
+  unasked === 0,
+  `${unasked} answered by themselves`,
+);
+
 await evaluate(`window.__pending = window.__tool("website_save_opportunity", { id: "exercism" }); true`);
 await waitFor(`!!document.querySelector("dialog[open]")`);
 await evaluate(

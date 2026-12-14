@@ -169,7 +169,7 @@ export default function AssistantPage() {
             title="The assistant is unavailable"
             action={<Link to="/opportunities">Browse opportunities</Link>}
           >
-            <p>The page still works: you can browse, search, compare and save opportunities yourself.</p>
+            <p>The page still works: you can browse, search, filter and save opportunities yourself.</p>
           </Alert>
         )}
 

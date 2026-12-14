@@ -111,8 +111,11 @@ export async function launch({ args = [] } = {}) {
     return false;
   };
   const nextLoad = () =>
-    new Promise((r) => {
-      const l = (m) => m.method === "Page.loadEventFired" && (listeners.delete(l), r());
+    new Promise((resolve, reject) => {
+      const done = (settle, value) => (clearTimeout(timer), listeners.delete(l), settle(value));
+      const l = (m) => m.method === "Page.loadEventFired" && done(resolve);
+      // Going to another #place on the same page fires no load event, for example.
+      const timer = setTimeout(() => done(reject, new Error("No page load within 60 s")), 60000);
       listeners.add(l);
     });
   page.goto = async (url) => {
@@ -155,8 +158,8 @@ export async function launch({ args = [] } = {}) {
   };
   /**
    * Answers requests whose URL ends with a given path with fixed content, through the
-   * DevTools protocol, so test-only files are never deployed. Calling it again replaces the
-   * routes; an empty object turns interception off.
+   * DevTools protocol, so test-only files are never deployed: { path: { type, body, status } }.
+   * Calling it again replaces the routes; an empty object turns interception off.
    */
   let removeRoutes = null;
   page.serve = async (routes) => {
@@ -172,7 +175,7 @@ export async function launch({ args = [] } = {}) {
       if (!route) return page.send("Fetch.continueRequest", { requestId: msg.params.requestId });
       page.send("Fetch.fulfillRequest", {
         requestId: msg.params.requestId,
-        responseCode: 200,
+        responseCode: route[1].status ?? 200,
         responseHeaders: [{ name: "Content-Type", value: route[1].type }],
         body: Buffer.from(route[1].body).toString("base64"),
       });

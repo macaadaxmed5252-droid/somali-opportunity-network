@@ -8,6 +8,9 @@ dist/
 !.env.example
 *.local
 
+# Output of npm run qa
+qa-output/
+
 # Logs and editor/OS files
 *.log
 npm-debug.log*

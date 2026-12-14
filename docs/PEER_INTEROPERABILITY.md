@@ -167,5 +167,5 @@ The visitor saw this answer (first lines shown). It describes Compass's call
 
 | Item                                         | Why                                                                                       | How to run it                                                      |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| From the public deployment                   | The site is not deployed yet (T14)                                                        | Run `check_partner.mjs` and `check:partner` against the https site |
+| From the public deployment                   | The site is not deployed yet                                                              | Run `check_partner.mjs` and `check:partner` against the https site |
 | Compass's onward hops (Deadline Desk, nodes) | Each is Compass's own choice, behind its own card. The scripted router does not take them | Visible in a `--live` run if the model chooses one                 |

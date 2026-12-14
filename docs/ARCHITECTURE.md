@@ -82,7 +82,7 @@ React UI ──────►│  public/core/<store>.js   (ONE module instance
   are public.
 - `public/runtime/` is byte-identical to upstream. `npm run verify:runtime` checks it against
   `runtime.lock.json`. `.gitattributes` marks it `-text`, so git never rewrites its line endings.
-- `vercel.json` (draft, verified on deploy in T14) adds `Access-Control-Allow-Origin: *` to the
+- `vercel.json` (draft, verified in the deployment task) adds `Access-Control-Allow-Origin: *` to the
   public agent files. It also adds the official CSP for `runtime/sandbox-worker.js`.
 
 ## 6. Decisions log

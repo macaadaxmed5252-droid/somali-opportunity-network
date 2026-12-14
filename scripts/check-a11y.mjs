@@ -40,6 +40,7 @@ const chrome = spawn(
     `--user-data-dir=${mkdtempSync(join(tmpdir(), "a11y-"))}`,
     "--no-first-run",
     "--hide-scrollbars",
+    "--disable-extensions", // a clean browser, as in lib/cdp.mjs
     "about:blank",
   ],
   { stdio: "ignore" },

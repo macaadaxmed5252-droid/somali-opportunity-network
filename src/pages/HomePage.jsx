@@ -197,8 +197,8 @@ export default function HomePage() {
           ))}
         </ol>
         <p className="mt-6 text-sm text-ink-muted">
-          The assistant is being built and is not connected yet.{" "}
-          <Link to="/how-it-works">See what works today</Link>.
+          To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no
+          provider and no account. <Link to="/how-it-works">See what works today</Link>.
         </p>
       </section>
 

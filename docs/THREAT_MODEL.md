@@ -75,4 +75,4 @@ finding ID (SEC-nn) points to `SECURITY_TEST_RESULTS.md` §2.
 - The AI router the visitor chooses receives the key and the conversation by design (spec §4).
 - Opportunity Compass is run by another team. It is trusted only for its origin. Its content is
   data.
-- The static host serves the built files unchanged. The real host's headers are checked in T14.
+- The static host serves the built files unchanged. The real host's headers are checked on the deployment.

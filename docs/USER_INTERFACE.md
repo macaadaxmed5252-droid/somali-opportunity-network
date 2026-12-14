@@ -1,7 +1,7 @@
 # User interface
 
-This document describes the user-facing pages built in T4: what each page contains, how it
-behaves, its states, and which parts work today versus which are placeholders. Visual rules
+This document describes the user-facing pages: what each page contains, how it behaves and its
+states. The pages were built in T4; the assistant became real in T9 and its partner in T12. Visual rules
 (colours, type, primitives) are in `docs/DESIGN_SYSTEM.md`. Routes and file layers are in
 `docs/FILE_STRUCTURE.md`.
 
@@ -21,20 +21,20 @@ behaves, its states, and which parts work today versus which are placeholders. V
 3. **No application link without verification.** The Apply button appears only for
    `status: "verified"` records that have an `applicationUrl`. Otherwise the page says why it
    is missing.
-4. **No simulated AI.** The assistant workspace never shows a made-up answer. After a message
-   it shows a labelled _site notice_ ("Not sent: the assistant is not connected yet"), and a
-   real link that searches the catalogue for the same words.
-5. **Placeholders are marked.** Every panel that is only a layout carries a "Not connected
-   yet" or "Preview" badge. The How it works page has a "What works today" table.
+4. **No simulated AI.** The assistant page never shows a made-up answer. Without an AI
+   provider it says one is needed and sends nothing; when a turn fails it says why.
+5. **The site describes itself truthfully.** The How it works page has a "What works today"
+   table, with what each part needs. Component tests fail if a page calls a working part
+   unfinished, or names a partner that the manifest does not allow (T14).
 
 ## 2. Pages
 
 | Page         | Route                | Contents                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Landing      | `/`                  | Value proposition (tagline + lead); search entry point (→ discovery with `?q=`); link to the assistant; four category cards (→ discovery with `?category=`); featured opportunities (first three demonstration records, with the notice); four-step explanation of the agentic system; trust and source principles; footer                                                             |
+| Landing      | `/`                  | Value proposition (tagline + lead); search entry point (→ discovery with `?q=`); link to the assistant; four category cards (→ discovery with `?category=`); featured opportunities (the first three records); four-step explanation of the agentic system; trust and source principles; footer                                                                                        |
 | Discovery    | `/opportunities`     | Search form; category filter (radio group shown as pills); eligibility filter (confirmed for Somalia / not stated); cost filter (free or funded); sort (best match, deadline, recently verified, title); result count; opportunity cards; loading, empty and error states                                                                                                              |
 | Detail       | `/opportunities/:id` | Category, title, provider, demonstration and eligibility badges; description; key facts (provider, level, format, duration, language, cost with note, deadline with days left or "closed"); eligibility text; country restrictions (grade, meaning, quoted source wording, source address); sources; verification panel (status, official source, apply link only when verified, save) |
-| Assistant    | `/assistant`         | Status notice ("works now" / "not connected yet"); conversation log; message field (label, hint, error, 500-character limit, counter); agent status; results; sources; partner-sharing permission preview                                                                                                                                                                              |
+| Assistant    | `/assistant`         | What is sent and where; status with Stop, provider and model; the runtime's chat, agents panel and AI model settings; the two agents; limits; setup steps; the partner site with its origin and network                                                                                                                                                                                |
 | Saved        | `/saved`             | Saved cards (newest first), count, "Clear saved list" with a confirmation dialog, notice for saved records that no longer exist, empty state                                                                                                                                                                                                                                           |
 | How it works | `/how-it-works`      | "What works today" table; the four parts; how a record is checked; meaning of each eligibility label                                                                                                                                                                                                                                                                                   |
 | About        | `/about`             | Why it exists; who it is for; principles; the open agentic web; independence and licence                                                                                                                                                                                                                                                                                               |
@@ -149,24 +149,20 @@ the focus that navigation moved there is not lost when the record arrives.
 | `DemoNotice`                                    | `components/opportunity/DemoNotice.jsx`      | Shown whenever demonstration records are displayed                       |
 | `useOpportunityStore` (T5)                      | `hooks/useOpportunityStore.js`               | Replaced the T4 `useAsync` / `useSaved` hooks; see `STATE_MANAGEMENT.md` |
 
-## 7. Not in T4
+## 7. Added after T4
 
-The following are out of scope for T4 and are not built:
-
-- AI agents, the runtime mount and website actions;
-- real agent status, results and sources;
-- partner permissions;
-- verified data.
-
-The interface marks each of these as not connected.
+Shared state (T5), verified data (T6), website actions with the approval dialog (T7), the
+official runtime and its two agents (T8, T9), and the partner site (T12).
 
 ## 8. Tests
 
-| Command                         | What it covers                                                                                                                                                                                                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`                      | Query logic (filters, search, every sort, closed deadlines, URL sanitising) and the demonstration-record rules: 8 tests                                                                                                                                                |
-| `npm run check:pages -- <url>`  | 67 browser checks on every page: forms, filters, sorting, keyboard, loading / empty / error with retry, saved list (persist, cancel, clear, corrupt data), assistant input rules, heading order and overflow at three sizes, console, and no requests to other origins |
-| `npm run check:routes -- <url>` | Routing (T3)                                                                                                                                                                                                                                                           |
-| `npm run check:a11y -- <url>`   | axe-core, focus visibility, fonts, overflow, mobile menu                                                                                                                                                                                                               |
+| Command                         | What it covers                                                                                                                                                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                      | Query logic (filters, search, every sort, closed deadlines, URL sanitising) and the demonstration-record rules: 8 tests                                                                                                                                                   |
+| `npm run check:pages -- <url>`  | 67 browser checks on every page: forms, filters, sorting, keyboard, loading / empty / error with retry, saved list (persist, cancel, clear, corrupt data), assistant page structure, heading order and overflow at three sizes, console, and no requests to other origins |
+| `npm run check:routes -- <url>` | Routing (T3)                                                                                                                                                                                                                                                              |
+| `npm run check:a11y -- <url>`   | axe-core, focus visibility, fonts, overflow, mobile menu                                                                                                                                                                                                                  |
+
+The whole test plan, with the component and journey tests, is in `docs/TESTING.md`.
 
 Screenshots: `docs/screenshots/t4-*.png`.

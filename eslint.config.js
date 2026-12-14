@@ -22,8 +22,17 @@ export default defineConfig([
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.browser },
   },
   {
-    files: ["scripts/**/*.mjs", "*.config.js"],
+    files: ["scripts/**/*.mjs", "tests/**/*.mjs", "*.config.js"],
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.node },
+  },
+  {
+    files: ["tests/components/**/*.{js,jsx}"],
+    extends: [js.configs.recommended, reactHooks.configs.flat.recommended],
+    languageOptions: {
+      ecmaVersion: "latest",
+      globals: { ...globals.node, ...globals.browser },
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
   },
 ]);

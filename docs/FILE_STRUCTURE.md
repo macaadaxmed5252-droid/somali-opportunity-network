@@ -145,17 +145,21 @@ Behaviour:
 
 ## 5. Scripts
 
-| Script                       | Purpose                                                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `scripts/verify-runtime.mjs` | Runtime copy is byte-identical to the pinned upstream                                                     |
-| `scripts/check-contrast.mjs` | WCAG contrast of every token pair                                                                         |
-| `scripts/check-tokens.mjs`   | UI uses design tokens only                                                                                |
-| `scripts/check-imports.mjs`  | Layer rules and circular imports                                                                          |
-| `scripts/check-routes.mjs`   | Every route by direct load, 404s, in-app navigation, history, reload, mobile menu, chunk failure, console |
-| `scripts/check-a11y.mjs`     | axe-core + keyboard + fonts + external requests for one URL                                               |
-| `scripts/check-pages.mjs`    | Page-level UI behaviour on every page (T4)                                                                |
-| `scripts/check-state.mjs`    | Shared state through React and the official runtime's loader (T5)                                         |
-| `scripts/validate-data.mjs`  | Release check of the dataset; `--online` requests every URL (T6)                                          |
-| `scripts/check-actions.mjs`  | Website actions through the runtime's manifest loader, tool table and dispatcher (T7)                     |
-| `scripts/lib/cdp.mjs`        | Shared headless-Chrome driver for the browser scripts                                                     |
-| `tests/*.test.mjs`           | Node unit tests (`npm test`)                                                                              |
+| Script                                  | Purpose                                                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `scripts/verify-runtime.mjs`            | Runtime copy is byte-identical to the pinned upstream                                                     |
+| `scripts/check-contrast.mjs`            | WCAG contrast of every token pair                                                                         |
+| `scripts/check-tokens.mjs`              | UI uses design tokens only                                                                                |
+| `scripts/check-imports.mjs`             | Layer rules and circular imports                                                                          |
+| `scripts/check-routes.mjs`              | Every route by direct load, 404s, in-app navigation, history, reload, mobile menu, chunk failure, console |
+| `scripts/check-a11y.mjs`                | axe-core + keyboard + fonts + external requests for one URL                                               |
+| `scripts/check-pages.mjs`               | Page-level UI behaviour on every page (T4)                                                                |
+| `scripts/check-state.mjs`               | Shared state through React and the official runtime's loader (T5)                                         |
+| `scripts/validate-data.mjs`             | Release check of the dataset; `--online` requests every URL (T6)                                          |
+| `scripts/check-actions.mjs`             | Website actions through the runtime's manifest loader, tool table and dispatcher (T7)                     |
+| `scripts/lib/cdp.mjs`                   | Shared headless-Chrome driver for the browser scripts                                                     |
+| `tests/*.test.mjs`                      | Node unit tests (`npm test`)                                                                              |
+| `tests/components/`, `vitest.config.js` | Component and page tests in jsdom (`npm run test:components`, T14)                                        |
+| `scripts/check-journeys.mjs`            | Visitor journeys from start to end, links, overflow, console and promises on the production build (T14)   |
+| `scripts/check-build.mjs`               | The production build on disk: complete, production mode, size limits, public files unchanged (T14)        |
+| `scripts/qa.mjs`                        | Runs every suite and writes `qa-output/` (T14, `docs/TESTING.md`)                                         |
