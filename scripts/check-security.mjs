@@ -4,6 +4,7 @@
 //
 //   npm run build
 //   node scripts/check-security.mjs
+//   node scripts/check-security.mjs --site https://…   # our own deployed site instead (T15)
 //
 // - This site's dist is served by scripts/lib/vercel-static.mjs, which applies vercel.json's
 //   headers and rewrites, on 127.0.0.1. An "attacker" page is served on localhost, another
@@ -21,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch, reporter, sleep } from "./lib/cdp.mjs";
 import { PRIVATE_NOTE, startMockRouter } from "./lib/mock-router.mjs";
-import { headersFor, startVercelStatic } from "./lib/vercel-static.mjs";
+import { openSite } from "./lib/vercel-static.mjs";
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 if (!existsSync(path.join(site, "dist", "index.html"))) {
@@ -33,7 +34,7 @@ const KEY = "test-key-not-a-secret";
 const J = JSON.stringify;
 const { check, section, finish } = reporter();
 
-const server = await startVercelStatic(path.join(site, "dist"), vercel);
+const server = await openSite(path.join(site, "dist"), vercel);
 const base = server.url;
 const router = await startMockRouter();
 
@@ -167,7 +168,7 @@ try {
         h["cross-origin-resource-policy"] === "cross-origin",
     );
   }
-  const bridgeHeaders = headersFor(vercel, "/bridge/action-bridge.html");
+  const bridgeHeaders = await fetchHeaders("/bridge/action-bridge.html");
   check(
     "the bridge stays frameable by partner sites (no frame-ancestors, no X-Frame-Options)",
     !bridgeHeaders["x-frame-options"] &&
@@ -176,7 +177,7 @@ try {
   check(
     "the sandbox worker keeps its own locked-down CSP (the later rule wins)",
     /default-src 'none'/.test(
-      headersFor(vercel, "/runtime/sandbox-worker.js")["content-security-policy"] || "",
+      (await fetchHeaders("/runtime/sandbox-worker.js"))["content-security-policy"] || "",
     ),
   );
 

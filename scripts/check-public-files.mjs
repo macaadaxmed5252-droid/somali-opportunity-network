@@ -373,6 +373,61 @@ check(
     ),
 );
 
+// The production host is Cloudflare Pages (T15), which reads public/_headers. Its rules must
+// give every path the same headers as vercel.json, which the local test servers apply.
+section("public/_headers (Cloudflare Pages) gives the same headers as vercel.json");
+const cfRules = [];
+for (const line of (await readFile(path.join(root, "public/_headers"), "utf8")).split(/\r?\n/)) {
+  if (!line.trim() || line.trim().startsWith("#")) continue;
+  if (!/^\s/.test(line)) cfRules.push({ path: line.trim(), ops: [] });
+  else {
+    const t = line.trim();
+    cfRules
+      .at(-1)
+      .ops.push(
+        t.startsWith("! ")
+          ? { drop: t.slice(2).toLowerCase() }
+          : { set: t.slice(0, t.indexOf(":")).toLowerCase(), value: t.slice(t.indexOf(":") + 1).trim() },
+      );
+  }
+}
+// Cloudflare: rules apply in file order, "*" matches anything, a header set twice is joined
+// with a comma, and "! Name" removes what earlier rules added.
+const cfHeaders = (p) => {
+  const out = {};
+  for (const rule of cfRules) {
+    const pattern = new RegExp(
+      "^" + rule.path.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*") + "$",
+    );
+    if (!pattern.test(p)) continue;
+    for (const op of rule.ops)
+      if (op.drop) delete out[op.drop];
+      else out[op.set] = op.set in out ? `${out[op.set]}, ${op.value}` : op.value;
+  }
+  return out;
+};
+const vercelHeaders = (p) => {
+  const out = {};
+  for (const rule of vercel.headers)
+    if (new RegExp(`^${rule.source}$`).test(p))
+      for (const { key, value } of rule.headers) out[key.toLowerCase()] = value;
+  return out;
+};
+const sorted = (o) => J(Object.fromEntries(Object.entries(o).sort()));
+const comparePaths = [
+  "/",
+  "/assistant",
+  "/opportunities/harvard-cs50x",
+  ...PUBLIC.map(([p]) => p),
+  ...SAME_ORIGIN.map(([p]) => p),
+];
+const differs = comparePaths.filter((p) => sorted(cfHeaders(p)) !== sorted(vercelHeaders(p)));
+check(
+  `${comparePaths.length} paths: the same headers on Cloudflare as in vercel.json`,
+  differs.length === 0,
+  differs.map((p) => `${p}: ${sorted(cfHeaders(p))} vs ${sorted(vercelHeaders(p))}`).join(" | "),
+);
+
 // ---------------------------------------------------------------- what is published
 section("Published content: no secrets, private context, local paths or loopback URLs (spec §5)");
 const dist = path.join(root, "dist");

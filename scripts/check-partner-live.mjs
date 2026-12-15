@@ -50,7 +50,9 @@ const MODEL = "gpt-4.1-mini"; // the visitor's model; Compass's network names al
 const REQUEST = "Research calls about machine learning";
 const READ = { tool: "website_search_found_calls", args: { topic: "machine learning", limit: 5 } };
 const PRIVATE = "SON-PRIVATE-NOTE-7731"; // a detail only this chat holds
-const SITE = "http://localhost:8097";
+// --site https://… tests the deployed site instead of the local build (T15).
+const siteArg = process.argv.indexOf("--site");
+const SITE = siteArg < 0 ? "http://localhost:8097" : new URL(process.argv[siteArg + 1]).origin;
 const DENIED_SITE = "http://localhost:8098";
 const J = JSON.stringify;
 const live = process.argv.includes("--live");
@@ -186,7 +188,7 @@ try {
   router.read(READ.tool, READ.args);
   router.watch([PRIVATE]);
 
-  const main = await serve(path.join(site, "dist"), 8097);
+  const main = siteArg < 0 ? await serve(path.join(site, "dist"), 8097) : null;
   const denied = path.join(tmp, "denied");
   await cp(path.join(site, "dist"), denied, { recursive: true });
   const deniedManifest = JSON.parse(await readFile(path.join(denied, "agent-manifest.json"), "utf8"));
@@ -484,7 +486,7 @@ try {
   // ---------------------------------------------------------------- denied
   section("A partner not in allowed_peers (spec §6)");
   // Vite runs one preview server per project, so the first one stops first.
-  main.kill();
+  main?.kill();
   await sleep(500);
   await serve(denied, 8098);
   const deny = await turn(DENIED_SITE, "allow");

@@ -2,8 +2,8 @@
 // security headers can be tested in a browser before deployment (T13). It is a test double,
 // not Vercel: each "source" is read as a regular expression over the whole path (Vercel's
 // patterns here are plain regular expressions), every matching rule adds its headers and a
-// later rule replaces the same header from an earlier one (names in lower case), and a path with no file is
-// rewritten to /index.html. The real headers are checked again on the deployment (T14).
+// later rule replaces the same header from an earlier one (names in lower case), and a path with no file
+// goes through the rewrites, or answers 404. The real host is checked with --site (T15).
 
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -58,7 +58,17 @@ export async function startVercelStatic(root, config, port = 0) {
     } catch {
       found = false;
     }
-    if (!found) file = path.join(base, "index.html"); // vercel.json rewrites /(.*) to /index.html
+    if (!found) {
+      const rewrite = (config.rewrites || []).find((r) => new RegExp(`^${r.source}$`).test(pathname));
+      if (!rewrite) {
+        res.writeHead(404, {
+          ...headersFor(config, pathname),
+          "Content-Type": "text/plain; charset=utf-8",
+        });
+        return res.end("Not found");
+      }
+      file = path.join(base, rewrite.destination);
+    }
     const body = await readFile(file);
     res.writeHead(200, {
       "Content-Type": TYPES[path.extname(file)] || "application/octet-stream",
@@ -71,4 +81,16 @@ export async function startVercelStatic(root, config, port = 0) {
     url: `http://127.0.0.1:${server.address().port}`,
     close: () => new Promise((resolve) => server.close(resolve)),
   };
+}
+
+/**
+ * The site a suite tests: the deployed one with `--site https://…` on the command line (T15),
+ * otherwise `root` served locally as above.
+ */
+export async function openSite(root, config) {
+  const at = process.argv.indexOf("--site");
+  if (at < 0) return startVercelStatic(root, config);
+  const { origin, protocol } = new URL(process.argv[at + 1]);
+  if (protocol !== "https:") throw new Error("--site needs an https address");
+  return { url: origin, close: async () => {} };
 }

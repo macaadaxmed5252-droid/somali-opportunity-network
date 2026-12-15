@@ -4,6 +4,7 @@
 //   npm run build
 //   node scripts/check-journeys.mjs             # scripted model
 //   node scripts/check-journeys.mjs --live      # the research journeys again on a real model
+//   node scripts/check-journeys.mjs --site https://…   # the deployed site instead (T15)
 //
 // What is real: the built site with vercel.json's headers (scripts/lib/vercel-static.mjs), the
 // official runtime, the agent network, the website actions, the store and the published data.
@@ -25,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { launch, reporter, sleep } from "./lib/cdp.mjs";
 import { startMockRouter } from "./lib/mock-router.mjs";
-import { startVercelStatic } from "./lib/vercel-static.mjs";
+import { openSite } from "./lib/vercel-static.mjs";
 import { PARTNER_SITES } from "../public/core/partner-sites.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -41,7 +42,7 @@ const byId = Object.fromEntries(DATA.map((r) => [r.id, r]));
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 const vercel = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8"));
-const site = await startVercelStatic(path.join(root, "dist"), vercel);
+const site = await openSite(path.join(root, "dist"), vercel);
 const base = site.url;
 const router = await startMockRouter();
 const page = await launch();
