@@ -3,7 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { cx } from "../../lib/cx.js";
 
 const control =
-  "block w-full rounded-md border bg-surface px-3 text-base text-ink placeholder:text-ink-muted " +
+  "block w-full rounded-lg border bg-surface shadow-raised transition-shadow focus-visible:shadow-glow px-3 text-base text-ink placeholder:text-ink-muted " +
   "min-h-11 transition-colors duration-(--duration-fast) " +
   "focus-visible:border-action disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted";
 

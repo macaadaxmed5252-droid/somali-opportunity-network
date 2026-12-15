@@ -23,9 +23,10 @@ function CategoryFilter({ value, onChange }) {
             key={option.id || "all"}
             className={cx(
               "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium",
+              "transition-[background-color,border-color,box-shadow,transform] duration-(--duration-base) motion-safe:hover:-translate-y-px",
               "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
               value === option.id
-                ? "border-action bg-action text-on-action"
+                ? "border-action bg-action text-on-action shadow-card"
                 : "border-line-strong bg-surface text-ink-strong hover:border-action",
             )}
           >
@@ -51,7 +52,7 @@ function Results({ state, filters, onClear }) {
     return (
       <>
         <Spinner label="Loading opportunities" />
-        <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+        <ul className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
           {[0, 1, 2].map((n) => (
             <li key={n}>
               <OpportunityCardSkeleton />
@@ -78,7 +79,7 @@ function Results({ state, filters, onClear }) {
   return (
     <>
       <DemoNotice notice={notice} className="mb-6" />
-      <h2 className="mb-4 text-xl" aria-live="polite">
+      <h2 className="mb-6 text-2xl" aria-live="polite">
         {items.length === total ? `${total} opportunities` : `${items.length} of ${total} opportunities`}
         {filters.q && (
           <span className="font-sans text-base font-normal text-ink-muted"> for “{filters.q}”</span>
@@ -99,9 +100,9 @@ function Results({ state, filters, onClear }) {
           Try fewer words, another category, or a broader eligibility filter.
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.map((record) => (
-            <li key={record.id}>
+            <li key={record.id} className="reveal">
               <OpportunityCard record={record} today={todayIso()} />
             </li>
           ))}
@@ -139,7 +140,8 @@ export default function OpportunitiesPage() {
         lead="Search education opportunities and see, for each one, whether applicants from Somalia can apply."
       >
         <SearchForm
-          className="mt-6 max-w-2xl"
+          inverse
+          className="glass mt-8 max-w-2xl rounded-2xl p-5 shadow-float"
           initialQuery={filters.q}
           onSearch={(q) => update({ q }, { push: true })}
         />
@@ -147,7 +149,7 @@ export default function OpportunitiesPage() {
       <PageBody>
         <section
           aria-labelledby="filters-title"
-          className="mb-8 flex flex-col gap-5 rounded-md border border-line bg-surface p-5"
+          className="relative z-10 -mt-16 mb-10 flex flex-col gap-5 rounded-2xl border border-line/60 bg-surface p-6 shadow-lift md:-mt-24 md:p-7"
         >
           <h2 id="filters-title" className="sr-only">
             Filter and sort

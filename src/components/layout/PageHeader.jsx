@@ -1,17 +1,36 @@
 import { cx } from "../../lib/cx.js";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
 
-// Top of every page: optional eyebrow, the page's single <h1>, and a lead paragraph.
-// It also sets the browser tab title, so every page has one by construction.
+// Top of every page: optional eyebrow, the page's single <h1>, and a lead paragraph, on the
+// dark brand band (styles/effects.css .surface-hero). Children sit on the dark band too, so
+// they use the inverse text tokens. It also sets the browser tab title, so every page has one
+// by construction.
 export function PageHeader({ title, documentTitle, eyebrow, lead, children }) {
   useDocumentTitle(documentTitle ?? title);
   return (
-    <header className="border-b border-line bg-surface">
-      <div className="mx-auto max-w-content px-4 py-10 md:px-6 md:py-14">
-        {eyebrow && <p className="text-sm font-medium tracking-wide text-ink-accent uppercase">{eyebrow}</p>}
-        <h1 className="mt-2 text-3xl md:text-4xl">{title}</h1>
-        {lead && <p className="mt-3 max-w-prose text-lg text-ink-muted">{lead}</p>}
-        {children}
+    <header className="on-inverse surface-hero">
+      <div className="mx-auto max-w-content px-4 pt-12 pb-14 md:px-6 md:pt-16 md:pb-20">
+        {eyebrow && (
+          <p className="eyebrow glass rise text-ink-inverse-accent" style={{ "--rise-delay": "0ms" }}>
+            {eyebrow}
+          </p>
+        )}
+        <h1 className="rise mt-4 max-w-4xl text-4xl md:text-5xl" style={{ "--rise-delay": "60ms" }}>
+          {title}
+        </h1>
+        {lead && (
+          <p
+            className="rise mt-4 max-w-prose text-lg text-ink-inverse-muted"
+            style={{ "--rise-delay": "140ms" }}
+          >
+            {lead}
+          </p>
+        )}
+        {children && (
+          <div className="rise" style={{ "--rise-delay": "200ms" }}>
+            {children}
+          </div>
+        )}
       </div>
     </header>
   );
@@ -19,5 +38,5 @@ export function PageHeader({ title, documentTitle, eyebrow, lead, children }) {
 
 // Standard content width and padding below a PageHeader.
 export function PageBody({ children, className }) {
-  return <div className={cx("mx-auto max-w-content px-4 py-10 md:px-6", className)}>{children}</div>;
+  return <div className={cx("mx-auto max-w-content px-4 py-12 md:px-6 md:py-16", className)}>{children}</div>;
 }

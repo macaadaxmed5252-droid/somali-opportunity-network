@@ -112,3 +112,9 @@ body > dialog button {
     height: 560px;
   }
 }
+
+/* Redesign: the runtime's panels sit on the page like the site's cards. */
+#agent-app.ns-composed-app [data-ns-slot] {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}

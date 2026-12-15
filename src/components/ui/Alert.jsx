@@ -17,7 +17,7 @@ export function Alert({ tone = "info", title, action, className, children }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cx("flex gap-3 rounded-md border-l-4 border-y border-r p-4", box, className)}
+      className={cx("flex gap-3 rounded-xl border-l-4 shadow-card border-y border-r p-4", box, className)}
     >
       <Icon aria-hidden="true" className={cx("mt-0.5 size-5 shrink-0", titleColor)} />
       <div className="flex flex-col gap-1">

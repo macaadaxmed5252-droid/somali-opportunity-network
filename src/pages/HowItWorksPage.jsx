@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { BadgeCheck, KeyRound, Link2, Workflow } from "lucide-react";
 import { Badge, Card } from "../components/ui";
 import { EligibilityBadge } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
@@ -38,18 +39,22 @@ const STATUS = [
 const PARTS = [
   {
     title: "Verified records",
+    icon: BadgeCheck,
     text: "Each opportunity links to the provider's official page, lists its sources and shows the date it was last checked. When a fact such as a deadline or country eligibility is not published, we show it as not stated.",
   },
   {
     title: "Two cooperating agents",
+    icon: Workflow,
     text: "An Opportunity Concierge understands your request and hands the research to an Opportunity Researcher, which searches the records through this website's own published actions.",
   },
   {
     title: "Your key, your browser",
+    icon: KeyRound,
     text: "The agents run in your browser with an AI provider you choose. Your key is stored in your browser and sent only to that provider.",
   },
   {
     title: "Partner sites, with your consent",
+    icon: Link2,
     text: "The assistant can ask another open agentic website for help. Before it does, you see which site and what will be sent, and nothing is sent without your approval.",
   },
 ];
@@ -77,7 +82,7 @@ export default function HowItWorksPage() {
           <p className="mt-2 max-w-prose text-ink-muted">
             This list shows what works now and what each part needs.
           </p>
-          <div className="mt-4 overflow-x-auto rounded-md border border-line bg-surface">
+          <div className="reveal mt-6 overflow-x-auto rounded-xl border border-line/60 bg-surface shadow-card">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Feature status</caption>
               <thead className="border-b border-line bg-sunken">
@@ -92,7 +97,10 @@ export default function HowItWorksPage() {
               </thead>
               <tbody>
                 {STATUS.map((row) => (
-                  <tr key={row.feature} className="border-b border-line last:border-b-0">
+                  <tr
+                    key={row.feature}
+                    className="border-b border-line last:border-b-0 transition-colors duration-(--duration-base) hover:bg-canvas"
+                  >
                     <th scope="row" className="px-4 py-3 font-normal">
                       {row.feature}
                       {row.note && <span className="block text-ink-muted">{row.note}</span>}
@@ -111,13 +119,19 @@ export default function HowItWorksPage() {
           <h2 id="parts-title" className="text-2xl">
             The four parts
           </h2>
-          <ol className="mt-4 grid gap-4 md:grid-cols-2">
-            {PARTS.map(({ title, text }, i) => (
-              <li key={title}>
-                <Card className="h-full">
-                  <p className="font-mono text-sm text-ink-accent">0{i + 1}</p>
-                  <h3 className="mt-1 text-xl">{title}</h3>
-                  <p className="mt-2 text-sm">{text}</p>
+          <ol className="mt-6 grid gap-6 md:grid-cols-2">
+            {PARTS.map(({ title, text, icon: Icon }, i) => (
+              <li key={title} className="reveal">
+                <Card lift className="relative h-full overflow-hidden">
+                  <span aria-hidden="true" className="brand-stripe absolute inset-x-0 top-0" />
+                  <div className="flex items-center gap-4">
+                    <span aria-hidden="true" className="tile-3d size-12">
+                      <Icon className="size-6" />
+                    </span>
+                    <p className="font-mono text-sm text-ink-accent">0{i + 1}</p>
+                  </div>
+                  <h3 className="mt-4 text-xl">{title}</h3>
+                  <p className="mt-2 text-sm text-ink-muted">{text}</p>
                 </Card>
               </li>
             ))}
@@ -129,17 +143,28 @@ export default function HowItWorksPage() {
             <h2 id="checks-title" className="text-2xl">
               How a record is checked
             </h2>
-            <ol className="mt-4 flex list-decimal flex-col gap-3 pl-5">
-              {CHECKS.map((step) => (
-                <li key={step}>{step}</li>
+            <ol className="mt-6 flex flex-col gap-4">
+              {CHECKS.map((step, i) => (
+                <li key={step} className="reveal flex gap-4">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-action font-mono text-sm text-on-action shadow-card"
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="pt-1">{step}</span>
+                </li>
               ))}
             </ol>
           </div>
           <div>
             <h2 className="text-2xl">What the eligibility labels mean</h2>
-            <dl className="mt-4 flex flex-col gap-4">
+            <dl className="mt-6 flex flex-col gap-3">
               {Object.entries(ELIGIBILITY_GRADES).map(([grade, info]) => (
-                <div key={grade} className="flex flex-col gap-1">
+                <div
+                  key={grade}
+                  className="reveal flex flex-col gap-2 rounded-xl border border-line/60 bg-surface p-4 shadow-card"
+                >
                   <dt>
                     <EligibilityBadge grade={grade} />
                   </dt>

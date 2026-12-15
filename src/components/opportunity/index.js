@@ -1,4 +1,5 @@
 // Opportunity-specific components, built from the design-system primitives.
+export { CATEGORY_ICONS } from "./categoryIcons.js";
 export { DemoNotice } from "./DemoNotice.jsx";
 export { OpportunityCard, OpportunityCardSkeleton } from "./OpportunityCard.jsx";
 export { DeadlineText, DemoBadge, EligibilityBadge } from "./OpportunityMeta.jsx";

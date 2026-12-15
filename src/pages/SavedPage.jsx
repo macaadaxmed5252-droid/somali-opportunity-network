@@ -28,7 +28,7 @@ function SavedList({ store, status, notice, retry, onClear }) {
     <>
       <DemoNotice notice={items.some((r) => r.status !== "verified") ? notice : null} className="mb-6" />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl">
+        <h2 className="text-2xl">
           {items.length} saved {items.length === 1 ? "opportunity" : "opportunities"}
         </h2>
         <Button variant="secondary" size="sm" icon={Trash2} onClick={onClear}>
@@ -51,9 +51,9 @@ function SavedList({ store, status, notice, retry, onClear }) {
           </button>
         </Alert>
       )}
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {items.map((record) => (
-          <li key={record.id}>
+          <li key={record.id} className="reveal">
             <OpportunityCard record={record} />
           </li>
         ))}

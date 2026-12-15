@@ -177,8 +177,8 @@ export default function AssistantPage() {
           <div ref={ref} data-testid="assistant-mount" />
         </section>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card as="section" aria-labelledby="agents-title" className="flex flex-col gap-2">
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card as="section" lift aria-labelledby="agents-title" className="flex flex-col gap-2">
             <h2 id="agents-title" className="flex items-center gap-2 font-sans text-base font-semibold">
               <Workflow aria-hidden="true" className="size-5 text-ink-accent" />
               Two agents
@@ -189,7 +189,7 @@ export default function AssistantPage() {
               verified records and changes nothing. The Agents panel shows each step.
             </p>
           </Card>
-          <Card as="section" aria-labelledby="limits-title" className="flex flex-col gap-2">
+          <Card as="section" lift aria-labelledby="limits-title" className="flex flex-col gap-2">
             <h2 id="limits-title" className="flex items-center gap-2 font-sans text-base font-semibold">
               <ShieldCheck aria-hidden="true" className="size-5 text-ink-accent" />
               Limits
@@ -200,7 +200,7 @@ export default function AssistantPage() {
                 : "Each question has a time limit and a step limit, and you can press Stop at any time."}
             </p>
           </Card>
-          <Card as="section" aria-labelledby="setup-title" className="flex flex-col gap-2">
+          <Card as="section" lift aria-labelledby="setup-title" className="flex flex-col gap-2">
             <h2 id="setup-title" className="flex items-center gap-2 font-sans text-base font-semibold">
               <KeyRound aria-hidden="true" className="size-5 text-ink-accent" />
               Connect an AI provider

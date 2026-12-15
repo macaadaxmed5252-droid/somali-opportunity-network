@@ -49,7 +49,7 @@ export function Modal({ open, onClose, title, description, footer, children, cla
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       className={cx(
-        "m-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border border-line bg-surface p-0 text-ink shadow-overlay",
+        "m-auto w-[min(32rem,calc(100%-2rem))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-overlay",
         "backdrop:bg-forest/60",
         className,
       )}

@@ -21,6 +21,7 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T13  | Application security and privacy review             | Complete    | 2026-12-14 |
 | T14  | End-to-end quality assurance and regression testing | Complete    | 2026-12-14 |
 | T15  | Secure production deployment                        | Complete    | 2026-12-15 |
+| UI   | Visual redesign: depth, 3D and motion (before T16)  | Complete    | 2026-12-15 |
 | T16  | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
@@ -291,3 +292,28 @@ Live: https://somali-opportunity-network.pages.dev/ (Cloudflare Pages, free plan
 - The build ships every Fontsource subset (woff2 + woff, ~0.8 MB on disk). Browsers download only the subsets a page needs (unicode-range), but the dist is larger; trimming subsets can be done in T13.
 - The `LICENSE` copyright line is a placeholder until the owner name is confirmed.
 - Unverified: Devpost rules and deadline (HTTP 403 to automated fetches).
+
+## UI redesign evidence (before T16)
+
+Requested by the owner after T15: a more professional, clean and smooth look on every page, with
+animation and 3D, keeping the brand colours. Palette unchanged; new tokens are translucent forms
+of forest, pine, amber, sage and ivory, plus shadow, radius and motion steps
+(`docs/DESIGN_SYSTEM.md` §4 and §4a). 3D and motion are CSS only (`src/styles/effects.css`,
+`hooks/usePointerTilt.js`), off for reduced motion. Page text, headings and structure unchanged.
+
+| Check                                | Result                                                      |
+| ------------------------------------ | ----------------------------------------------------------- |
+| lint, format, imports                | clean                                                       |
+| check:tokens / check:contrast        | 59 colour tokens, tokens only / 49 pairs pass               |
+| build + check:build                  | 15/15; first CSS 11.0 kB gzip (limit 25), JS 110.5 kB (130) |
+| test / test:components               | pass / 68 passed                                            |
+| check:pages                          | 67/67                                                       |
+| check:a11y (9 addresses)             | 9/9 clean (desktop, mobile, mobile menu)                    |
+| routes / state / actions / assistant | 22 / 23 / 24 / 40                                           |
+| check:security / check:journeys      | 63 / 74                                                     |
+
+Found and fixed during the work: a translucent sticky header let ivory show through behind the
+amber "NETWORK" wordmark, failing axe contrast on every page; the header is now solid forest.
+
+Screenshots: `docs/screenshots/redesign-home-desktop.png`, `redesign-detail-desktop.png`,
+`redesign-opportunities-mobile.png`.

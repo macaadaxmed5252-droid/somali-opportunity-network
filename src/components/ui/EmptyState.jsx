@@ -5,11 +5,15 @@ export function EmptyState({ icon: Icon, title, children, action, className }) {
   return (
     <div
       className={cx(
-        "flex flex-col items-center gap-3 rounded-md border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
+        "surface-band flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center",
         className,
       )}
     >
-      {Icon && <Icon aria-hidden="true" className="size-8 text-ink-muted" />}
+      {Icon && (
+        <span className="tile-3d float-slow size-16" aria-hidden="true">
+          <Icon className="size-7" />
+        </span>
+      )}
       <p className="font-serif text-xl font-semibold text-ink-strong">{title}</p>
       {children && <div className="max-w-prose text-sm text-ink-muted">{children}</div>}
       {action}

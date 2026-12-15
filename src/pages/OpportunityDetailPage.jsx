@@ -86,8 +86,8 @@ function DetailBody({ record, notice }) {
   const applyUrl = !demo && record.applicationUrl;
   return (
     <>
-      <PageBody className="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-6">
+      <PageBody className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-10">
           <BackLink />
           <DemoNotice notice={demo ? notice : null} />
           <section aria-labelledby="about-title">
@@ -100,7 +100,7 @@ function DetailBody({ record, notice }) {
             <h2 id="facts-title" className="text-2xl">
               Key facts
             </h2>
-            <dl className="mt-3 rounded-md border border-line bg-surface px-5">
+            <dl className="mt-4 rounded-xl border border-line/60 bg-surface px-6 shadow-card">
               <Fact label="Provider">{record.provider}</Fact>
               <Fact label="Level">{record.level?.join(", ") || "Not stated"}</Fact>
               <Fact label="Format">{record.mode || "Not stated"}</Fact>
@@ -143,7 +143,7 @@ function DetailBody({ record, notice }) {
               </div>
               <p className="max-w-prose text-sm">{eligibilityInfo(grade).description}</p>
               {record.somaliaEligibility?.quote && (
-                <figure className="border-l-4 border-line-strong pl-4">
+                <figure className="rounded-r-lg border-l-4 border-highlight bg-sunken/60 py-3 pr-4 pl-5">
                   <blockquote className="text-sm italic">“{record.somaliaEligibility.quote}”</blockquote>
                   {record.somaliaEligibility.sourceUrl && (
                     <figcaption className="mt-1 text-sm text-ink-muted">
@@ -173,8 +173,9 @@ function DetailBody({ record, notice }) {
           </section>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <Card as="section" raised aria-labelledby="status-title">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24">
+          <Card as="section" raised aria-labelledby="status-title" className="relative overflow-hidden pt-8">
+            <span aria-hidden="true" className="brand-stripe absolute inset-x-0 top-0" />
             <h2 id="status-title" className="text-lg">
               Verification
             </h2>
@@ -268,7 +269,7 @@ export default function OpportunityDetailPage() {
     return (
       <>
         <PageHeader title={record.title} eyebrow={categoryLabel(record.category)}>
-          <p className="mt-3 text-lg text-ink-muted">{record.provider}</p>
+          <p className="mt-4 text-lg text-ink-inverse-muted">{record.provider}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {isDemo(record) && <DemoBadge />}
             <EligibilityBadge grade={record.somaliaEligibility?.grade} />

@@ -119,14 +119,46 @@ automatically. Keep body text under `max-w-prose` (40 rem) for comfortable readi
 ## 4. Space, size, shape
 
 - **Spacing:** Tailwind's 4 px unit (`--spacing: 0.25rem`). Use even steps for layout (8, 16,
-  24, 32, 48 px). Sections use `py-10`. Cards use `p-5`.
+  24, 32, 48 px). Page bodies use `py-12`/`md:py-16`, home sections `py-20`. Cards use `p-6`.
 - **Touch targets:** buttons and inputs are at least 44 px high (`min-h-11`), and icon buttons are
   44 × 44.
-- **Radii:** `rounded-sm` 4 (badges), `rounded-md` 6 (buttons, inputs, cards),
-  `rounded-lg` 10 (dialogs), `rounded-full` (dots only).
+- **Radii:** `rounded-sm` 4, `rounded-md` 6, `rounded-lg` 10 (buttons, inputs),
+  `rounded-xl` 16 (cards, alerts, panels), `rounded-2xl` 24 (hero panels, dialogs),
+  `rounded-full` (badges, pills, dots).
 - **Borders:** 1 px. Alerts add a 4 px leading edge.
-- **Shadows:** `shadow-raised` (subtle, emphasised cards) and `shadow-overlay` (dialogs). Both
-  are tinted with forest. There are no other shadows.
+- **Shadows** (all tinted with forest or amber): `shadow-raised` (inputs, secondary buttons),
+  `shadow-card` (every card at rest), `shadow-lift` (a card on hover, the filter panel),
+  `shadow-float` (glass panels on dark bands), `shadow-glow` (amber: focused search field,
+  accent button on hover), `shadow-overlay` (dialogs).
+- **Translucent brand colours** (`amber-glow`, `amber-haze`, `pine-glow`, `sage-haze`,
+  `sage-hairline`, `glass`, `glass-light`): decoration only (glows, glass, hairlines on dark
+  bands), never a text colour, so contrast is always measured on solid tokens.
+
+## 4a. Depth and motion (redesign before T16)
+
+All in `src/styles/effects.css`, built from tokens, CSS only (no WebGL library: the first view
+stays small on slow connections).
+
+| Class                                | What it does                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `surface-hero`                       | Dark forest band with pine light, a faint grid and a slow amber aurora. Every page header and the footer |
+| `glass`                              | Frosted pine panel with a sage hairline, on dark bands                                                   |
+| `eyebrow`                            | Small uppercase pill with an amber dot                                                                   |
+| `card-3d`                            | Lifts 6 px and tilts 2° towards the visitor on hover or focus, with `shadow-lift`                        |
+| `tile-3d`                            | Pine-to-forest icon block with a lit top edge; turns in 3D when its card is hovered                      |
+| `brand-stripe`                       | 3 px forest → pine → amber stripe along a card's top                                                     |
+| `scene-3d`, `stack-3d`, `stack-card` | The home hero's three floating record cards, turned towards the pointer by `hooks/usePointerTilt.js`     |
+| `flow-track`, `node`                 | The agent steps: a flowing dashed amber line and pulsing numbered nodes                                  |
+| `numeral-3d`                         | Layered 404 numerals                                                                                     |
+| `rise`, `rise-fade`, `reveal`        | Entrances: on load (`rise`), and as a section scrolls into view (`reveal`, scroll-driven, CSS only)      |
+
+Rules: text never animates its opacity (it is readable in every frame and contrast checks see
+the final colours); only decorative layers fade. Pointer and scroll effects exist only under
+`prefers-reduced-motion: no-preference` and on fine pointers; `base.css` stops the rest for
+visitors who ask for reduced motion. The sticky header is solid forest, so its text keeps full
+contrast over whatever scrolls under it. Class names avoid Tailwind colour prefixes (`bg-`,
+`text-`, `accent-`, …) so `check:tokens` does not read them as colours.
+
 - **Widths:** `max-w-content` 72 rem (pages), `max-w-prose` 40 rem (reading).
 
 ## 5. Breakpoints (mobile first)
@@ -146,7 +178,7 @@ automatically. Keep body text under `max-w-prose` (40 rem) for comfortable readi
 | `Button`                                    | `ui/Button.jsx`      | Variants `primary`, `accent` (one per view), `secondary`, `ghost`, `danger`. Sizes `sm`/`md`/`lg`. `loading` shows a spinner, sets `aria-busy` and disables. `icon` takes a lucide icon, marked decorative |
 | `buttonClasses()`                           | `ui/buttonStyles.js` | The same look for links (router links in T6)                                                                                                                                                               |
 | `TextField`, `SelectField`, `TextAreaField` | `ui/Field.jsx`       | Visible label, hint and error, all tied with `aria-describedby`. `aria-invalid`. The error has an icon and text. Required fields are marked for screen readers                                             |
-| `Card`                                      | `ui/Card.jsx`        | `as="article"` for items. `raised` adds the one raised shadow                                                                                                                                              |
+| `Card`                                      | `ui/Card.jsx`        | `as="article"` for items. `shadow-card` at rest, `raised` uses `shadow-lift`, `lift` adds the 3D hover                                                                                                     |
 | `Badge`                                     | `ui/Badge.jsx`       | Tones `neutral`, `success`, `warning`, `danger`, `info`, `accent`. The label carries the meaning                                                                                                           |
 | `Alert`                                     | `ui/Alert.jsx`       | `success`, `error` (role=alert), `warning`, `info` (role=status). Each has an icon, title and optional action                                                                                              |
 | `Spinner`, `Skeleton`                       | `ui/Spinner.jsx`     | Spinner announces with role=status. Skeleton is aria-hidden                                                                                                                                                |

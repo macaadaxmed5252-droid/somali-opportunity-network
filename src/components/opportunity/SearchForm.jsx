@@ -51,7 +51,7 @@ export function SearchForm({
           placeholder="For example: computer science scholarship"
           autoComplete="off"
           enterKeyHint="search"
-          className="block min-h-12 w-full min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-4 text-base text-ink placeholder:text-ink-muted focus-visible:border-action"
+          className="block min-h-12 w-full min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-4 text-base text-ink shadow-raised transition-shadow duration-(--duration-base) placeholder:text-ink-muted focus-visible:border-action focus-visible:shadow-glow"
         />
         <Button type="submit" variant={inverse ? "accent" : "primary"} size="lg" icon={Search}>
           Search

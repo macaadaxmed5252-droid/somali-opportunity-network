@@ -17,7 +17,7 @@ export function Badge({ tone = "neutral", icon: Icon, className, children }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium",
         tones[tone],
         className,
       )}

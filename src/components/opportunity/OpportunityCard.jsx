@@ -1,7 +1,8 @@
 import { Link } from "react-router";
-import { Building2, Wallet } from "lucide-react";
+import { ArrowUpRight, Building2, Wallet } from "lucide-react";
 import { Badge, Card } from "../ui";
 import { categoryLabel, costLabel, isDemo } from "./format.js";
+import { CATEGORY_ICONS } from "./categoryIcons.js";
 import { DeadlineText, DemoBadge, EligibilityBadge } from "./OpportunityMeta.jsx";
 import { SaveButton } from "./SaveButton.jsx";
 
@@ -12,14 +13,24 @@ import { SaveButton } from "./SaveButton.jsx";
  */
 export function OpportunityCard({ record, headingLevel = 3, today }) {
   const Heading = `h${headingLevel}`;
+  const Icon = CATEGORY_ICONS[record.category] ?? Building2;
   return (
-    <Card as="article" className="flex h-full flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge>{categoryLabel(record.category)}</Badge>
-        {isDemo(record) && <DemoBadge />}
+    <Card as="article" lift className="relative flex h-full flex-col gap-3 overflow-hidden pt-7">
+      <span aria-hidden="true" className="brand-stripe absolute inset-x-0 top-0" />
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge>{categoryLabel(record.category)}</Badge>
+          {isDemo(record) && <DemoBadge />}
+        </div>
+        <span aria-hidden="true" className="tile-3d size-10 shrink-0">
+          <Icon className="size-5" />
+        </span>
       </div>
       <Heading className="text-xl leading-snug">
-        <Link to={`/opportunities/${record.id}`} className="text-ink-strong no-underline hover:underline">
+        <Link
+          to={`/opportunities/${record.id}`}
+          className="text-ink-strong no-underline decoration-highlight decoration-2 underline-offset-4 hover:underline"
+        >
           {record.title}
         </Link>
       </Heading>
@@ -28,7 +39,7 @@ export function OpportunityCard({ record, headingLevel = 3, today }) {
         {record.provider}
       </p>
       <p className="text-sm">{record.summary}</p>
-      <dl className="mt-auto grid gap-2 border-t border-line pt-3 text-sm">
+      <dl className="mt-auto grid gap-2 rounded-lg bg-sunken/60 p-3 text-sm">
         <div>
           <dt className="sr-only">Applicants from Somalia</dt>
           <dd>
@@ -49,8 +60,9 @@ export function OpportunityCard({ record, headingLevel = 3, today }) {
           </dd>
         </div>
       </dl>
-      <div>
+      <div className="flex items-center justify-between gap-3">
         <SaveButton id={record.id} title={record.title} />
+        <ArrowUpRight aria-hidden="true" className="card-arrow size-5 text-ink-accent" />
       </div>
     </Card>
   );
@@ -59,7 +71,7 @@ export function OpportunityCard({ record, headingLevel = 3, today }) {
 /** Placeholder card shape while records load (hidden from assistive tech; pair with a status). */
 export function OpportunityCardSkeleton() {
   return (
-    <Card className="flex flex-col gap-3" aria-hidden="true">
+    <Card className="flex flex-col gap-3 pt-7" aria-hidden="true">
       <span className="block h-5 w-24 animate-pulse rounded-sm bg-sunken" />
       <span className="block h-6 w-3/4 animate-pulse rounded-sm bg-sunken" />
       <span className="block h-4 w-1/2 animate-pulse rounded-sm bg-sunken" />

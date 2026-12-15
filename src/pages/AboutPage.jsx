@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { Compass, Globe2, HeartHandshake, Scale, Users } from "lucide-react";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { SOURCE_URL } from "../config/site.js";
 
@@ -9,9 +10,15 @@ export default function AboutPage() {
         title="About"
         lead="Why Somali Opportunity Network exists, who it is for, and how it is built."
       />
-      <PageBody className="flex max-w-prose flex-col gap-10">
-        <section aria-labelledby="why-title" className="flex flex-col gap-3">
-          <h2 id="why-title" className="text-2xl">
+      <PageBody className="flex max-w-3xl flex-col gap-6">
+        <section
+          aria-labelledby="why-title"
+          className="reveal tile-host flex flex-col gap-3 rounded-2xl border border-line/60 bg-surface p-6 shadow-card md:p-8"
+        >
+          <span aria-hidden="true" className="tile-3d size-12">
+            <Compass className="size-6" />
+          </span>
+          <h2 id="why-title" className="mt-2 text-2xl">
             Why it exists
           </h2>
           <p>
@@ -26,8 +33,14 @@ export default function AboutPage() {
           </p>
         </section>
 
-        <section aria-labelledby="who-title" className="flex flex-col gap-3">
-          <h2 id="who-title" className="text-2xl">
+        <section
+          aria-labelledby="who-title"
+          className="reveal tile-host flex flex-col gap-3 rounded-2xl border border-line/60 bg-surface p-6 shadow-card md:p-8"
+        >
+          <span aria-hidden="true" className="tile-3d size-12">
+            <Users className="size-6" />
+          </span>
+          <h2 id="who-title" className="mt-2 text-2xl">
             Who it is for
           </h2>
           <ul className="flex list-disc flex-col gap-2 pl-5">
@@ -37,8 +50,14 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="principles-title" className="flex flex-col gap-3">
-          <h2 id="principles-title" className="text-2xl">
+        <section
+          aria-labelledby="principles-title"
+          className="reveal tile-host flex flex-col gap-3 rounded-2xl border border-line/60 bg-surface p-6 shadow-card md:p-8"
+        >
+          <span aria-hidden="true" className="tile-3d size-12">
+            <Scale className="size-6" />
+          </span>
+          <h2 id="principles-title" className="mt-2 text-2xl">
             Principles
           </h2>
           <ul className="flex list-disc flex-col gap-2 pl-5">
@@ -49,8 +68,14 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="challenge-title" className="flex flex-col gap-3">
-          <h2 id="challenge-title" className="text-2xl">
+        <section
+          aria-labelledby="challenge-title"
+          className="reveal tile-host flex flex-col gap-3 rounded-2xl border border-line/60 bg-surface p-6 shadow-card md:p-8"
+        >
+          <span aria-hidden="true" className="tile-3d size-12">
+            <Globe2 className="size-6" />
+          </span>
+          <h2 id="challenge-title" className="mt-2 text-2xl">
             The open agentic web
           </h2>
           <p>
@@ -60,8 +85,14 @@ export default function AboutPage() {
           </p>
         </section>
 
-        <section aria-labelledby="independent-title" className="flex flex-col gap-3">
-          <h2 id="independent-title" className="text-2xl">
+        <section
+          aria-labelledby="independent-title"
+          className="reveal tile-host flex flex-col gap-3 rounded-2xl border border-line/60 bg-surface p-6 shadow-card md:p-8"
+        >
+          <span aria-hidden="true" className="tile-3d size-12">
+            <HeartHandshake className="size-6" />
+          </span>
+          <h2 id="independent-title" className="mt-2 text-2xl">
             Independent and open source
           </h2>
           <p>

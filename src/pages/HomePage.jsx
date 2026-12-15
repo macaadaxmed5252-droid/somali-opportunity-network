@@ -1,31 +1,25 @@
 import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
-  BookOpen,
   CalendarCheck,
-  Code2,
-  GraduationCap,
-  Laptop,
+  CircleCheck,
+  Globe2,
   Link2,
   MessagesSquare,
   ShieldCheck,
+  Sparkles,
   UserCheck,
   Workflow,
 } from "lucide-react";
-import { buttonClasses, Card, Spinner } from "../components/ui";
-import { DemoNotice, OpportunityCard, SearchForm } from "../components/opportunity";
+import { buttonClasses, Spinner } from "../components/ui";
+import { CATEGORY_ICONS, DemoNotice, OpportunityCard, SearchForm } from "../components/opportunity";
 import { CATEGORIES } from "../config/opportunities.js";
 import { SITE_TAGLINE } from "../config/site.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
-
-const CATEGORY_ICONS = {
-  scholarship: GraduationCap,
-  course: BookOpen,
-  tech_program: Laptop,
-  resource: Code2,
-};
+import { usePointerTilt } from "../hooks/usePointerTilt.js";
 
 const AGENT_STEPS = [
   {
@@ -88,9 +82,9 @@ function Featured() {
   return (
     <>
       <DemoNotice notice={snapshot.records.notice} className="mb-6" />
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {snapshot.records.items.slice(0, 3).map((record) => (
-          <li key={record.id}>
+          <li key={record.id} className="reveal">
             <OpportunityCard record={record} />
           </li>
         ))}
@@ -99,57 +93,136 @@ function Featured() {
   );
 }
 
+// The hero's 3D picture: three record cards floating in depth, turning towards the pointer.
+// Decorative (aria-hidden): every fact it shows is also said in words on the page.
+const SCENE = [
+  { category: "scholarship", label: "Scholarship", grade: "Somalia named", icon: CircleCheck },
+  { category: "course", label: "Free course", grade: "Open to all countries", icon: Globe2 },
+  {
+    category: "tech_program",
+    label: "Tech program",
+    grade: "Checked on the official page",
+    icon: BadgeCheck,
+  },
+];
+
+function HeroScene() {
+  const ref = usePointerTilt();
+  return (
+    <div
+      aria-hidden="true"
+      className="scene-3d rise-fade relative hidden h-[26rem] lg:block"
+      style={{ "--rise-delay": "200ms" }}
+    >
+      <div ref={ref} className="stack-3d mx-auto h-full w-[22rem]">
+        {SCENE.map(({ category, label, grade, icon: GradeIcon }, i) => {
+          const Icon = CATEGORY_ICONS[category];
+          return (
+            <div key={category} className="stack-card glass p-5">
+              <div className="float-slow flex items-center gap-4" style={{ "--float-delay": `${i * -2.3}s` }}>
+                <span className="tile-3d size-12 shrink-0">
+                  <Icon className="size-6" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-serif text-lg font-semibold text-ink-inverse">{label}</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-inverse-muted">
+                    <GradeIcon className="size-4 text-ink-inverse-accent" />
+                    {grade}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <div className="stack-floor" />
+      </div>
+    </div>
+  );
+}
+
+function SectionIntro({ id, eyebrow, title, children, inverse = false }) {
+  return (
+    <div className="max-w-3xl">
+      <p className={`eyebrow ${inverse ? "glass text-ink-inverse-accent" : "bg-sunken text-ink-accent"}`}>
+        {eyebrow}
+      </p>
+      <h2 id={id} className="mt-4 text-3xl md:text-4xl">
+        {title}
+      </h2>
+      {children && (
+        <p className={`mt-4 max-w-prose text-lg ${inverse ? "text-ink-inverse-muted" : "text-ink-muted"}`}>
+          {children}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function HomePage() {
   useDocumentTitle(null);
   const navigate = useNavigate();
   return (
     <>
-      <section className="on-inverse" aria-labelledby="home-title">
-        <div className="mx-auto grid max-w-content gap-10 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[3fr_2fr] lg:items-end">
+      <section className="on-inverse surface-hero" aria-labelledby="home-title" data-tilt-area>
+        <div className="mx-auto grid max-w-content gap-12 px-4 pt-14 pb-20 md:px-6 md:pt-20 md:pb-28 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div>
-            <p className="text-sm font-medium tracking-wide text-ink-inverse-accent uppercase">
-              For Somali students and developers
-            </p>
-            <h1 id="home-title" className="mt-3 max-w-3xl text-4xl md:text-5xl">
+            <p className="eyebrow glass rise text-ink-inverse-accent">For Somali students and developers</p>
+            <h1
+              id="home-title"
+              className="rise mt-5 max-w-3xl text-4xl leading-[1.08] md:text-6xl"
+              style={{ "--rise-delay": "80ms" }}
+            >
               {SITE_TAGLINE}
             </h1>
-            <p className="mt-5 max-w-prose text-lg text-ink-inverse-muted">
+            <p
+              className="rise mt-6 max-w-prose text-lg text-ink-inverse-muted"
+              style={{ "--rise-delay": "160ms" }}
+            >
               Scholarships, free courses, technology programs and programming resources in one place, each
               checked against its official source, with a clear answer on whether applicants from Somalia can
               apply.
             </p>
+            <div
+              className="glass rise mt-8 rounded-2xl p-5 shadow-float md:p-6"
+              style={{ "--rise-delay": "240ms" }}
+            >
+              <SearchForm
+                inverse
+                label="What do you want to study or learn?"
+                onSearch={(q) => navigate(q ? `/opportunities?q=${encodeURIComponent(q)}` : "/opportunities")}
+              />
+              <p className="mt-3 flex items-center gap-2 text-sm text-ink-inverse-muted">
+                <Sparkles aria-hidden="true" className="size-4 text-ink-inverse-accent" />
+                <span>
+                  Or <Link to="/assistant">ask the assistant</Link> in your own words.
+                </span>
+              </p>
+            </div>
           </div>
-          <div className="rounded-md border border-inverse-raised bg-inverse-raised p-5">
-            <SearchForm
-              inverse
-              label="What do you want to study or learn?"
-              onSearch={(q) => navigate(q ? `/opportunities?q=${encodeURIComponent(q)}` : "/opportunities")}
-            />
-            <p className="mt-3 text-sm text-ink-inverse-muted">
-              Or <Link to="/assistant">ask the assistant</Link> in your own words.
-            </p>
-          </div>
+          <HeroScene />
         </div>
       </section>
 
-      <section aria-labelledby="categories-title" className="mx-auto max-w-content px-4 py-14 md:px-6">
-        <h2 id="categories-title" className="text-2xl md:text-3xl">
-          Browse by category
-        </h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-labelledby="categories-title" className="mx-auto max-w-content px-4 py-20 md:px-6">
+        <SectionIntro id="categories-title" eyebrow="Explore" title="Browse by category" />
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CATEGORIES.map((category) => {
             const Icon = CATEGORY_ICONS[category.id];
             return (
-              <li key={category.id}>
+              <li key={category.id} className="reveal">
                 <Link
                   to={`/opportunities?category=${category.id}`}
-                  className="group flex h-full flex-col gap-2 rounded-md border border-line bg-surface p-5 text-ink no-underline hover:border-action hover:text-ink"
+                  className="card-3d group relative flex h-full flex-col gap-3 overflow-hidden rounded-xl border border-line/60 bg-surface p-6 text-ink no-underline shadow-card hover:border-action hover:text-ink"
                 >
-                  <Icon aria-hidden="true" className="size-6 text-ink-accent" />
-                  <span className="font-serif text-xl font-semibold text-ink-strong group-hover:underline">
+                  <span aria-hidden="true" className="brand-stripe absolute inset-x-0 top-0" />
+                  <span aria-hidden="true" className="tile-3d size-12">
+                    <Icon className="size-6" />
+                  </span>
+                  <span className="mt-2 font-serif text-xl font-semibold text-ink-strong group-hover:underline">
                     {category.plural}
                   </span>
                   <span className="text-sm text-ink-muted">{category.description}</span>
+                  <ArrowUpRight aria-hidden="true" className="card-arrow mt-auto size-5 text-ink-accent" />
                 </Link>
               </li>
             );
@@ -157,13 +230,14 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section aria-labelledby="featured-title" className="border-y border-line bg-surface">
-        <div className="mx-auto max-w-content px-4 py-14 md:px-6">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <h2 id="featured-title" className="text-2xl md:text-3xl">
-              Featured opportunities
-            </h2>
-            <Link to="/opportunities" className="inline-flex min-h-11 items-center gap-1.5 font-medium">
+      <section aria-labelledby="featured-title" className="surface-band border-y border-line/60">
+        <div className="mx-auto max-w-content px-4 py-20 md:px-6">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <SectionIntro id="featured-title" eyebrow="Hand-picked" title="Featured opportunities" />
+            <Link
+              to="/opportunities"
+              className={buttonClasses({ variant: "secondary", className: "shrink-0" })}
+            >
               See all opportunities
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
@@ -172,55 +246,75 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="agents-title" className="mx-auto max-w-content px-4 py-14 md:px-6">
-        <h2 id="agents-title" className="text-2xl md:text-3xl">
-          An assistant built on the open agentic web
-        </h2>
-        <p className="mt-3 max-w-prose text-ink-muted">
-          This website publishes its own agents and actions in an open format, so the assistant on this page,
-          and other compatible websites, can work with the same verified records.
-        </p>
-        <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {AGENT_STEPS.map(({ icon: Icon, title, text }, index) => (
-            <li key={title}>
-              <Card className="h-full">
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-sm text-ink-muted">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <Icon aria-hidden="true" className="size-5 text-ink-accent" />
+      <section aria-labelledby="agents-title" className="on-inverse surface-hero">
+        <div className="mx-auto max-w-content px-4 py-20 md:px-6 md:py-24">
+          <SectionIntro
+            id="agents-title"
+            eyebrow="Agentic"
+            title="An assistant built on the open agentic web"
+            inverse
+          >
+            This website publishes its own agents and actions in an open format, so the assistant on this
+            page, and other compatible websites, can work with the same verified records.
+          </SectionIntro>
+          <ol className="relative mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <span
+              aria-hidden="true"
+              className="flow-track absolute top-6 right-[12%] left-[12%] hidden h-0.5 lg:block"
+            />
+            {AGENT_STEPS.map(({ icon: Icon, title, text }, index) => (
+              <li key={title} className="reveal relative flex flex-col gap-4">
+                <span aria-hidden="true" className="node size-12 text-sm font-semibold tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="glass card-3d h-full rounded-xl p-5">
+                  <Icon aria-hidden="true" className="size-6 text-ink-inverse-accent" />
+                  <h3 className="mt-3 text-lg">{title}</h3>
+                  <p className="mt-2 text-sm text-ink-inverse-muted">{text}</p>
                 </div>
-                <h3 className="mt-3 text-lg">{title}</h3>
-                <p className="mt-2 text-sm">{text}</p>
-              </Card>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 text-sm text-ink-muted">
-          To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no
-          provider and no account. <Link to="/how-it-works">See what works today</Link>.
-        </p>
-      </section>
-
-      <section aria-labelledby="trust-title" className="border-y border-line bg-surface">
-        <div className="mx-auto max-w-content px-4 py-14 md:px-6">
-          <h2 id="trust-title" className="text-2xl md:text-3xl">
-            Why you can trust what you read here
-          </h2>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex flex-col gap-2">
-                <Icon aria-hidden="true" className="size-6 text-ink-accent" />
-                <h3 className="text-lg">{title}</h3>
-                <p className="text-sm">{text}</p>
               </li>
             ))}
-          </ul>
-          <div className="mt-10 flex flex-wrap gap-3">
+          </ol>
+          <p className="mt-10 text-sm text-ink-inverse-muted">
+            To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no
+            provider and no account. <Link to="/how-it-works">See what works today</Link>.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="trust-title" className="mx-auto max-w-content px-4 py-20 md:px-6">
+        <SectionIntro id="trust-title" eyebrow="Trust" title="Why you can trust what you read here" />
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
+            <li
+              key={title}
+              className="reveal tile-host flex flex-col gap-3 rounded-xl border border-line/60 bg-surface p-6 shadow-card"
+            >
+              <span aria-hidden="true" className="tile-3d size-12">
+                <Icon className="size-6" />
+              </span>
+              <h3 className="mt-2 text-lg">{title}</h3>
+              <p className="text-sm text-ink-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="on-inverse surface-hero reveal relative mt-16 overflow-hidden rounded-2xl px-6 py-14 text-center shadow-float md:px-12">
+          <div
+            aria-hidden="true"
+            className="scene-3d pointer-events-none absolute inset-0 grid place-items-center"
+          >
+            <span className="orbit size-[28rem]" />
+            <span className="orbit size-[40rem]" style={{ animationDelay: "-3s" }} />
+          </div>
+          <p className="relative font-serif text-2xl font-semibold text-ink-inverse md:text-3xl">
+            Your next step is one search away.
+          </p>
+          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/opportunities" className={buttonClasses({ variant: "accent", size: "lg" })}>
               Browse opportunities
             </Link>
-            <Link to="/how-it-works" className="inline-flex min-h-12 items-center px-2 text-lg">
+            <Link to="/how-it-works" className="inline-flex min-h-12 items-center px-3 text-lg">
               How verification works
             </Link>
           </div>

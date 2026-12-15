@@ -3,22 +3,24 @@ import { cx } from "../../lib/cx.js";
 // Button styles, shared by <Button> and by links that should look like buttons.
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-sans font-medium no-underline " +
-  "transition-colors duration-(--duration-fast) ease-(--ease-standard) " +
-  "disabled:cursor-not-allowed aria-disabled:cursor-not-allowed select-none";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-sans font-medium no-underline " +
+  "transition-[color,background-color,border-color,box-shadow,transform] duration-(--duration-base) " +
+  "ease-(--ease-standard) motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 " +
+  "motion-safe:active:scale-[0.98] disabled:cursor-not-allowed aria-disabled:cursor-not-allowed " +
+  "disabled:translate-y-0 select-none";
 
 const variants = {
   // Main action on light backgrounds.
   primary:
-    "bg-action text-on-action hover:bg-action-hover hover:text-on-action " +
+    "bg-action text-on-action shadow-card hover:bg-action-hover hover:text-on-action hover:shadow-lift " +
     "disabled:bg-sunken disabled:text-ink-muted",
   // Call to action, one per view. Amber fill with forest text (6.5:1).
   accent:
-    "bg-highlight text-on-highlight hover:bg-highlight-hover hover:text-on-highlight " +
+    "bg-highlight text-on-highlight shadow-card hover:bg-highlight-hover hover:text-on-highlight hover:shadow-glow " +
     "disabled:bg-sunken disabled:text-ink-muted",
   // Secondary action: outlined.
   secondary:
-    "border border-line-strong bg-surface text-ink-strong hover:border-action hover:bg-canvas " +
+    "border border-line-strong bg-surface text-ink-strong shadow-raised hover:border-action hover:bg-canvas " +
     "hover:text-ink-strong disabled:border-line disabled:text-ink-muted",
   // Low emphasis: text only.
   ghost: "text-ink-strong hover:bg-sunken hover:text-ink-strong disabled:text-ink-muted",
