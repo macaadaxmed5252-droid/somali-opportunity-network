@@ -2,8 +2,11 @@
 # local test server applies; npm run check:public compares the two for every path it tests.
 # Cloudflare applies the rules in file order and joins a header set twice, so a narrower rule
 # first detaches ("! Name") what the site-wide rule added, then sets its own value.
+# Cloudflare also sends Access-Control-Allow-Origin: * on every file by default; the site-wide
+# rule removes it, so only the public agent files below are readable by other sites.
 
 /*
+  ! Access-Control-Allow-Origin
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

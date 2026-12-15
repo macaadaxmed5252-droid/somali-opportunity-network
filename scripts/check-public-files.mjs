@@ -391,10 +391,10 @@ for (const line of (await readFile(path.join(root, "public/_headers"), "utf8")).
       );
   }
 }
-// Cloudflare: rules apply in file order, "*" matches anything, a header set twice is joined
+// Cloudflare: its default headers first, then the rules in file order, "*" matches anything, a header set twice is joined
 // with a comma, and "! Name" removes what earlier rules added.
 const cfHeaders = (p) => {
-  const out = {};
+  const out = { "access-control-allow-origin": "*" }; // Cloudflare Pages' own default (T15)
   for (const rule of cfRules) {
     const pattern = new RegExp(
       "^" + rule.path.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*") + "$",
