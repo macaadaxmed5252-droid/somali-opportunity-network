@@ -5,7 +5,7 @@ built yet.
 
 ## 1. Shape
 
-A static website with no application server. Vercel (planned) serves files and headers only.
+A static website with no application server. Cloudflare Pages (https://somali-opportunity-network.pages.dev, T15) serves files and headers only; `DEPLOYMENT.md` explains why not Vercel.
 
 ```
                 ┌──────────────────── visitor's browser ────────────────────┐

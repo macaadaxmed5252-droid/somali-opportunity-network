@@ -20,7 +20,8 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T12  | Real second-origin agent network interoperability   | Complete    | 2026-12-14 |
 | T13  | Application security and privacy review             | Complete    | 2026-12-14 |
 | T14  | End-to-end quality assurance and regression testing | Complete    | 2026-12-14 |
-| T15  | (next, awaiting the task brief)                     | Not started | —          |
+| T15  | Secure production deployment                        | Complete    | 2026-12-15 |
+| T16  | (next, awaiting the task brief)                     | Not started | —          |
 
 ## T1 evidence
 
@@ -255,6 +256,21 @@ Test plan in `docs/TESTING.md`; results, findings and the release checklist in `
 | New: `test:components` 68, `check:journeys` 74, `check:build` 15                          | all passed                                                                         | Passed                      |
 | Fixed: QA-01 to QA-06 (untrue page text, contrast, approval dialog race, obsolete header) | tests fail without the fixes                                                       | Passed                      |
 | A real model                                                                              | no key in T14                                                                      | Not tested                  |
+
+## T15 evidence
+
+Live: https://somali-opportunity-network.pages.dev/ (Cloudflare Pages, free plan). Hosting choice, limitations, settings and full evidence in `docs/DEPLOYMENT.md`.
+
+| Check                                                                                                   | Result                                                            | Status     |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ---------- |
+| Vercel `*.vercel.app` reachable from Somalia                                                            | Timed out on the development network (both Vercel address ranges) | Not chosen |
+| Public HTTPS, HTTP redirect, HSTS                                                                       | 301 to https; HSTS set                                            | Passed     |
+| Deployed files equal the tested build                                                                   | 115/115 identical (SHA-256)                                       | Passed     |
+| `check:public` live; official `check_partner.mjs` live                                                  | 65/65; OK                                                         | Passed     |
+| Live browser suites: routes, state, actions, pages, assistant, a11y (9 addresses)                       | 22, 23, 24, 67, 40; 0 violations                                  | Passed     |
+| `check:journeys --site`, `check:security --site`, `check:partner --site`                                | 74/74, 63/63, 42/42                                               | Passed     |
+| Fixed: DEP-01 host's default CORS header on every file; DEP-02 to DEP-05 test changes for the real host | `public/_headers`, scripts                                        | Passed     |
+| A real model on the live site                                                                           | no key in T15                                                     | Not tested |
 
 ## Known issues and notes
 

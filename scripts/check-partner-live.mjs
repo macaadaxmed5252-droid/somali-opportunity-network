@@ -195,6 +195,7 @@ try {
   deniedManifest.allowed_peers = [];
   await writeFile(path.join(denied, "agent-manifest.json"), J(deniedManifest, null, 2));
   page = await launch();
+  await page.allowLocalNetwork(SITE);
   page.quiet = true;
   page.on((msg) => {
     if (msg.method === "Network.requestWillBeSent") {
@@ -213,6 +214,8 @@ try {
     } else if (msg.method === "Network.requestWillBeSentExtraInfo") {
       const { requestId, headers } = msg.params;
       const names = Object.keys(headers || {}).map((h) => h.toLowerCase());
+      // Over real https this can arrive before requestWillBeSent, so the entry may have no
+      // url yet; requestWillBeSent fills it in (T15).
       const prior = requests.get(requestId) || {};
       requests.set(requestId, {
         ...prior,
@@ -351,7 +354,7 @@ try {
   );
   check(
     "the manifest routers (this site's and the partner's, api.otari.ai) were never contacted",
-    ![...requests.values()].some((r) => r.host.endsWith("otari.ai")),
+    ![...requests.values()].some((r) => r.host?.endsWith("otari.ai")),
   );
 
   section("Private context stays here (spec §5)");

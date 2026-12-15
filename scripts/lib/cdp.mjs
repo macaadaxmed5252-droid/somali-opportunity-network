@@ -181,6 +181,17 @@ export async function launch({ args = [] } = {}) {
       });
     });
   };
+  /**
+   * A public https site that calls the test's model router on 127.0.0.1 needs the visitor's
+   * Local Network Access permission (Chrome asks; headless Chrome says no). This grants it for
+   * `base`, as a visitor who clicks Allow, when `base` is not itself on this computer (T15).
+   */
+  page.allowLocalNetwork = async (base) => {
+    const { origin, hostname } = new URL(base);
+    if (["localhost", "127.0.0.1", "[::1]"].includes(hostname)) return;
+    for (const name of ["localNetworkAccess", "localNetwork", "loopbackNetwork"])
+      await page.send("Browser.grantPermissions", { permissions: [name], origin }).catch(() => {});
+  };
   page.close = () => {
     ws.close();
     chrome.kill();

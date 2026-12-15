@@ -95,7 +95,7 @@ Delete `.env.local` afterwards. The key is never printed.
 
 - A screen reader used by a person (NVDA, VoiceOver). axe and the accessibility tree are checked.
 - Safari and Firefox. The scripts drive Chrome and Edge, which share one engine.
-- The real host: HTTPS, response headers, caching. `scripts/lib/vercel-static.mjs` stands in for it.
+- The real host: tested after deployment with `--site https://…` or the live address (T15, `DEPLOYMENT.md` §8). Locally `scripts/lib/vercel-static.mjs` stands in for it.
 - Whether a provider has changed a fact on its page. `--online` checks only that the page answers.
 
 ## 6. Adding a test

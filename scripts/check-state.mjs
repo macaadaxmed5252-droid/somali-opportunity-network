@@ -247,7 +247,9 @@ check(
 section("Update from another browsing context (storage event)");
 await evaluate(`(async () => {
   const frame = document.createElement("iframe");
-  frame.src = "/about";
+  // A same-origin document that may be framed: the deployed pages refuse every frame, even
+  // their own site's (frame-ancestors 'none', T13), and only the bridge folder is frameable.
+  frame.src = "/bridge/agent-manifest.json";
   frame.title = "test";
   frame.style.display = "none";
   document.body.append(frame);
@@ -258,7 +260,7 @@ await evaluate(`(async () => {
 // The iframe has its own module map, so its store is a separate instance, like another tab.
 // Evaluated through DevTools: the page's CSP forbids eval, and the app needs none.
 const other = await page.evaluateInFrame(
-  "/about",
+  "/bridge/agent-manifest.json",
   `import(location.origin + "/core/opportunity-store.js").then(async ({ store }) => { await store.load(); return store.remove(${J(B)}); })`,
 );
 await waitFor(

@@ -67,7 +67,7 @@ unhandled rejection) failed 11 journey checks, and `check:build` named the chang
 | What                               | Why                                                                       | Last evidence, or who can do it                                                                                                                 |
 | ---------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | A real model in T14                | No key: `.env.local` was deleted after T12                                | T12: `check:partner -- --live` 50/50 on `openai/gpt-4o-mini`. The network, the actions and the data have not changed since; `site.js` has (T13) |
-| Real host: HTTPS, headers, caching | Not deployed, as the T14 brief says                                       | Local stand-in for `vercel.json` passes; check again on the deployment                                                                          |
+| Real host: HTTPS, headers, caching | Done in T15                                                               | `DEPLOYMENT.md`                                                                                                                                 |
 | Screen reader used by a person     | Needs a person                                                            | Owner, with NVDA                                                                                                                                |
 | Firefox and Safari                 | The scripts drive Chrome and Edge only                                    | Owner, by hand                                                                                                                                  |
 | 3 official linking tests           | Skipped by the suite: an example site is missing from the reference clone | See `COMPLIANCE_AUDIT.md`                                                                                                                       |
@@ -88,7 +88,7 @@ unhandled rejection) failed 11 journey checks, and `check:build` named the chang
 - [ ] **QA-07**: open both DAAD addresses from another network. If they are gone, correct or remove the record
 - [ ] One run with a real model: `check:journeys -- --live` (needs the owner's key)
 - [ ] Screen-reader pass by a person (recommended)
-- [ ] After deployment: real headers and HTTPS, `check:public` and `check_partner.mjs` on the https address
+- [x] After deployment: real headers and HTTPS, `check:public` and `check_partner.mjs` on the https address (T15, `DEPLOYMENT.md`)
 
 The two items to close before public release are QA-07 and the real-model run. Neither stops
 work on a deployment.

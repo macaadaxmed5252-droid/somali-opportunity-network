@@ -7,9 +7,9 @@ education opportunities: scholarships, free courses, technology programs and pro
 resources. It publishes an agent network that runs in the visitor's browser on the official
 [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime.
 
-> Status: **release candidate, not deployed yet**. Tasks T1 to T14 are done: the website, the
+> **Live: https://somali-opportunity-network.pages.dev/** (Cloudflare Pages, T15). Tasks T1 to T15 are done: the website, the
 > verified dataset, the website actions, the two-agent network, the partner site, the security
-> review and end-to-end testing. See [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md) and
+> review, end-to-end testing and the production deployment ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)). See [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md) and
 > the release checklist in [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
 
 ## Requirements
@@ -63,7 +63,7 @@ node ../agentic-web-reference/skills/agentify-website/scripts/serve_site.mjs dis
 | `src/components/ui/`         | Design-system primitives                                                                                         |
 | `src/app/router.jsx`         | All routes (see `docs/FILE_STRUCTURE.md`)                                                                        |
 | `docs/`                      | Overview, architecture, design system, agent network, security, testing (`TESTING.md`, `QA_REPORT.md`), progress |
-| `vercel.json`                | Hosting headers (draft)                                                                                          |
+| `public/_headers`            | Production headers (Cloudflare Pages); `vercel.json` holds the same for the local test servers                   |
 
 ## Privacy and keys
 

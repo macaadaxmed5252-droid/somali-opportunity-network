@@ -26,6 +26,7 @@ if (!base) {
 const TEST_KEY = "test-key-not-a-secret";
 const router = await startMockRouter();
 const page = await launch();
+await page.allowLocalNetwork(base);
 const { check, section, finish } = reporter();
 const { evaluate, waitFor, goto } = page;
 const J = JSON.stringify;

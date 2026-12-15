@@ -105,4 +105,4 @@ npm run check:public -- http://127.0.0.1:8090
 | Mutation test: delete `links.json`, add an unknown agent, change `agent-mcp.json`, add a key and a localhost URL                                             | 8 checks failed, as expected; restored → 61/61                                                                    |
 | `npm run build:network`                                                                                                                                      | Regenerated files are identical to the committed ones                                                             |
 
-Not tested yet: the same headers on the real Vercel deployment.
+Production (T15) is Cloudflare Pages, which reads `public/_headers`; `check:public` compares it with `vercel.json`. On https://somali-opportunity-network.pages.dev: `check:public` 65/65 and the official `check_partner.mjs` OK (`DEPLOYMENT.md`).

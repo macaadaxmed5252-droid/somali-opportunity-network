@@ -32,10 +32,23 @@ const same = (a, b) => J(a) === J(b);
 
 /** GETs one path with another site's Origin and no credentials, as a calling browser does. */
 async function get(urlPath) {
-  const response = await fetch(base + urlPath, { headers: { Origin: CALLER }, redirect: "manual" });
+  let response = await fetch(base + urlPath, { headers: { Origin: CALLER }, redirect: "manual" });
+  // Cloudflare Pages (T15) answers /x.html with a permanent redirect to /x on the same site, and
+  // the runtime follows it (official check_partner.mjs says so). Only that redirect is followed:
+  // any other one fails the status checks below.
+  let redirected = null;
+  const location = response.headers.get("location");
+  if ([301, 308].includes(response.status) && location && urlPath.endsWith(".html")) {
+    const target = new URL(location, base + urlPath);
+    if (target.origin === new URL(base).origin && target.pathname === urlPath.slice(0, -5)) {
+      redirected = target.pathname;
+      response = await fetch(target, { headers: { Origin: CALLER }, redirect: "manual" });
+    }
+  }
   const text = await response.text();
   return {
     path: urlPath,
+    redirected,
     status: response.status,
     type: response.headers.get("content-type") || "",
     cors: response.headers.get("access-control-allow-origin"),
@@ -94,7 +107,7 @@ for (const [p, type] of SAME_ORIGIN) {
   check(
     `${p}: 200, ${type}, no CORS header (stays on this origin)`,
     f.status === 200 && f.type.includes(type) && f.cors === null,
-    `${f.status} ${f.type} cors=${f.cors}`,
+    `${f.status} ${f.type} cors=${f.cors}${f.redirected ? ` (after the host's redirect to ${f.redirected})` : ""}`,
   );
 }
 const worker = files["/runtime/sandbox-worker.js"];

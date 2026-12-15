@@ -46,6 +46,7 @@ const site = await openSite(path.join(root, "dist"), vercel);
 const base = site.url;
 const router = await startMockRouter();
 const page = await launch();
+await page.allowLocalNetwork(base);
 const { check, section, finish } = reporter();
 const { evaluate, waitFor, goto } = page;
 
@@ -556,8 +557,15 @@ try {
     ["/opportunities/..%2F..%2Fetc", "Opportunity not found"],
     ["/no-such-page", "Page not found"],
   ]) {
+    // Cloudflare Pages (T15) refuses an encoded "../" itself with 400 before the site runs;
+    // that is accepted for this address only. Any other answer must be the site's own page.
+    const status = (await fetch(base + url, { redirect: "manual" })).status;
+    if (url.includes("%2F..") && status === 400) {
+      check(`${url}: refused by the host (400), the site never runs`, true);
+      continue;
+    }
     await open(url);
-    check(`${url}: "${expected}"`, (await heading()) === expected, await heading());
+    check(`${url}: "${expected}"`, (await heading()) === expected, `${status} ${await heading()}`);
   }
   await open("/opportunities?category=bogus&cost=%00&eligibility=__proto__&sort=drop");
   check("bad filters in the address are ignored", (await cardIds()).length === DATA.length);

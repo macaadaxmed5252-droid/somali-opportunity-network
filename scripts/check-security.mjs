@@ -50,6 +50,7 @@ await new Promise((resolve) => attacker.listen(0, "127.0.0.1", resolve));
 const attackerUrl = `http://localhost:${attacker.address().port}/`;
 
 const page = await launch();
+await page.allowLocalNetwork(base);
 page.quiet = true;
 const { evaluate, waitFor, goto } = page;
 const consoleText = [];
