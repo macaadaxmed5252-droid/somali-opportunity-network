@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { RotateCcw, SearchX } from "lucide-react";
 import { Alert, Button, EmptyState, SelectField, Spinner } from "../components/ui";
 import { DemoNotice, OpportunityCard, OpportunityCardSkeleton, SearchForm } from "../components/opportunity";
+import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { CATEGORIES, COST_FILTERS, ELIGIBILITY_FILTERS, SORT_OPTIONS } from "../config/opportunities.js";
 import { cx } from "../lib/cx.js";
@@ -138,6 +139,7 @@ export default function OpportunitiesPage() {
       <PageHeader
         title="Opportunities"
         lead="Search education opportunities and see, for each one, whether applicants from Somalia can apply."
+        art={<HeaderArt name="discover" />}
       >
         <SearchForm
           inverse

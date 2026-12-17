@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { BadgeCheck, KeyRound, Link2, Workflow } from "lucide-react";
 import { Badge, Card } from "../components/ui";
 import { EligibilityBadge } from "../components/opportunity";
+import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { ELIGIBILITY_GRADES } from "../config/opportunities.js";
 
@@ -73,6 +74,7 @@ export default function HowItWorksPage() {
       <PageHeader
         title="How it works"
         lead="An open agentic website: verified data, a published agent network, and the browser you already use."
+        art={<HeaderArt name="flow" />}
       />
       <PageBody className="flex flex-col gap-14">
         <section aria-labelledby="today-title">

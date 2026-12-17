@@ -182,7 +182,8 @@ await load();
 const fonts = await evaluate(`[
   ["IBM Plex Sans Variable", document.fonts.check('16px "IBM Plex Sans Variable"')],
   ["Source Serif 4 Variable", document.fonts.check('600 24px "Source Serif 4 Variable"')],
-  ["IBM Plex Mono", document.fonts.check('16px "IBM Plex Mono"')],
+  // Plex Mono is self-hosted in two weights (index.css); a page may use only one of them.
+  ["IBM Plex Mono", document.fonts.check('16px "IBM Plex Mono"') || document.fonts.check('500 16px "IBM Plex Mono"')],
 ]`);
 const usedFamilies = await evaluate(
   `[...document.fonts].filter(f => f.status === "loaded").map(f => f.family.replace(/"/g, ""))`,

@@ -448,6 +448,8 @@ check(
     J([
       "Why it exists",
       "Who it is for",
+      "What it covers",
+      "How each record is checked",
       "Principles",
       "The open agentic web",
       "Independent and open source",

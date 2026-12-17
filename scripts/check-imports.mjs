@@ -24,10 +24,12 @@ const ALLOWED = {
   "components/brand": ["lib"],
   "components/layout": ["components/ui", "components/brand", "hooks", "config", "lib"],
   "components/opportunity": ["components/ui", "components/brand", "hooks", "config", "lib"],
+  "components/illustrations": ["components/opportunity", "hooks", "lib"],
   "design-system": ["components/ui", "components/brand", "components/layout", "hooks", "lib", "config"],
   pages: [
     "components/ui",
     "components/opportunity",
+    "components/illustrations",
     "components/brand",
     "components/layout",
     "design-system",

@@ -139,18 +139,27 @@ automatically. Keep body text under `max-w-prose` (40 rem) for comfortable readi
 All in `src/styles/effects.css`, built from tokens, CSS only (no WebGL library: the first view
 stays small on slow connections).
 
-| Class                                | What it does                                                                                             |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `surface-hero`                       | Dark forest band with pine light, a faint grid and a slow amber aurora. Every page header and the footer |
-| `glass`                              | Frosted pine panel with a sage hairline, on dark bands                                                   |
-| `eyebrow`                            | Small uppercase pill with an amber dot                                                                   |
-| `card-3d`                            | Lifts 6 px and tilts 2° towards the visitor on hover or focus, with `shadow-lift`                        |
-| `tile-3d`                            | Pine-to-forest icon block with a lit top edge; turns in 3D when its card is hovered                      |
-| `brand-stripe`                       | 3 px forest → pine → amber stripe along a card's top                                                     |
-| `scene-3d`, `stack-3d`, `stack-card` | The home hero's three floating record cards, turned towards the pointer by `hooks/usePointerTilt.js`     |
-| `flow-track`, `node`                 | The agent steps: a flowing dashed amber line and pulsing numbered nodes                                  |
-| `numeral-3d`                         | Layered 404 numerals                                                                                     |
-| `rise`, `rise-fade`, `reveal`        | Entrances: on load (`rise`), and as a section scrolls into view (`reveal`, scroll-driven, CSS only)      |
+| Class                         | What it does                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `surface-hero`                | Dark forest band with pine light, a faint grid and a slow amber aurora. Every page header and the footer |
+| `glass`                       | Frosted pine panel with a sage hairline, on dark bands                                                   |
+| `eyebrow`                     | Small uppercase pill with an amber dot                                                                   |
+| `card-3d`                     | Lifts 6 px and tilts 2° towards the visitor on hover or focus, with `shadow-lift`                        |
+| `tile-3d`                     | Pine-to-forest icon block with a lit top edge; turns in 3D when its card is hovered                      |
+| `brand-stripe`                | 3 px forest → pine → amber stripe along a card's top                                                     |
+| `scene-3d`                    | Perspective for a 3D scene (home hero console, call-to-action rings)                                     |
+| `numeral-3d`                  | Layered 404 numerals                                                                                     |
+| `rise`, `rise-fade`, `reveal` | Entrances: on load (`rise`), and as a section scrolls into view (`reveal`, scroll-driven, CSS only)      |
+
+Showcase pieces (`src/styles/showcase.css`, same rules):
+
+| Class                           | What it does                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `console-*`                     | Home hero: three record cards fanned out in depth on a lit grid floor, a running verification thread, a seal |
+| `feature-*`                     | Featured opportunities (`OpportunityFeatureCard`): dark cover with index numeral, labelled facts             |
+| `pipeline-*`                    | Home agent steps: a hairline rail with one travelling light; each node lights up as it passes                |
+| `header-art`, `art-*`, `stop-*` | Page-header illustrations (`components/illustrations/HeaderArt.jsx`), SVG in tokens, tilt with the pointer   |
+| `story-*`                       | About page: connected vertical flowchart, cards alternating left and right of a central rail                 |
 
 Rules: text never animates its opacity (it is readable in every frame and contrast checks see
 the final colours); only decorative layers fade. Pointer and scroll effects exist only under

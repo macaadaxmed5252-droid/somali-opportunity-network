@@ -26,22 +26,23 @@ somali-opportunity-network/
 A file may import from its own layer and from the layers listed to its right. A layer never
 imports from a layer above it, so there are no cycles across layers.
 
-| Layer                  | Folder                    | May import                                              |
-| ---------------------- | ------------------------- | ------------------------------------------------------- |
-| Entry                  | `main.jsx`, `index.css`   | app, styles                                             |
-| App                    | `app/`                    | layouts, pages, components, config, lib                 |
-| Layouts                | `layouts/`                | components, hooks, config, lib                          |
-| Pages                  | `pages/`                  | components, design-system, hooks, services, config, lib |
-| Design-system sheet    | `design-system/`          | components, hooks, config, lib                          |
-| Layout components      | `components/layout/`      | ui, brand, hooks, config, lib                           |
-| Opportunity components | `components/opportunity/` | ui, brand, hooks, config, lib                           |
-| UI primitives          | `components/ui/`          | brand, lib                                              |
-| Brand                  | `components/brand/`       | lib                                                     |
-| Hooks                  | `hooks/`                  | services, config, lib                                   |
-| Services               | `services/`               | config, lib                                             |
-| Config                 | `config/`                 | nothing                                                 |
-| Lib                    | `lib/`                    | nothing                                                 |
-| Styles                 | `styles/`                 | nothing                                                 |
+| Layer                  | Folder                      | May import                                              |
+| ---------------------- | --------------------------- | ------------------------------------------------------- |
+| Entry                  | `main.jsx`, `index.css`     | app, styles                                             |
+| App                    | `app/`                      | layouts, pages, components, config, lib                 |
+| Layouts                | `layouts/`                  | components, hooks, config, lib                          |
+| Pages                  | `pages/`                    | components, design-system, hooks, services, config, lib |
+| Design-system sheet    | `design-system/`            | components, hooks, config, lib                          |
+| Layout components      | `components/layout/`        | ui, brand, hooks, config, lib                           |
+| Opportunity components | `components/opportunity/`   | ui, brand, hooks, config, lib                           |
+| Illustrations          | `components/illustrations/` | opportunity, hooks, lib                                 |
+| UI primitives          | `components/ui/`            | brand, lib                                              |
+| Brand                  | `components/brand/`         | lib                                                     |
+| Hooks                  | `hooks/`                    | services, config, lib                                   |
+| Services               | `services/`                 | config, lib                                             |
+| Config                 | `config/`                   | nothing                                                 |
+| Lib                    | `lib/`                      | nothing                                                 |
+| Styles                 | `styles/`                   | nothing                                                 |
 
 Pages do not import each other. The only exception is `RouteErrorPage`, which renders
 `NotFoundPage` for 404 responses.

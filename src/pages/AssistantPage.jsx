@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { CircleStop, Globe, KeyRound, ShieldCheck, Workflow } from "lucide-react";
 import { Alert, Badge, Button, Card, Spinner } from "../components/ui";
+import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { useAssistant } from "../hooks/useAssistant.js";
 import { usePartnerSites } from "../hooks/usePartnerSites.js";
@@ -151,6 +152,7 @@ export default function AssistantPage() {
       <PageHeader
         title="Opportunity assistant"
         lead="Ask in your own words. Two agents search, compare and explain the same verified records you can browse."
+        art={<HeaderArt name="assistant" />}
       />
       <PageBody className="flex flex-col gap-6">
         <Alert tone="info" title="What is sent, and where">

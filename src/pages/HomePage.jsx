@@ -8,13 +8,14 @@ import {
   Globe2,
   Link2,
   MessagesSquare,
+  Quote,
   ShieldCheck,
   Sparkles,
   UserCheck,
   Workflow,
 } from "lucide-react";
 import { buttonClasses, Spinner } from "../components/ui";
-import { CATEGORY_ICONS, DemoNotice, OpportunityCard, SearchForm } from "../components/opportunity";
+import { CATEGORY_ICONS, DemoNotice, OpportunityFeatureCard, SearchForm } from "../components/opportunity";
 import { CATEGORIES } from "../config/opportunities.js";
 import { SITE_TAGLINE } from "../config/site.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
@@ -82,10 +83,10 @@ function Featured() {
   return (
     <>
       <DemoNotice notice={snapshot.records.notice} className="mb-6" />
-      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {snapshot.records.items.slice(0, 3).map((record) => (
+      <ul className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+        {snapshot.records.items.slice(0, 3).map((record, index) => (
           <li key={record.id} className="reveal">
-            <OpportunityCard record={record} />
+            <OpportunityFeatureCard record={record} index={index} />
           </li>
         ))}
       </ul>
@@ -93,16 +94,33 @@ function Featured() {
   );
 }
 
-// The hero's 3D picture: three record cards floating in depth, turning towards the pointer.
-// Decorative (aria-hidden): every fact it shows is also said in words on the page.
+// The hero's 3D picture: three record cards fanned out in depth on a lit floor, linked by one
+// verification thread, turning towards the pointer. Decorative (aria-hidden): every fact it
+// shows is also said in words on the page (eligibility grades, official sources, dated checks).
 const SCENE = [
-  { category: "scholarship", label: "Scholarship", grade: "Somalia named", icon: CircleCheck },
-  { category: "course", label: "Free course", grade: "Open to all countries", icon: Globe2 },
+  {
+    category: "scholarship",
+    label: "Scholarship",
+    grade: "Somalia named",
+    icon: CircleCheck,
+    check: "Eligibility quoted",
+    checkIcon: Quote,
+  },
+  {
+    category: "course",
+    label: "Free course",
+    grade: "Open to all countries",
+    icon: Globe2,
+    check: "Official source",
+    checkIcon: Link2,
+  },
   {
     category: "tech_program",
     label: "Tech program",
     grade: "Checked on the official page",
     icon: BadgeCheck,
+    check: "Dated check",
+    checkIcon: CalendarCheck,
   },
 ];
 
@@ -111,30 +129,65 @@ function HeroScene() {
   return (
     <div
       aria-hidden="true"
-      className="scene-3d rise-fade relative hidden h-[26rem] lg:block"
+      className="scene-3d rise-fade relative hidden h-[30rem] lg:block"
       style={{ "--rise-delay": "200ms" }}
     >
-      <div ref={ref} className="stack-3d mx-auto h-full w-[22rem]">
-        {SCENE.map(({ category, label, grade, icon: GradeIcon }, i) => {
+      <div className="console-halo" />
+      <div className="absolute inset-0 grid place-items-center">
+        <span className="orbit size-[30rem]" />
+        <span className="orbit size-[38rem]" style={{ animationDelay: "-3s" }} />
+      </div>
+      <div ref={ref} className="console-3d mx-auto h-full w-[23rem]">
+        <div className="console-floor" />
+        <div className="console-thread" />
+        {SCENE.map(({ category, label, grade, icon: GradeIcon, check, checkIcon: CheckIcon }, i) => {
           const Icon = CATEGORY_ICONS[category];
           return (
-            <div key={category} className="stack-card glass p-5">
-              <div className="float-slow flex items-center gap-4" style={{ "--float-delay": `${i * -2.3}s` }}>
-                <span className="tile-3d size-12 shrink-0">
-                  <Icon className="size-6" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-serif text-lg font-semibold text-ink-inverse">{label}</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-inverse-muted">
-                    <GradeIcon className="size-4 text-ink-inverse-accent" />
-                    {grade}
-                  </p>
+            <div
+              key={category}
+              data-depth={i}
+              className="console-card"
+              style={{ "--sheen-delay": `${i * 2.3}s` }}
+            >
+              <div className="float-slow" style={{ "--float-delay": `${i * -2.3}s` }}>
+                <div className="flex items-center gap-4">
+                  <span className="tile-3d size-12 shrink-0">
+                    <Icon className="size-6" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold tracking-wide text-ink-inverse-accent uppercase">
+                        {label}
+                      </p>
+                      <span className="console-dot" />
+                    </div>
+                    <p className="mt-1 flex items-center gap-1.5 font-serif text-lg font-semibold text-ink-inverse">
+                      <GradeIcon className="size-4 shrink-0 text-ink-inverse-accent" />
+                      {grade}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-end justify-between gap-4">
+                  <div className="flex flex-1 flex-col gap-2">
+                    <span className="console-line w-full" />
+                    <span className="console-line w-3/5" />
+                  </div>
+                  <span className="console-chip shrink-0">
+                    <CheckIcon className="size-3.5 text-ink-inverse-accent" />
+                    {check}
+                  </span>
                 </div>
               </div>
             </div>
           );
         })}
-        <div className="stack-floor" />
+        <div className="console-seal">
+          <ShieldCheck className="size-9" strokeWidth={1.75} />
+        </div>
+        <div className="console-tag glass flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink-inverse shadow-float">
+          <Link2 className="size-4 text-ink-inverse-accent" />
+          Official sources only
+        </div>
       </div>
     </div>
   );
@@ -257,24 +310,36 @@ export default function HomePage() {
             This website publishes its own agents and actions in an open format, so the assistant on this
             page, and other compatible websites, can work with the same verified records.
           </SectionIntro>
-          <ol className="relative mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            <span
-              aria-hidden="true"
-              className="flow-track absolute top-6 right-[12%] left-[12%] hidden h-0.5 lg:block"
-            />
-            {AGENT_STEPS.map(({ icon: Icon, title, text }, index) => (
-              <li key={title} className="reveal relative flex flex-col gap-4">
-                <span aria-hidden="true" className="node size-12 text-sm font-semibold tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className="glass card-3d h-full rounded-xl p-5">
-                  <Icon aria-hidden="true" className="size-6 text-ink-inverse-accent" />
-                  <h3 className="mt-3 text-lg">{title}</h3>
-                  <p className="mt-2 text-sm text-ink-inverse-muted">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="pipeline mt-14">
+            <div aria-hidden="true" className="pipeline-track">
+              <span className="pipeline-beam" />
+            </div>
+            <ol className="relative grid gap-6 lg:grid-cols-4">
+              {AGENT_STEPS.map(({ icon: Icon, title, text }, index) => (
+                <li
+                  key={title}
+                  className="reveal relative flex gap-5 lg:flex-col lg:items-center lg:gap-6"
+                  style={{ "--step": index }}
+                >
+                  <span aria-hidden="true" className="pipeline-node">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div className="pipeline-card glass card-3d w-full">
+                    <div className="flex items-center justify-between gap-3">
+                      <span aria-hidden="true" className="tile-3d size-11">
+                        <Icon className="size-5" />
+                      </span>
+                      <span className="font-mono text-xs tracking-wide text-ink-inverse-muted uppercase">
+                        Step {index + 1} of {AGENT_STEPS.length}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-lg">{title}</h3>
+                    <p className="mt-2 text-sm text-ink-inverse-muted">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
           <p className="mt-10 text-sm text-ink-inverse-muted">
             To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no
             provider and no account. <Link to="/how-it-works">See what works today</Link>.
