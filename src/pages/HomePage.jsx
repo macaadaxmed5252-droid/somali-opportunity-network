@@ -14,13 +14,12 @@ import {
   UserCheck,
   Workflow,
 } from "lucide-react";
-import { buttonClasses, Spinner } from "../components/ui";
+import { Badge, buttonClasses, Spinner } from "../components/ui";
 import { CATEGORY_ICONS, DemoNotice, OpportunityFeatureCard, SearchForm } from "../components/opportunity";
-import { CATEGORIES } from "../config/opportunities.js";
+import { CATEGORIES, CATEGORY_BY_ID } from "../config/opportunities.js";
 import { SITE_TAGLINE } from "../config/site.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
-import { usePointerTilt } from "../hooks/usePointerTilt.js";
 
 const AGENT_STEPS = [
   {
@@ -94,101 +93,81 @@ function Featured() {
   );
 }
 
-// The hero's 3D picture: three record cards fanned out in depth on a lit floor, linked by one
-// verification thread, turning towards the pointer. Decorative (aria-hidden): every fact it
-// shows is also said in words on the page (eligibility grades, official sources, dated checks).
+// The hero's picture: a flat, app-like panel with one record card per main category. A calm
+// focus highlight moves from card to card. Decorative (aria-hidden): every fact it shows is
+// also said in words on the page (category descriptions, eligibility grades, how records are
+// checked).
 const SCENE = [
   {
     category: "scholarship",
-    label: "Scholarship",
     grade: "Somalia named",
-    icon: CircleCheck,
+    gradeIcon: CircleCheck,
+    tone: "success",
     check: "Eligibility quoted",
     checkIcon: Quote,
   },
   {
     category: "course",
-    label: "Free course",
     grade: "Open to all countries",
-    icon: Globe2,
+    gradeIcon: Globe2,
+    tone: "success",
     check: "Official source",
     checkIcon: Link2,
   },
   {
     category: "tech_program",
-    label: "Tech program",
     grade: "Checked on the official page",
-    icon: BadgeCheck,
+    gradeIcon: BadgeCheck,
+    tone: "neutral",
     check: "Dated check",
     checkIcon: CalendarCheck,
   },
 ];
 
-function HeroScene() {
-  const ref = usePointerTilt();
+function HeroPanel() {
   return (
     <div
       aria-hidden="true"
-      className="scene-3d rise-fade relative hidden h-[30rem] lg:block"
+      className="rise-fade relative hidden lg:block"
       style={{ "--rise-delay": "200ms" }}
     >
-      <div className="console-halo" />
-      <div className="absolute inset-0 grid place-items-center">
-        <span className="orbit size-[30rem]" />
-        <span className="orbit size-[38rem]" style={{ animationDelay: "-3s" }} />
-      </div>
-      <div ref={ref} className="console-3d mx-auto h-full w-[23rem]">
-        <div className="console-floor" />
-        <div className="console-thread" />
-        {SCENE.map(({ category, label, grade, icon: GradeIcon, check, checkIcon: CheckIcon }, i) => {
+      <div className="hero-panel ml-auto max-w-[27rem]">
+        <div className="hero-panel-bar">
+          <span className="hero-panel-dot" />
+          <span className="hero-panel-dot" />
+          <span className="hero-panel-dot" />
+          <span className="ml-auto flex items-center gap-1.5 text-xs font-medium text-ink-inverse-muted">
+            <ShieldCheck className="size-3.5 text-ink-inverse-accent" />
+            Checked against official sources
+          </span>
+        </div>
+        {SCENE.map(({ category, grade, gradeIcon, tone, check, checkIcon: CheckIcon }, i) => {
           const Icon = CATEGORY_ICONS[category];
+          const info = CATEGORY_BY_ID[category];
           return (
-            <div
-              key={category}
-              data-depth={i}
-              className="console-card"
-              style={{ "--sheen-delay": `${i * 2.3}s` }}
-            >
-              <div className="float-slow" style={{ "--float-delay": `${i * -2.3}s` }}>
-                <div className="flex items-center gap-4">
-                  <span className="tile-3d size-12 shrink-0">
-                    <Icon className="size-6" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold tracking-wide text-ink-inverse-accent uppercase">
-                        {label}
-                      </p>
-                      <span className="console-dot" />
-                    </div>
-                    <p className="mt-1 flex items-center gap-1.5 font-serif text-lg font-semibold text-ink-inverse">
-                      <GradeIcon className="size-4 shrink-0 text-ink-inverse-accent" />
-                      {grade}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 flex items-end justify-between gap-4">
-                  <div className="flex flex-1 flex-col gap-2">
-                    <span className="console-line w-full" />
-                    <span className="console-line w-3/5" />
-                  </div>
-                  <span className="console-chip shrink-0">
-                    <CheckIcon className="size-3.5 text-ink-inverse-accent" />
-                    {check}
-                  </span>
-                </div>
+            <div key={category} className="hero-record" style={{ "--i": i }}>
+              <span className="tile-3d row-span-3 size-11">
+                <Icon className="size-5" />
+              </span>
+              <p className="text-xs font-semibold tracking-wide text-ink-accent uppercase">{info.label}</p>
+              <p className="text-sm font-medium text-ink-strong">{info.description}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <Badge tone={tone} icon={gradeIcon}>
+                  {grade}
+                </Badge>
+                <span className="flex items-center gap-1 text-xs text-ink-muted">
+                  <CheckIcon className="size-3.5" />
+                  {check}
+                </span>
               </div>
             </div>
           );
         })}
-        <div className="console-seal">
-          <ShieldCheck className="size-9" strokeWidth={1.75} />
-        </div>
-        <div className="console-tag glass flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink-inverse shadow-float">
-          <Link2 className="size-4 text-ink-inverse-accent" />
-          Official sources only
-        </div>
       </div>
+      <span className="hero-float -bottom-5 -left-6">
+        <Link2 className="size-4 text-ink-accent" />
+        Official sources only
+      </span>
     </div>
   );
 }
@@ -216,7 +195,7 @@ export default function HomePage() {
   const navigate = useNavigate();
   return (
     <>
-      <section className="on-inverse surface-hero" aria-labelledby="home-title" data-tilt-area>
+      <section className="on-inverse surface-hero" aria-labelledby="home-title">
         <div className="mx-auto grid max-w-content gap-12 px-4 pt-14 pb-20 md:px-6 md:pt-20 md:pb-28 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div>
             <p className="eyebrow glass rise text-ink-inverse-accent">For Somali students and developers</p>
@@ -252,7 +231,7 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <HeroScene />
+          <HeroPanel />
         </div>
       </section>
 
