@@ -1,7 +1,7 @@
 import { BadgeCheck, CircleCheck } from "lucide-react";
 import { CATEGORY_ICONS } from "../opportunity/categoryIcons.js";
 import { usePointerTilt } from "../../hooks/usePointerTilt.js";
-import { ArchitectureScene, AssistantScene, VerificationScene } from "./ProductScenes.jsx";
+import { ArchitectureScene, AssistantScene, CoverageScene } from "./ProductScenes.jsx";
 
 /*
  * Illustrations for the page headers, drawn in SVG with the brand tokens only (fills and
@@ -203,7 +203,7 @@ const ART = {
 const SCENES = {
   assistant: AssistantScene,
   flow: ArchitectureScene,
-  journey: VerificationScene,
+  journey: CoverageScene,
 };
 
 /** The illustration for a page header, turning slightly towards the pointer. */

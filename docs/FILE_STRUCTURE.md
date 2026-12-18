@@ -35,7 +35,7 @@ imports from a layer above it, so there are no cycles across layers.
 | Design-system sheet    | `design-system/`            | components, hooks, config, lib                          |
 | Layout components      | `components/layout/`        | ui, brand, hooks, config, lib                           |
 | Opportunity components | `components/opportunity/`   | ui, brand, hooks, config, lib                           |
-| Illustrations          | `components/illustrations/` | opportunity, hooks, config, lib                         |
+| Illustrations          | `components/illustrations/` | opportunity, brand, hooks, config, lib                  |
 | UI primitives          | `components/ui/`            | brand, lib                                              |
 | Brand                  | `components/brand/`         | lib                                                     |
 | Hooks                  | `hooks/`                    | services, config, lib                                   |

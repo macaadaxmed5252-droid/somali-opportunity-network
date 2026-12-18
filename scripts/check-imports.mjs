@@ -24,7 +24,7 @@ const ALLOWED = {
   "components/brand": ["lib"],
   "components/layout": ["components/ui", "components/brand", "hooks", "config", "lib"],
   "components/opportunity": ["components/ui", "components/brand", "hooks", "config", "lib"],
-  "components/illustrations": ["components/opportunity", "hooks", "config", "lib"],
+  "components/illustrations": ["components/opportunity", "components/brand", "hooks", "config", "lib"],
   "design-system": ["components/ui", "components/brand", "components/layout", "hooks", "lib", "config"],
   pages: [
     "components/ui",
