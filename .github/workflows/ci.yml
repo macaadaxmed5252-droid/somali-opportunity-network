@@ -34,7 +34,15 @@ jobs:
       - run: npm run check:tokens
       - run: npm run check:imports
       - run: npm run check:contrast
-      - run: npm test
+      # A failing test is also written as an annotation, so it can be read on the run's page.
+      - name: Unit tests
+        run: |
+          if ! node --test --test-reporter=tap tests/*.test.mjs > unit-tests.tap; then
+            msg=$(grep -B2 -A30 -E "^\s*not ok" unit-tests.tap | head -150 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Unit tests failed::$msg"
+            exit 1
+          fi
+          tail -9 unit-tests.tap
       - run: npm run test:components
       - run: npm run verify:runtime
       - run: npm run validate:data
