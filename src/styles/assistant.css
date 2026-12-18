@@ -113,8 +113,97 @@ body > dialog button {
   }
 }
 
-/* Redesign: the runtime's panels sit on the page like the site's cards. */
-#agent-app.ns-composed-app [data-ns-slot] {
+/* Redesign: inside the page's console (styles/showcase.css .console), the runtime's parts
+   read as one app: a quiet header, a chat with brand bubbles and a pill composer, agent cards
+   and a settings card. Colours stay on tokens; contrast pairs are those checked in T14. */
+#agent-app .ns-header {
+  padding: 0.25rem 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+}
+#agent-app .ns-title {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--color-ink-strong);
+}
+#agent-app .ns-chat {
+  border-color: var(--color-line);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
+}
+#agent-app .ns-msgs {
+  gap: 0.85rem;
+  padding: 1.1rem;
+  background-color: var(--color-canvas);
+}
+#agent-app .ns-msg {
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-xl);
+  line-height: 1.55;
+}
+#agent-app .ns-msg.user {
+  border-bottom-right-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--color-pine), var(--color-forest));
+}
+#agent-app .ns-msg.bot {
+  border: 1px solid var(--color-line);
+  border-bottom-left-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+#agent-app .ns-inputbar {
+  align-items: center;
+  padding: 0.75rem;
+  border-top-color: var(--color-line);
+  background-color: var(--color-surface);
+}
+#agent-app .ns-inputbar input {
+  flex-basis: 150px;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-full);
+  border-color: var(--color-line-strong);
+  background-color: var(--color-canvas);
+}
+#agent-app .ns-inputbar button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-full);
+}
+@media (min-width: 761px) {
+  .console-body .assistant-panels {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+#agent-app .ns-agents {
+  gap: 0.6rem;
+  border-color: var(--color-line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+#agent-app .ns-agents h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+#agent-app .ns-anode {
+  border-color: var(--color-line);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-canvas);
+}
+#agent-app .ns-anode:hover {
+  border-color: var(--color-amber-line);
+}
+#agent-app [data-ns-slot="settings"] {
+  margin-top: 1rem;
+}
+#agent-app .ns-settings {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+#agent-app .ns-settings > summary {
+  padding: 0.8rem 1rem;
+  font-weight: 600;
+  color: var(--color-ink-strong);
 }

@@ -132,6 +132,7 @@ export class AssistantMount {
       AssistantMount.watchTrace(booted.trace);
       AssistantMount.guardTurns(booted.engine);
       AssistantMount.capInput(element);
+      AssistantMount.focusableLog(element);
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (!needsKey) AssistantMount.greet();
       AssistantMount.update({ phase: needsKey ? "needs_key" : "ready" });
@@ -336,6 +337,18 @@ export class AssistantMount {
   }
 
   /** Cap what the visitor can type in one message (SEC-09). */
+  /**
+   * The chat's message list scrolls, so keyboard users must be able to reach it to scroll
+   * (WCAG 2.1.1). Make it focusable and name it.
+   */
+  static focusableLog(element) {
+    const log = element.querySelector("#ns-msgs");
+    if (!log) return;
+    log.tabIndex = 0;
+    if (!log.hasAttribute("role")) log.setAttribute("role", "region");
+    if (!log.hasAttribute("aria-label")) log.setAttribute("aria-label", "Chat messages");
+  }
+
   static capInput(element) {
     const input = element.querySelector("#ns-input");
     if (input) input.maxLength = MAX_MESSAGE_CHARS;

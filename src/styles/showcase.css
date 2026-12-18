@@ -664,6 +664,185 @@
     padding-bottom: 0;
   }
 
+  /* ================================================================== assistant page */
+
+  /* The assistant sits in a console: a dark frame whose title bar is the status, holding the
+     runtime's chat, agents and settings on ivory. A guide rail of cards sits beside it. */
+  .console {
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    background:
+      radial-gradient(120% 60% at 100% 0%, var(--color-amber-haze), transparent 55%),
+      linear-gradient(160deg, var(--color-pine), var(--color-forest) 45%);
+    border: 1px solid var(--color-forest);
+    box-shadow:
+      0 0 0 6px var(--color-sunken),
+      0 50px 90px -40px var(--color-forest-shade),
+      var(--shadow-float);
+  }
+  .console-bar {
+    padding: 1.1rem 1.4rem 1.2rem;
+  }
+  .console-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-sage-hairline);
+  }
+  .console-dot:first-child {
+    background-color: var(--color-amber);
+  }
+  .console-setup {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    font-size: var(--text-sm);
+  }
+  @media (width >= 40rem) {
+    .console-setup {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .console-setup > div {
+    min-width: 0;
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-glass);
+    border: 1px solid var(--color-sage-hairline);
+  }
+  .console-setup dt {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-inverse-accent);
+  }
+  .console-setup dd {
+    margin-top: 0.15rem;
+    overflow-wrap: anywhere;
+    color: var(--color-ink-inverse);
+  }
+  .console-body {
+    min-width: 0;
+    margin: 0 0.6rem 0.6rem;
+    padding: 1rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-canvas);
+  }
+  @media (width < 40rem) {
+    .console-bar {
+      padding: 1rem;
+    }
+    .console-body {
+      margin: 0 0.35rem 0.35rem;
+      padding: 0.6rem;
+    }
+  }
+
+  .privacy-note {
+    display: flex;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
+    border: 1px solid var(--color-line);
+    border-left: 3px solid var(--color-amber);
+    box-shadow: var(--shadow-card);
+  }
+  .privacy-icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-amber-tint);
+    color: var(--color-amber-ink);
+  }
+
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.4rem;
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+  .guide-card:hover {
+    border-color: var(--color-amber-line);
+  }
+  .guide-card-accent {
+    background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
+    border-top: 3px solid var(--color-amber);
+  }
+  .guide-steps {
+    counter-reset: guide;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .guide-steps > li {
+    counter-increment: guide;
+    position: relative;
+    padding-left: 2.25rem;
+  }
+  .guide-steps > li::before {
+    content: counter(guide);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-forest);
+    color: var(--color-amber);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  .guide-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .guide-stats > span {
+    padding: 0.6rem 0.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-sunken);
+    font-size: 0.7rem;
+    text-align: center;
+    color: var(--color-ink);
+  }
+  .guide-stats strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--color-ink-strong);
+  }
+  .guide-facts {
+    display: flex;
+    flex-direction: column;
+  }
+  .guide-facts > div {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.6rem 0;
+    border-top: 1px dashed var(--color-line-strong);
+  }
+  .guide-facts dt {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+
   /* ================================================================== site footer */
 
   .footer-pillar {
