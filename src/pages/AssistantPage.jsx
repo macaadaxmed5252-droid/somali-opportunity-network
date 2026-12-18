@@ -1,10 +1,17 @@
 import { Link } from "react-router";
-import { CircleStop, Globe, KeyRound, ShieldCheck, Workflow } from "lucide-react";
+import { BadgeCheck, CircleStop, Globe, KeyRound, ShieldCheck, Workflow } from "lucide-react";
 import { Alert, Badge, Button, Card, Spinner } from "../components/ui";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { useAssistant } from "../hooks/useAssistant.js";
 import { usePartnerSites } from "../hooks/usePartnerSites.js";
+
+// Key points under the page title, each said in full further down the page.
+const ASSISTANT_FACTS = [
+  { icon: BadgeCheck, text: "Answers from verified records" },
+  { icon: ShieldCheck, text: "Nothing sent to partners without your approval" },
+  { icon: KeyRound, text: "Your key goes only to your AI provider" },
+];
 
 // What each execution phase (public/site.js) means for the visitor. Text, not colour alone.
 const PHASES = {
@@ -150,8 +157,10 @@ export default function AssistantPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Ask, compare, decide"
         title="Opportunity assistant"
-        lead="Ask in your own words. Two agents search, compare and explain the same verified records you can browse."
+        lead="Describe what you need in your own words: a subject, a level of study, a country or a budget. The Opportunity Concierge works out what you mean, the Opportunity Researcher searches the same verified records you can browse, and every answer links to its official source."
+        facts={ASSISTANT_FACTS}
         art={<HeaderArt name="assistant" />}
       />
       <PageBody className="flex flex-col gap-6">

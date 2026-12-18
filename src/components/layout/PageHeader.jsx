@@ -4,16 +4,17 @@ import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
 // Top of every page: optional eyebrow, the page's single <h1>, and a lead paragraph, on the
 // dark brand band (styles/effects.css .surface-hero). Children sit on the dark band too, so
 // they use the inverse text tokens. It also sets the browser tab title, so every page has one
-// by construction. `art` is an optional decorative illustration shown beside the text on
-// medium screens and up (pages pass one from components/illustrations).
-export function PageHeader({ title, documentTitle, eyebrow, lead, art, children }) {
+// by construction. `facts` is an optional short list ({ icon, text }) of key points shown as
+// pills under the lead. `art` is an optional decorative illustration shown beside the text on
+// large screens (pages pass one from components/illustrations).
+export function PageHeader({ title, documentTitle, eyebrow, lead, facts, art, children }) {
   useDocumentTitle(documentTitle ?? title);
   return (
     <header className="on-inverse surface-hero" data-tilt-area={art ? "" : undefined}>
       <div
         className={cx(
           "mx-auto max-w-content px-4 pt-12 pb-14 md:px-6 md:pt-16 md:pb-20",
-          art && "grid items-center gap-10 md:grid-cols-[1.25fr_1fr] lg:grid-cols-[1.2fr_1fr]",
+          art && "grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]",
         )}
       >
         <div>
@@ -33,13 +34,23 @@ export function PageHeader({ title, documentTitle, eyebrow, lead, art, children 
               {lead}
             </p>
           )}
+          {facts?.length > 0 && (
+            <ul className="rise mt-7 flex flex-wrap gap-2.5" style={{ "--rise-delay": "200ms" }}>
+              {facts.map(({ icon: Icon, text }) => (
+                <li key={text} className="header-fact">
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-inverse-accent" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          )}
           {children && (
             <div className="rise" style={{ "--rise-delay": "200ms" }}>
               {children}
             </div>
           )}
         </div>
-        {art && <div className="ml-auto hidden w-full max-w-md md:block">{art}</div>}
+        {art && <div className="ml-auto hidden w-full max-w-md lg:block">{art}</div>}
       </div>
     </header>
   );

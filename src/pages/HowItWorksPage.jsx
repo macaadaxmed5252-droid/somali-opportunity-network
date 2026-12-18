@@ -1,10 +1,17 @@
 import { Link } from "react-router";
-import { BadgeCheck, KeyRound, Link2, Workflow } from "lucide-react";
+import { BadgeCheck, Globe2, KeyRound, Link2, Workflow } from "lucide-react";
 import { Badge, Card } from "../components/ui";
 import { EligibilityBadge } from "../components/opportunity";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { ELIGIBILITY_GRADES } from "../config/opportunities.js";
+
+// The three parts named in the lead, as pills under the page title.
+const HOW_FACTS = [
+  { icon: BadgeCheck, text: "Verified data" },
+  { icon: Workflow, text: "Published agent network" },
+  { icon: Globe2, text: "Runs in your browser" },
+];
 
 // What a visitor can rely on today, and what each part needs. Kept in step with
 // docs/PROJECT_PROGRESS.md; tests/components/pages.test.jsx checks it against the manifest.
@@ -72,8 +79,10 @@ export default function HowItWorksPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Open agentic website"
         title="How it works"
-        lead="An open agentic website: verified data, a published agent network, and the browser you already use."
+        lead="Three parts work together: opportunity records checked against official sources, a published network of two cooperating agents, and the browser you already use to run them. Below: what works today, how each record is checked, and what each label means."
+        facts={HOW_FACTS}
         art={<HeaderArt name="flow" />}
       />
       <PageBody className="flex flex-col gap-14">

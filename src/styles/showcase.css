@@ -1,5 +1,5 @@
 /*
- * Showcase pieces built on effects.css: the home hero panel, the site footer, the featured cards,
+ * Showcase pieces built on effects.css: the product mockups (home hero and page headers), the site footer, the featured cards,
  * the agent pipeline, the page-header illustrations and the About flowchart.
  *
  * Same rules as effects.css: tokens only, text never animates its opacity, decorative layers are
@@ -7,95 +7,425 @@
  */
 
 @layer components {
-  /* ================================================================== hero panel (home) */
+  /* ================================================================== product mockups */
 
-  /* A flat, app-like panel holding three record cards. No 3D: depth comes from layering,
-     light and one focus highlight that moves calmly from card to card. */
-  .hero-panel {
+  /* Realistic views of the site itself (components/illustrations/ProductScenes.jsx): the home
+     hero and the Assistant, How it works and About headers. Flat surfaces, real type, soft
+     layered shadows; depth only where a page asks for it (.scene-tilt, .layer). */
+  .mock-window {
     position: relative;
+    overflow: hidden;
     border-radius: var(--radius-2xl);
-    padding: 0.875rem;
-    background-color: var(--color-glass);
-    border: 1px solid var(--color-sage-hairline);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
     box-shadow:
-      inset 0 1px 0 0 var(--color-ivory-sheen),
+      0 0 0 6px var(--color-ivory-line),
+      0 40px 80px -30px var(--color-forest-shade),
       var(--shadow-float);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    color: var(--color-ink);
   }
-  /* Soft amber light behind the panel. */
-  .hero-panel::before {
-    content: "";
-    position: absolute;
-    inset: -18% -12%;
-    z-index: -1;
-    background: radial-gradient(closest-side, var(--color-amber-haze), transparent 75%);
-    pointer-events: none;
-  }
-
-  .hero-panel-bar {
+  .mock-bar {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.25rem 0.5rem 0.875rem;
+    padding: 0.7rem 0.9rem;
+    background-color: var(--color-sunken);
+    border-bottom: 1px solid var(--color-line);
   }
-  .hero-panel-dot {
-    width: 0.55rem;
-    height: 0.55rem;
+  .mock-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    flex-shrink: 0;
     border-radius: var(--radius-full);
-    background-color: var(--color-sage-hairline);
+    background-color: var(--color-line-strong);
   }
-  .hero-panel-dot:first-child {
-    background-color: var(--color-amber);
+  .mock-url {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: 0.6rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-size: 0.72rem;
+    color: var(--color-ink-muted);
+  }
+  .mock-field {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-canvas);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+  .mock-tab {
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-line);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+  .mock-tab[data-active] {
+    background-color: var(--color-action);
+    border-color: var(--color-action);
+    color: var(--color-on-action);
+  }
+  .mock-pill {
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-amber-tint);
+    color: var(--color-amber-ink);
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mock-status {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--color-line);
+    background-color: var(--color-sunken);
+    font-size: 0.72rem;
+    color: var(--color-ink-muted);
+  }
+  .mock-skeleton {
+    display: block;
+    height: 0.6rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-sunken);
+  }
+  .mock-skeleton:nth-child(2n) {
+    width: 70%;
+  }
+  /* A note pinned beside a window, with an amber edge. */
+  .mock-note {
+    position: absolute;
+    padding: 1rem 1.1rem 1rem 1.25rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-left: 3px solid var(--color-amber);
+    box-shadow:
+      0 30px 60px -24px var(--color-forest-shade),
+      var(--shadow-lift);
+    color: var(--color-ink);
   }
 
-  .hero-record {
+  /* One record row in the hero window. A calm focus highlight moves from row to row. */
+  .showcase-record {
     --cycle: 9s;
     position: relative;
     overflow: hidden;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem 1rem;
-    padding: 1.1rem 1.25rem 1.1rem 1.4rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 0.85rem;
+    padding: 0.85rem 1rem 0.85rem 1.1rem;
     border-radius: var(--radius-xl);
     border: 1px solid var(--color-line);
     background-color: var(--color-surface);
     box-shadow: var(--shadow-card);
     animation: record-focus var(--cycle) var(--ease-standard) infinite both;
-    animation-delay: calc(var(--i) * var(--cycle) / 3);
+    animation-delay: calc(var(--i, 0) * var(--cycle) / 3);
   }
-  .hero-record + .hero-record {
-    margin-top: 0.75rem;
-  }
-  /* Amber accent along the left edge of the card in focus. */
-  .hero-record::before {
+  .showcase-record::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 0.9rem;
-    bottom: 0.9rem;
+    top: 0.85rem;
+    bottom: 0.85rem;
     width: 3px;
     border-radius: 0 var(--radius-full) var(--radius-full) 0;
     background-color: var(--color-amber);
     transform: scaleY(0);
     animation: record-bar var(--cycle) var(--ease-standard) infinite both;
-    animation-delay: calc(var(--i) * var(--cycle) / 3);
+    animation-delay: calc(var(--i, 0) * var(--cycle) / 3);
   }
 
-  /* Flat floating labels on the panel's corners. */
-  .hero-float {
-    position: absolute;
+  /* Key points under a page header's lead. */
+  .header-fact {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.55rem 0.95rem;
+    padding: 0.45rem 0.9rem;
     border-radius: var(--radius-full);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-line);
-    box-shadow: var(--shadow-lift);
+    background-color: var(--color-glass);
+    border: 1px solid var(--color-sage-hairline);
     font-size: var(--text-sm);
     font-weight: 500;
+    color: var(--color-ink-inverse);
+  }
+
+  /* Header scenes turn gently towards the pointer (--tilt-x/--tilt-y from usePointerTilt). */
+  .scene-tilt {
+    --tilt-x: 0;
+    --tilt-y: 0;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(1400px) rotateX(calc(5deg - var(--tilt-y) * 3deg))
+      rotateY(calc(-9deg + var(--tilt-x) * 5deg));
+    transition: transform 900ms var(--ease-out);
+  }
+
+  /* Assistant: a conversation. */
+  .chat-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-forest);
+    border: 2px solid var(--color-sunken);
+    color: var(--color-amber);
+  }
+  .chat-avatar + .chat-avatar {
+    margin-left: -0.55rem;
+    background-color: var(--color-pine);
+  }
+  .chat-live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-success);
+    animation: pulse 2.4s var(--ease-out) infinite;
+  }
+  .chat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.1rem 1rem;
+    background-color: var(--color-canvas);
+  }
+  .chat-bubble {
+    max-width: 88%;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-xl);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .chat-bubble[data-from="you"] {
+    align-self: flex-end;
+    border-bottom-right-radius: var(--radius-sm);
+    background-color: var(--color-forest);
+    color: var(--color-ink-inverse);
+  }
+  .chat-bubble[data-from="agent"] {
+    align-self: flex-start;
+    border-bottom-left-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-raised);
+  }
+  .chat-trace {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-full);
+    border: 1px dashed var(--color-line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--color-ink-muted);
+  }
+  .chat-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-line);
+  }
+  .chat-result > :last-child {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .chat-composer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0.75rem 0.7rem 1rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted);
+  }
+  .chat-send {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-left: auto;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  /* How it works: three panes stacked in depth, data at the back, the browser in front. */
+  .layer-stack {
+    position: relative;
+    height: 24.5rem;
+    transform-style: preserve-3d;
+  }
+  .layer {
+    position: absolute;
+    transform: translateZ(var(--z, 0px));
+    border-radius: var(--radius-xl);
+    box-shadow:
+      0 40px 70px -28px var(--color-forest-shade),
+      var(--shadow-lift);
+  }
+  .layer-tag {
+    position: absolute;
+    top: -0.75rem;
+    right: 0.9rem;
+    z-index: 1;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-amber);
+    color: var(--color-on-highlight);
+    font-size: 0.66rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-raised);
+  }
+  .code-pane {
+    background-color: var(--color-forest);
+    border: 1px solid var(--color-sage-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.75;
+    color: var(--color-ivory);
+  }
+  .code-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    border-bottom: 1px solid var(--color-sage-hairline);
+    background-color: var(--color-ivory-line);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  .code-line {
+    display: grid;
+    grid-template-columns: 1.4rem 1fr;
+    white-space: pre;
+  }
+  .code-num,
+  .tok-punc {
+    color: var(--color-sage);
+  }
+  .tok-key {
+    color: var(--color-amber-soft);
+  }
+  .tok-str {
+    color: var(--color-ivory);
+  }
+  .agent-pane {
+    padding: 1rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+  .agent-node {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-sunken);
+    border: 1px solid var(--color-line);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
     color: var(--color-ink-strong);
+  }
+  .agent-node svg {
+    color: var(--color-amber-ink);
+  }
+  .agent-link {
+    width: 2px;
+    height: 0.6rem;
+    margin-left: 1.05rem;
+    background-color: var(--color-amber);
+  }
+  .agent-action {
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-amber-tint);
+    color: var(--color-amber-ink);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+  }
+
+  /* About: a record's check on paper, with a second sheet behind and a date stamp. */
+  .paper {
+    position: relative;
+    display: block;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
+    border: 1px solid var(--color-line);
+    box-shadow:
+      inset 0 1px 0 0 var(--color-white),
+      0 36px 60px -24px var(--color-forest-shade),
+      var(--shadow-card);
+    color: var(--color-ink);
+  }
+  .paper-back {
+    position: absolute;
+    inset: 1.4rem 0 1.6rem 1.6rem;
+    transform: rotate(5deg);
+    background:
+      repeating-linear-gradient(180deg, transparent 0 1.6rem, var(--color-line) 1.6rem calc(1.6rem + 1px)),
+      linear-gradient(180deg, var(--color-paper), var(--color-parchment));
+  }
+  .paper-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-top: 1px dashed var(--color-line-strong);
+  }
+  .check-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-success-tint);
+    color: var(--color-success);
+  }
+  .stamp {
+    position: absolute;
+    right: -0.25rem;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 6.75rem;
+    height: 6.75rem;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-amber-ink);
+    outline: 1px solid var(--color-amber-ink);
+    outline-offset: 3px;
+    background-color: var(--color-amber-tint);
+    color: var(--color-amber-ink);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-lift);
+    transform: rotate(-12deg);
+    animation: stamp-in 700ms var(--ease-out) 600ms both;
   }
 
   /* ================================================================== site footer */
@@ -699,7 +1029,7 @@
   27% {
     border-color: var(--color-highlight);
     box-shadow: var(--shadow-lift);
-    translate: -6px 0;
+    translate: 0 -2px;
   }
 }
 @keyframes record-bar {
@@ -711,5 +1041,13 @@
   6%,
   27% {
     transform: scaleY(1);
+  }
+}
+@keyframes stamp-in {
+  from {
+    transform: rotate(-24deg) scale(1.35);
+  }
+  to {
+    transform: rotate(-12deg) scale(1);
   }
 }

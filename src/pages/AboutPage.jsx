@@ -1,10 +1,27 @@
 import { Link } from "react-router";
-import { BadgeCheck, Compass, Globe2, HeartHandshake, Layers, Scale, Users } from "lucide-react";
+import {
+  BadgeCheck,
+  Code2,
+  Compass,
+  Globe2,
+  HeartHandshake,
+  Layers,
+  Scale,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { CATEGORY_ICONS } from "../components/opportunity";
 import { CATEGORIES, ELIGIBILITY_GRADES } from "../config/opportunities.js";
 import { SOURCE_URL } from "../config/site.js";
+
+// Key points under the page title, each told in full in the story below.
+const ABOUT_FACTS = [
+  { icon: HeartHandshake, text: "Independent" },
+  { icon: Code2, text: "Open source, Apache 2.0" },
+  { icon: ShieldCheck, text: "No account, no tracking" },
+];
 
 // The About story, top to bottom: the problem, the people, the scope, the method, the rules,
 // the technology and the independence behind it. Each step is one card on a connected
@@ -182,8 +199,10 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
+        eyebrow="About the project"
         title="About"
-        lead="Why Somali Opportunity Network exists, who it is for, and how it is built."
+        lead="Somali Opportunity Network is an independent, open-source guide to scholarships, free courses, technology programs and programming resources. It is built for students and developers in Somalia, so every record says plainly whether applicants from Somalia can apply, and links to its official source."
+        facts={ABOUT_FACTS}
         art={<HeaderArt name="journey" />}
       />
       <PageBody>

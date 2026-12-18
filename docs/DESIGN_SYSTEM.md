@@ -153,14 +153,14 @@ stays small on slow connections).
 
 Showcase pieces (`src/styles/showcase.css`, same rules):
 
-| Class                                     | What it does                                                                                               |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `hero-panel`, `hero-record`, `hero-float` | Home hero: flat app-like panel with three record cards; a calm focus highlight moves card to card (no 3D)  |
-| `footer-*`                                | Site footer: principle pillars with icons, icon links with a sliding arrow, smooth back-to-top button      |
-| `feature-*`                               | Featured opportunities (`OpportunityFeatureCard`): dark cover with index numeral, labelled facts           |
-| `pipeline-*`                              | Home agent steps: a hairline rail with one travelling light; each node lights up as it passes              |
-| `header-art`, `art-*`, `stop-*`           | Page-header illustrations (`components/illustrations/HeaderArt.jsx`), SVG in tokens, tilt with the pointer |
-| `story-*`                                 | About page: connected vertical flowchart, cards alternating left and right of a central rail               |
+| Class                                                                                                                 | What it does                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mock-*`, `showcase-record`, `chat-*`, `layer-*`, `code-*`, `agent-*`, `paper*`, `stamp`, `scene-tilt`, `header-fact` | Realistic product views (components/illustrations/ProductScenes.jsx): home hero window with live records, Assistant chat, How it works layered panes in 3D, About record check on paper; key-point pills under page leads |
+| `footer-*`                                                                                                            | Site footer: principle pillars with icons, icon links with a sliding arrow, smooth back-to-top button                                                                                                                     |
+| `feature-*`                                                                                                           | Featured opportunities (`OpportunityFeatureCard`): dark cover with index numeral, labelled facts                                                                                                                          |
+| `pipeline-*`                                                                                                          | Home agent steps: a hairline rail with one travelling light; each node lights up as it passes                                                                                                                             |
+| `header-art`, `art-*`, `stop-*`                                                                                       | Page-header illustrations (`components/illustrations/HeaderArt.jsx`), SVG in tokens, tilt with the pointer                                                                                                                |
+| `story-*`                                                                                                             | About page: connected vertical flowchart, cards alternating left and right of a central rail                                                                                                                              |
 
 Rules: text never animates its opacity (it is readable in every frame and contrast checks see
 the final colours); only decorative layers fade. Pointer and scroll effects exist only under

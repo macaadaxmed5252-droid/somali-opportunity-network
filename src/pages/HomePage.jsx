@@ -4,19 +4,17 @@ import {
   ArrowUpRight,
   BadgeCheck,
   CalendarCheck,
-  CircleCheck,
-  Globe2,
   Link2,
   MessagesSquare,
-  Quote,
   ShieldCheck,
   Sparkles,
   UserCheck,
   Workflow,
 } from "lucide-react";
-import { Badge, buttonClasses, Spinner } from "../components/ui";
+import { buttonClasses, Spinner } from "../components/ui";
+import { HeroShowcase } from "../components/illustrations/ProductScenes.jsx";
 import { CATEGORY_ICONS, DemoNotice, OpportunityFeatureCard, SearchForm } from "../components/opportunity";
-import { CATEGORIES, CATEGORY_BY_ID } from "../config/opportunities.js";
+import { CATEGORIES } from "../config/opportunities.js";
 import { SITE_TAGLINE } from "../config/site.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
@@ -93,85 +91,6 @@ function Featured() {
   );
 }
 
-// The hero's picture: a flat, app-like panel with one record card per main category. A calm
-// focus highlight moves from card to card. Decorative (aria-hidden): every fact it shows is
-// also said in words on the page (category descriptions, eligibility grades, how records are
-// checked).
-const SCENE = [
-  {
-    category: "scholarship",
-    grade: "Somalia named",
-    gradeIcon: CircleCheck,
-    tone: "success",
-    check: "Eligibility quoted",
-    checkIcon: Quote,
-  },
-  {
-    category: "course",
-    grade: "Open to all countries",
-    gradeIcon: Globe2,
-    tone: "success",
-    check: "Official source",
-    checkIcon: Link2,
-  },
-  {
-    category: "tech_program",
-    grade: "Checked on the official page",
-    gradeIcon: BadgeCheck,
-    tone: "neutral",
-    check: "Dated check",
-    checkIcon: CalendarCheck,
-  },
-];
-
-function HeroPanel() {
-  return (
-    <div
-      aria-hidden="true"
-      className="rise-fade relative hidden lg:block"
-      style={{ "--rise-delay": "200ms" }}
-    >
-      <div className="hero-panel ml-auto max-w-[27rem]">
-        <div className="hero-panel-bar">
-          <span className="hero-panel-dot" />
-          <span className="hero-panel-dot" />
-          <span className="hero-panel-dot" />
-          <span className="ml-auto flex items-center gap-1.5 text-xs font-medium text-ink-inverse-muted">
-            <ShieldCheck className="size-3.5 text-ink-inverse-accent" />
-            Checked against official sources
-          </span>
-        </div>
-        {SCENE.map(({ category, grade, gradeIcon, tone, check, checkIcon: CheckIcon }, i) => {
-          const Icon = CATEGORY_ICONS[category];
-          const info = CATEGORY_BY_ID[category];
-          return (
-            <div key={category} className="hero-record" style={{ "--i": i }}>
-              <span className="tile-3d row-span-3 size-11">
-                <Icon className="size-5" />
-              </span>
-              <p className="text-xs font-semibold tracking-wide text-ink-accent uppercase">{info.label}</p>
-              <p className="text-sm font-medium text-ink-strong">{info.description}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <Badge tone={tone} icon={gradeIcon}>
-                  {grade}
-                </Badge>
-                <span className="flex items-center gap-1 text-xs text-ink-muted">
-                  <CheckIcon className="size-3.5" />
-                  {check}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <span className="hero-float -bottom-5 -left-6">
-        <Link2 className="size-4 text-ink-accent" />
-        Official sources only
-      </span>
-    </div>
-  );
-}
-
 function SectionIntro({ id, eyebrow, title, children, inverse = false }) {
   return (
     <div className="max-w-3xl">
@@ -231,7 +150,9 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-          <HeroPanel />
+          <div aria-hidden="true" className="rise-fade hidden lg:block" style={{ "--rise-delay": "200ms" }}>
+            <HeroShowcase />
+          </div>
         </div>
       </section>
 
