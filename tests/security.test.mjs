@@ -287,9 +287,13 @@ test("network guard: partner requests time out or stop; other requests pass unch
   const guarded = guardFetch(never, { origins: [partner], timeoutMs: 200, stopSignal: () => stop.signal });
   assert.equal(guarded.sonGuard, true);
 
+  // AbortSignal.timeout does not keep Node's event loop alive (browsers have no such loop):
+  // hold it open with a plain timer while the guarded request waits, or Node 22 ends the test.
+  const keepAlive = setTimeout(() => {}, 5000);
   const started = Date.now();
   await assert.rejects(guarded(`${partner}/agent-manifest.json`), (e) => e.name === "TimeoutError");
   const took = Date.now() - started;
+  clearTimeout(keepAlive);
   assert.ok(took >= 150 && took < 2000, `${took} ms`);
 
   const stopped = guarded(`${partner}/links.json`);
