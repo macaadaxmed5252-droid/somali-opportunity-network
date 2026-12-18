@@ -113,7 +113,7 @@ body > dialog button {
   }
 }
 
-/* Redesign: inside the page's console (styles/showcase.css .workspace), the runtime's parts
+/* Redesign: inside the page's console (styles/showcase.css .chat-shell), the runtime's parts
    read as one app: a quiet header, a chat with brand bubbles and a pill composer, agent cards
    and a settings card. Colours stay on tokens; contrast pairs are those checked in T14. */
 #agent-app .ns-header {
@@ -170,7 +170,7 @@ body > dialog button {
   border-radius: var(--radius-full);
 }
 @media (min-width: 761px) {
-  .ws-main .assistant-panels {
+  .chat-stage .assistant-panels {
     grid-template-columns: minmax(0, 1fr) 220px;
   }
 }

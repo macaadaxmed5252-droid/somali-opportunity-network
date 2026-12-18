@@ -1,16 +1,5 @@
 import { Link } from "react-router";
-import {
-  BadgeCheck,
-  Check,
-  CircleStop,
-  Database,
-  ExternalLink,
-  KeyRound,
-  Lock,
-  Search,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { BadgeCheck, Check, CircleStop, ExternalLink, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Spinner } from "../components/ui";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
@@ -38,44 +27,37 @@ const PHASES = {
   load_failed: { label: "Unavailable", tone: "danger" },
 };
 
-// The workspace sidebar's first block: the assistant's state in words, Stop while it works,
-// and the provider setup (never the key itself).
+// One quiet row above the chat: the assistant's state in words, Stop while it works, and the
+// provider setup (never the key itself).
 function StatusBar({ state, stop }) {
   const phase = PHASES[state.phase] ?? PHASES.loading;
   const running = state.phase === "running";
   const setup = state.setup;
   return (
-    <section aria-labelledby="assistant-status-title" className="ws-block">
-      <h2 id="assistant-status-title" className="ws-label">
+    <section aria-labelledby="assistant-status-title" className="chat-status">
+      <h2 id="assistant-status-title" className="sr-only">
         Assistant status
       </h2>
-      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-3">
         <Badge tone={phase.tone}>{phase.label}</Badge>
         {running && <Spinner size="sm" decorative />}
+        <p
+          id="assistant-status"
+          role="status"
+          className="min-w-0 basis-full text-sm text-ink-muted sm:flex-1 sm:basis-0"
+          data-testid="assistant-status"
+          data-phase={state.phase}
+        >
+          {statusText(state)}
+        </p>
         {running && (
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={CircleStop}
-            onClick={stop}
-            className="ml-auto"
-            data-testid="assistant-stop"
-          >
+          <Button variant="secondary" size="sm" icon={CircleStop} onClick={stop} data-testid="assistant-stop">
             Stop
           </Button>
         )}
       </div>
-      <p
-        id="assistant-status"
-        role="status"
-        className="mt-3 text-sm leading-relaxed"
-        data-testid="assistant-status"
-        data-phase={state.phase}
-      >
-        {statusText(state)}
-      </p>
       {setup && (
-        <dl className="ws-setup">
+        <dl className="chat-setup">
           <div>
             <dt>AI provider</dt>
             <dd className="font-mono" data-testid="assistant-router">
@@ -94,6 +76,61 @@ function StatusBar({ state, stop }) {
           </div>
         </dl>
       )}
+    </section>
+  );
+}
+
+// The three things a visitor does, in order. The current one follows the assistant's phase.
+const USE_STEPS = [
+  {
+    title: "Connect an AI provider",
+    text: (
+      <>
+        Open ⚙ AI model settings under the chat. Select <strong>Connect with OpenRouter</strong> or{" "}
+        <strong>Connect with Otari</strong>, or paste a key, then <strong>Save and start</strong>.
+      </>
+    ),
+  },
+  { title: "Ask in your own words", text: "A subject, a level of study, a country or a budget." },
+  {
+    title: "Check the official source",
+    text: "Every answer links to its record and the provider's own page.",
+  },
+];
+
+function currentStep(phase) {
+  if (phase === "needs_key") return 0;
+  if (["ready", "running", "failed", "stopped"].includes(phase)) return 1;
+  if (phase === "done") return 2;
+  return -1;
+}
+
+function UseSteps({ phase }) {
+  const current = currentStep(phase);
+  return (
+    <section aria-labelledby="use-title">
+      <h2 id="use-title" className="sr-only">
+        How to use the assistant
+      </h2>
+      <ol className="use-steps">
+        {USE_STEPS.map((step, i) => {
+          const state = current < 0 ? "todo" : i < current ? "done" : i === current ? "current" : "todo";
+          return (
+            <li key={step.title} data-state={state} aria-current={state === "current" ? "step" : undefined}>
+              <span aria-hidden="true" className="use-mark">
+                {state === "done" ? <Check className="size-3.5" /> : i + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold text-ink-strong">
+                  {state === "done" && <span className="sr-only">Done: </span>}
+                  {step.title}
+                </span>
+                <span className="mt-1 block text-sm text-ink-muted">{step.text}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -127,70 +164,43 @@ function statusText(state) {
  */
 function PartnerSites() {
   const { partners, failed } = usePartnerSites();
-
   return (
-    <section aria-labelledby="partners-title" className="hood-col" data-testid="partner-sites">
-      <p className="hood-kicker">With your consent</p>
-      <h2 id="partners-title" className="mt-2 text-2xl">
-        Partner site
-      </h2>
-      {failed && <p className="mt-3 text-sm">The partner list could not be loaded.</p>}
+    <div className="know-col" data-testid="partner-sites">
+      <h3 className="know-title">Partner site</h3>
+      {failed && <p>The partner list could not be loaded.</p>}
       {partners?.map((p) => (
-        <div key={p.network_url} className="mt-3 flex flex-col gap-4" data-partner-origin={p.origin}>
-          <p className="text-ink-muted">
+        <div key={p.network_url} className="flex flex-col gap-3" data-partner-origin={p.origin}>
+          <p>
             For research calls such as PhD positions, the assistant can ask{" "}
-            <a href={p.page_url} className="font-semibold" rel="noopener noreferrer" target="_blank">
+            <a href={p.page_url} rel="noopener noreferrer" target="_blank">
               {p.name}
               <ExternalLink aria-hidden="true" className="ml-1 inline size-3.5 align-[-0.1em]" />
             </a>
             . {p.run_by} It asks only after you select <strong>Allow</strong> on a card in the chat.
           </p>
-          <dl className="hood-facts">
-            <div>
-              <dt>Origin</dt>
-              <dd className="break-all font-mono text-xs" data-testid="partner-origin">
-                {p.origin}
-              </dd>
-            </div>
-            <div>
-              <dt>Network</dt>
-              <dd className="break-all font-mono text-xs" data-testid="partner-network">
-                {p.network_url}
-              </dd>
-            </div>
-            <div>
-              <dt>It gets</dt>
-              <dd>{p.receives}</dd>
-            </div>
-            <div>
-              <dt>It cannot</dt>
-              <dd>{p.cannot}</dd>
-            </div>
+          <dl className="know-facts">
+            <dt>Origin</dt>
+            <dd className="break-all" data-testid="partner-origin">
+              {p.origin}
+            </dd>
+            <dt>Network</dt>
+            <dd className="break-all" data-testid="partner-network">
+              {p.network_url}
+            </dd>
+            <dt>It gets</dt>
+            <dd>{p.receives}</dd>
+            <dt>It cannot</dt>
+            <dd>{p.cannot}</dd>
           </dl>
         </div>
       ))}
-    </section>
+    </div>
   );
 }
-
-const CONNECT_STEPS = [
-  <>Open ⚙ AI model settings below the chat.</>,
-  <>
-    Select <strong>Connect with OpenRouter</strong> or <strong>Connect with Otari</strong> and approve a key
-    there, with nothing to copy. Or paste a key you made on the provider's site.
-  </>,
-  <>
-    Select <strong>Save and start</strong>. To remove it later, use <strong>Delete setup</strong>.
-  </>,
-];
-
-// Phases in which a provider is connected, so every setup step is done.
-const CONNECTED = new Set(["ready", "running", "done", "failed", "stopped"]);
 
 export default function AssistantPage() {
   const { ref, state, limits, stop } = useAssistant();
   const unavailable = state.phase === "boot_failed" || state.phase === "load_failed";
-  const connected = CONNECTED.has(state.phase) || Boolean(state.setup?.keySaved);
 
   return (
     <>
@@ -202,9 +212,11 @@ export default function AssistantPage() {
         art={<HeaderArt name="assistant" />}
       />
 
-      <div className="mx-auto max-w-content px-4 md:px-6">
-        {unavailable && (
-          <div className="relative z-10 -mt-10 mb-6">
+      <PageBody>
+        <div className="mx-auto flex max-w-[66rem] flex-col gap-8">
+          <UseSteps phase={state.phase} />
+
+          {unavailable && (
             <Alert
               tone="error"
               title="The assistant is unavailable"
@@ -212,128 +224,49 @@ export default function AssistantPage() {
             >
               <p>The page still works: you can browse, search, filter and save opportunities yourself.</p>
             </Alert>
-          </div>
-        )}
+          )}
 
-        <div className={`workspace ${unavailable ? "" : "-mt-8 md:-mt-12"}`}>
-          <div aria-hidden="true" className="ws-chrome">
-            <span className="flex gap-1.5">
-              <span className="ws-dot" />
-              <span className="ws-dot" />
-              <span className="ws-dot" />
-            </span>
-            <span className="ws-address">
-              <Lock className="size-3" />
-              Opportunity assistant
-            </span>
-            <span className="w-12" />
-          </div>
-
-          <div className="ws-grid">
-            <div className="ws-side">
-              <StatusBar state={state} stop={stop} />
-
-              <section aria-labelledby="setup-title" className="ws-block">
-                <h2 id="setup-title" className="ws-label">
-                  Connect an AI provider
-                </h2>
-                <ol className="ws-steps">
-                  {CONNECT_STEPS.map((step, i) => {
-                    const done = connected;
-                    const current = !connected && i === 0;
-                    return (
-                      <li key={i} data-state={done ? "done" : current ? "current" : "todo"}>
-                        <span aria-hidden="true" className="ws-step-mark">
-                          {done ? <Check className="size-3.5" /> : i + 1}
-                        </span>
-                        <span>
-                          {done && <span className="sr-only">Done: </span>}
-                          {step}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-
-              <section aria-labelledby="limits-title" className="ws-block">
-                <h2 id="limits-title" className="ws-label">
-                  Limits
-                </h2>
-                {limits && (
-                  <div aria-hidden="true" className="ws-stats">
-                    <span>
-                      <strong>{limits.seconds}s</strong>
-                      time
-                    </span>
-                    <span>
-                      <strong>{limits.agentCalls}</strong>
-                      runs
-                    </span>
-                    <span>
-                      <strong>{limits.stepsPerAgent}</strong>
-                      steps
-                    </span>
-                  </div>
-                )}
-                <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                  {limits
-                    ? `Each question stops after ${limits.seconds} seconds, ${limits.agentCalls} agent runs or ${limits.stepsPerAgent} steps per agent. You can press Stop at any time.`
-                    : "Each question has a time limit and a step limit, and you can press Stop at any time."}
-                </p>
-              </section>
-            </div>
-
-            <section aria-label="Assistant chat, agents and AI model settings" className="ws-main">
+          <div className="chat-shell">
+            <StatusBar state={state} stop={stop} />
+            <section aria-label="Assistant chat, agents and AI model settings" className="chat-stage">
               <div ref={ref} data-testid="assistant-mount" />
             </section>
           </div>
 
-          <div className="ws-foot">
-            <span aria-hidden="true" className="ws-foot-icon">
-              <ShieldCheck className="size-4" />
-            </span>
-            <p className="text-sm">
+          <p className="flex gap-3 text-sm text-ink-muted">
+            <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-accent" />
+            <span>
               <strong className="text-ink-strong">What is sent, and where.</strong> Your messages, and the
               opportunity records the assistant reads, go to the AI provider you choose in ⚙ AI model
               settings. Your key stays in this browser and is sent only to that provider: never to this site,
               partner sites or anyone else. You approve every save before it happens.
-            </p>
-          </div>
-        </div>
-      </div>
+            </span>
+          </p>
 
-      <PageBody>
-        <div className="hood">
-          <section aria-labelledby="agents-title" className="hood-col">
-            <p className="hood-kicker">Under the hood</p>
-            <h2 id="agents-title" className="mt-2 text-2xl">
-              Two agents
+          <section aria-labelledby="know-title" className="know">
+            <h2 id="know-title" className="text-2xl">
+              Good to know
             </h2>
-            <div aria-hidden="true" className="hood-flow">
-              <span className="hood-node">
-                <Sparkles className="size-4" />
-                Concierge
-              </span>
-              <span className="hood-wire" />
-              <span className="hood-node">
-                <Search className="size-4" />
-                Researcher
-              </span>
-              <span className="hood-wire" />
-              <span className="hood-node hood-node-data">
-                <Database className="size-4" />
-                Verified records
-              </span>
+            <div className="know-grid">
+              <div className="know-col">
+                <h3 className="know-title">Two agents</h3>
+                <p>
+                  The <strong>Opportunity Concierge</strong> understands your request and explains the answer.
+                  It hands every search to the <strong>Opportunity Researcher</strong>, which reads this
+                  site's verified records and changes nothing. The Agents panel shows each step.
+                </p>
+              </div>
+              <div className="know-col">
+                <h3 className="know-title">Limits</h3>
+                <p>
+                  {limits
+                    ? `Each question stops after ${limits.seconds} seconds, ${limits.agentCalls} agent runs or ${limits.stepsPerAgent} steps per agent. You can press Stop at any time.`
+                    : "Each question has a time limit and a step limit, and you can press Stop at any time."}
+                </p>
+              </div>
+              <PartnerSites />
             </div>
-            <p className="text-ink-muted">
-              The <strong className="text-ink-strong">Opportunity Concierge</strong> understands your request
-              and explains the answer. It hands every search to the{" "}
-              <strong className="text-ink-strong">Opportunity Researcher</strong>, which reads this site's
-              verified records and changes nothing. The Agents panel shows each step.
-            </p>
           </section>
-          <PartnerSites />
         </div>
       </PageBody>
     </>

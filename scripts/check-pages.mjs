@@ -412,10 +412,9 @@ const ws = await evaluate(`({
   text: document.querySelector("main").innerText,
 })`);
 check(
-  "status, chat, agents, limits and setup sections",
-  ["Assistant status", "Two agents", "Limits", "Connect an AI provider"].every((p) =>
-    ws.panels.includes(p),
-  ) &&
+  "status, steps, chat and notes sections",
+  ["Assistant status", "How to use the assistant", "Good to know"].every((p) => ws.panels.includes(p)) &&
+    ["Connect an AI provider", "Two agents", "Limits", "Partner site"].every((t) => ws.text.includes(t)) &&
     ws.slots.every(Boolean) &&
     ws.input,
   ws.panels.join(" | "),
