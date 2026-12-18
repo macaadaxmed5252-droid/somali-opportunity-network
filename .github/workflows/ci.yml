@@ -1,0 +1,43 @@
+# Runs the offline checks on every push and pull request (V-3), so a change that breaks the
+# code, the data rules or the build fails here before Cloudflare Pages publishes it.
+# The browser checks (check:pages, check:security and the rest) need Chrome and a preview
+# server and are run before each release; docs/TESTING.md lists them.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Some tests read the official reference repository next to this one, at the commit
+      # the runtime is pinned to (runtime.lock.json).
+      - name: Check out the pinned reference repository
+        run: |
+          COMMIT=$(node -p "require('./runtime.lock.json').upstream.commit")
+          git clone --quiet https://github.com/cognizant-ai-labs/agentic-web.git ../agentic-web-reference
+          git -C ../agentic-web-reference checkout --quiet "$COMMIT"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:tokens
+      - run: npm run check:imports
+      - run: npm run check:contrast
+      - run: npm test
+      - run: npm run test:components
+      - run: npm run verify:runtime
+      - run: npm run validate:data
+      - run: npm run build
+      - run: npm run check:build
+      - run: npm run check:security-static

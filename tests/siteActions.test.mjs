@@ -2,7 +2,7 @@
 // own ActionRegistry (public/runtime/actions.js): registration, the runtime's schema checks on
 // arguments and results, every action on the live verified dataset, refusals, reads that
 // change nothing, and the save action's approval gate.
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -387,4 +387,28 @@ test("results contain no private data and the only request is the site's data fi
   );
   store.remove("ibm-skillsbuild");
   assert.equal(fetches, 1, "one download of the site's own data, shared by every action");
+});
+
+// ------------------------------------------------------------------ stale records (V-4)
+
+test("a record last checked more than 180 days ago says so; a fresh one does not", async () => {
+  const id = "ibm-skillsbuild";
+  const checked = LIVE.records.find((r) => r.id === id).verification_date;
+  const fresh = await result("get_opportunity_details", { id });
+  assert.equal(fresh.opportunity.needs_recheck, undefined, "fresh record: no flag");
+  const later = Date.parse(`${checked}T12:00:00Z`) + 200 * 24 * 60 * 60 * 1000;
+  mock.timers.enable({ apis: ["Date"], now: later });
+  try {
+    const old = await result("get_opportunity_details", { id });
+    assert.match(old.opportunity.needs_recheck, /more than 180 days/);
+    const listed = await result("search_opportunities", { query: "ai" });
+    assert.ok(
+      listed.results.every((r) => typeof r.needs_recheck === "string"),
+      "every verified result is flagged",
+    );
+    const rows = await result("compare_opportunities", { ids: [id, "exercism"] });
+    assert.ok(rows.opportunities.every((r) => typeof r.needs_recheck === "string"));
+  } finally {
+    mock.timers.reset();
+  }
 });

@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 import { ArrowUpRight, Building2, Wallet } from "lucide-react";
 import { Badge, Card } from "../ui";
-import { categoryLabel, costLabel, isDemo } from "./format.js";
+import { categoryLabel, costLabel, isDemo, isStale } from "./format.js";
 import { CATEGORY_ICONS } from "./categoryIcons.js";
-import { DeadlineText, DemoBadge, EligibilityBadge } from "./OpportunityMeta.jsx";
+import { DeadlineText, DemoBadge, EligibilityBadge, StaleBadge } from "./OpportunityMeta.jsx";
 import { SaveButton } from "./SaveButton.jsx";
 
 /**
@@ -21,6 +21,7 @@ export function OpportunityCard({ record, headingLevel = 3, today }) {
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{categoryLabel(record.category)}</Badge>
           {isDemo(record) && <DemoBadge />}
+          {isStale(record, today) && <StaleBadge />}
         </div>
         <span aria-hidden="true" className="tile-3d size-10 shrink-0">
           <Icon className="size-5" />

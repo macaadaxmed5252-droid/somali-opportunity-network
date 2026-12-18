@@ -97,6 +97,19 @@ describe("OpportunityCard", () => {
     expect(article.textContent.includes("Eligibility not stated")).toBe(!known);
   });
 
+  it("marks a verified record checked more than 180 days ago, and no fresh one", () => {
+    const record = toRecord(LIVE.records[0]);
+    const old = render(
+      <MemoryRouter>
+        <OpportunityCard record={{ ...record, verifiedOn: "2026-01-01" }} today="2026-12-14" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Needs re-check")).toBeTruthy();
+    old.unmount();
+    card(record);
+    expect(screen.queryByText("Needs re-check")).toBeNull();
+  });
+
   it("marks a demonstration record", () => {
     card(toRecord(DEMO.records[0]));
     expect(screen.getByText("Demonstration")).toBeTruthy();

@@ -17,10 +17,12 @@
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
 
-# Partner sites load the action bridge in a frame.
+# Partner sites load the action bridge in a frame, so it has no frame-ancestors limit. It
+# still gets its own policy: only this site's scripts and requests, nothing else (V-1).
 /bridge/*
   ! Content-Security-Policy
   ! X-Frame-Options
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'
 
 # The official runtime's sandbox worker keeps its own locked-down policy.
 /runtime/sandbox-worker.js

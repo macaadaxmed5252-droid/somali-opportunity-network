@@ -5,6 +5,7 @@ import {
   CERTIFICATE_TYPES,
   COST_TYPES,
   ELIGIBILITY_GRADES,
+  STALE_AFTER_DAYS,
 } from "../../config/opportunities.js";
 import { daysBetween, formatDate } from "../../lib/dates.js";
 
@@ -43,3 +44,10 @@ export function deadlineInfo(deadline, today) {
 }
 
 export const isDemo = (record) => record?.status !== "verified";
+
+/** A verified record whose last check is older than STALE_AFTER_DAYS (V-4). */
+export const isStale = (record, today) =>
+  !isDemo(record) &&
+  !!record?.verifiedOn &&
+  !!today &&
+  daysBetween(record.verifiedOn, today) > STALE_AFTER_DAYS;

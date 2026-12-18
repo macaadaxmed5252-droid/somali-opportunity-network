@@ -385,6 +385,17 @@ check(
       /X-Frame-Options|frame-ancestors/i.test(x.key + x.value),
     ),
 );
+// The bridge may be framed, but it still runs only this site's own scripts (V-1).
+check(
+  "the action bridge has its own CSP: own scripts and requests only, no object or base hijack",
+  rulesFor("/bridge/action-bridge.html").some(
+    (x) =>
+      x.key === "Content-Security-Policy" &&
+      ["default-src 'self'", "script-src 'self'", "object-src 'none'", "base-uri 'none'"].every((d) =>
+        x.value.includes(d),
+      ),
+  ),
+);
 
 // The production host is Cloudflare Pages (T15), which reads public/_headers. Its rules must
 // give every path the same headers as vercel.json, which the local test servers apply.

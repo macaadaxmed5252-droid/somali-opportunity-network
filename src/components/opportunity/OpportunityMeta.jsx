@@ -1,4 +1,4 @@
-import { CalendarClock, CircleCheck, CircleHelp, CircleX, FlaskConical, Globe2 } from "lucide-react";
+import { CalendarClock, CircleCheck, CircleHelp, CircleX, FlaskConical, Globe2, History } from "lucide-react";
 import { Badge } from "../ui";
 import { todayIso } from "../../lib/dates.js";
 import { deadlineInfo, eligibilityInfo } from "./format.js";
@@ -16,6 +16,15 @@ export function EligibilityBadge({ grade }) {
   return (
     <Badge tone={tone} icon={icon}>
       {eligibilityInfo(grade).label}
+    </Badge>
+  );
+}
+
+/** Marks a record whose last check is old: confirm on the provider's site (V-4). */
+export function StaleBadge() {
+  return (
+    <Badge tone="warning" icon={History}>
+      Needs re-check
     </Badge>
   );
 }

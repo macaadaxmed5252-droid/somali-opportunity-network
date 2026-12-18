@@ -97,6 +97,8 @@ so the model cannot name an opportunity that does not exist. Every result includ
   - `cost`, `certificate`;
   - `deadline {kind, status, text, date?, date_label?, days_left?, note?}`;
   - `level`, `verified_on`, `official_url` (the provider's page: the only link to give), `page` (this site's path);
+  - `needs_recheck`, only when the record was last checked more than 180 days ago: the model
+    must tell the visitor to confirm every detail on the official site (V-4);
   - `saved` (whether the visitor saved it).
 - **Errors:**
   - a blank query → `{ok:false, field:"query"}`;
@@ -147,7 +149,7 @@ so the model cannot name an opportunity that does not exist. Every result includ
 - **Output:** `{ok, today, opportunities[], same_in_all[], different[]}`.
   - Each row has: `id`, `title`, `provider`, `category`, `somalia_eligibility`, `cost`,
     `certificate`, `deadline`, `deadline_status`, `days_left?`, `level`, `mode`,
-    `duration`, `verified_on`, `official_url`, `saved`.
+    `duration`, `verified_on`, `needs_recheck` (when stale), `official_url`, `saved`.
   - `same_in_all` and `different` name the compared fields.
 
 ### get_partner_sites (`read`, T12)

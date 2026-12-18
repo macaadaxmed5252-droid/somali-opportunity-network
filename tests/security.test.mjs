@@ -253,6 +253,12 @@ test("redact: the key and key-shaped strings are hidden in text and in nested tr
   assert.equal(out.split(HIDDEN).length - 1, 3);
   // Short values and the runtime's "demo" placeholder are never treated as keys.
   assert.equal(redactText("a demo of keys", ["demo", "a"]), "a demo of keys");
+  const otari = `otk_${"A1b2".repeat(8)}`;
+  assert.equal(
+    redactText(`401: key ${otari} is not valid`),
+    `401: key ${HIDDEN} is not valid`,
+    "Otari key shape",
+  );
   const event = { kind: "model_call", responseText: echoed, nested: [{ deep: { error: custom } }], n: 4 };
   const safe = redactDeep(event, [custom]);
   assert.ok(!JSON.stringify(safe).includes(custom));

@@ -14,6 +14,7 @@
 import { store } from "./core/opportunity-store.js";
 import { requestApproval } from "./core/action-approval.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
+import { STALE_AFTER_DAYS } from "./core/opportunity-schema.js";
 
 const MAX_RESULTS = 25;
 const DEFAULT_RESULTS = 10;
@@ -118,6 +119,11 @@ function summaryOf(record, today) {
     deadline: deadlineFor(record.deadline, today),
     level: record.level,
     verified_on: record.verifiedOn,
+    ...(record.status === "verified" && daysBetween(record.verifiedOn, today) > STALE_AFTER_DAYS
+      ? {
+          needs_recheck: `Last checked more than ${STALE_AFTER_DAYS} days ago. Tell the visitor to confirm every detail on the official site.`,
+        }
+      : {}),
     official_url: record.officialUrl,
     page: `/opportunities/${record.id}`,
     saved: store.isSaved(record.id),
@@ -309,6 +315,7 @@ export async function compareOpportunities({ ids }) {
       mode: r.mode ?? "Not stated",
       duration: r.duration ?? "Not stated",
       verified_on: s.verified_on,
+      needs_recheck: s.needs_recheck,
       official_url: r.officialUrl,
       saved: s.saved,
     });
@@ -445,11 +452,16 @@ const SUMMARY_FIELDS = {
   deadline: DEADLINE,
   level: strs,
   verified_on: str,
+  needs_recheck: str,
   official_url: str,
   page: str,
   saved: bool,
 };
-const SUMMARY = obj(SUMMARY_FIELDS, Object.keys(SUMMARY_FIELDS));
+// needs_recheck appears only for a record whose last check is old (V-4).
+const SUMMARY = obj(
+  SUMMARY_FIELDS,
+  Object.keys(SUMMARY_FIELDS).filter((k) => k !== "needs_recheck"),
+);
 const DETAILS = obj(
   {
     ...SUMMARY_FIELDS,
@@ -467,7 +479,7 @@ const DETAILS = obj(
     sources: strs,
     verification: str,
   },
-  [...Object.keys(SUMMARY_FIELDS), "description", "eligibility", "sources", "verification"],
+  [...SUMMARY.required, "description", "eligibility", "sources", "verification"],
 );
 const RESULTS = { type: "array", maxItems: MAX_RESULTS, items: SUMMARY };
 const COMPARE_ROW = obj(
@@ -486,6 +498,7 @@ const COMPARE_ROW = obj(
     mode: str,
     duration: str,
     verified_on: str,
+    needs_recheck: str,
     official_url: str,
     saved: bool,
   },

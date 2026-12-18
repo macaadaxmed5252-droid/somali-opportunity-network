@@ -417,4 +417,5 @@ test("the UI option lists match the store's vocabulary", () => {
   assert.deepEqual(config.ELIGIBILITY_FILTERS.map((o) => o.value).filter(Boolean), query.ELIGIBILITY_FILTERS);
   assert.deepEqual(config.COST_FILTERS.map((o) => o.value).filter(Boolean), query.COST_FILTERS);
   assert.equal(config.MAX_QUERY_LENGTH, query.MAX_QUERY_LENGTH);
+  assert.equal(config.STALE_AFTER_DAYS, schema.STALE_AFTER_DAYS);
 });

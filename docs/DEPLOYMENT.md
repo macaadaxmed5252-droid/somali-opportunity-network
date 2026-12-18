@@ -88,7 +88,14 @@ existing Git repository). No credential was shared in chat.
 | Node.js                | the build image default, 22.23.4 (the project needs 22.22 or newer) |
 
 The build fails, and nothing is published, if the runtime differs from the pinned upstream
-bytes or if the built files differ from `public/`.
+bytes, if the data breaks the publishing rules, or if the built files differ from `public/`.
+`npm run build` runs `validate:data` first (the `prebuild` script, V-3): every record must
+be valid and verified, no fixed deadline may have passed and no check may be older than 180
+days. A record that goes stale therefore stops the next deploy until it is verified again.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the offline checks on every push and pull
+request: lint, format, tokens, imports, contrast, unit and component tests, the runtime pin,
+the data rules, the build and the static security checks.
 
 ## 4. Limitations of this hosting
 

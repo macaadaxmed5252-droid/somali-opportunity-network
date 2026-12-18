@@ -13,6 +13,8 @@ const KEY_SHAPES = [
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/g,
   /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/g,
   /\bAIza[0-9A-Za-z_-]{30,}/g,
+  // Otari, the default provider (V-2).
+  /\botk_[A-Za-z0-9_-]{16,}/g,
 ];
 
 /** The shortest value treated as a key: shorter ones would hide ordinary words. */

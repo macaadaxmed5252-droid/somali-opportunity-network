@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/validate-data.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",

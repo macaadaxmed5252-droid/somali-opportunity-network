@@ -88,3 +88,7 @@ export const COST_FILTERS = [
 
 // Longest search text, in characters (the shared store refuses longer queries).
 export const MAX_QUERY_LENGTH = 100;
+
+// A record checked longer ago than this is marked "Needs re-check" (V-4). The same value as
+// STALE_AFTER_DAYS in public/core/opportunity-schema.js; a unit test keeps them equal.
+export const STALE_AFTER_DAYS = 180;

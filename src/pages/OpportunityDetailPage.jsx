@@ -11,8 +11,11 @@ import {
   EligibilityBadge,
   eligibilityInfo,
   isDemo,
+  isStale,
   SaveButton,
+  StaleBadge,
 } from "../components/opportunity";
+import { STALE_AFTER_DAYS } from "../config/opportunities.js";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { formatDate, todayIso } from "../lib/dates.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
@@ -189,13 +192,22 @@ function DetailBody({ record, notice }) {
                 </p>
               </>
             ) : (
-              <p className="mt-2 text-sm">
-                Checked against the official source on{" "}
-                <time dateTime={record.verifiedOn} className="font-sans font-medium">
-                  {formatDate(record.verifiedOn)}
-                </time>
-                .
-              </p>
+              <>
+                <p className="mt-2 text-sm">
+                  Checked against the official source on{" "}
+                  <time dateTime={record.verifiedOn} className="font-sans font-medium">
+                    {formatDate(record.verifiedOn)}
+                  </time>
+                  .
+                </p>
+                {isStale(record, today) && (
+                  <p className="mt-2 flex flex-col items-start gap-1.5 text-sm" data-testid="stale-note">
+                    <StaleBadge />
+                    That check is more than {STALE_AFTER_DAYS} days old. Confirm every detail on the
+                    provider's site before you apply.
+                  </p>
+                )}
+              </>
             )}
             <h3 className="mt-5 text-base">Official source</h3>
             <p className="mt-1 text-sm">
