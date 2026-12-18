@@ -666,181 +666,317 @@
 
   /* ================================================================== assistant page */
 
-  /* The assistant sits in a console: a dark frame whose title bar is the status, holding the
-     runtime's chat, agents and settings on ivory. A guide rail of cards sits beside it. */
-  .console {
+  /* The assistant as one app window rising out of the page header: a chrome bar, a sidebar
+     (status, setup checklist, limits), the runtime in the main area, and the privacy line as
+     the window's footer. Below it, "under the hood" in plain type, without boxes. */
+  .workspace {
+    position: relative;
+    z-index: 10;
     overflow: hidden;
-    border-radius: var(--radius-2xl);
-    background:
-      radial-gradient(120% 60% at 100% 0%, var(--color-amber-haze), transparent 55%),
-      linear-gradient(160deg, var(--color-pine), var(--color-forest) 45%);
-    border: 1px solid var(--color-forest);
-    box-shadow:
-      0 0 0 6px var(--color-sunken),
-      0 50px 90px -40px var(--color-forest-shade),
-      var(--shadow-float);
-  }
-  .console-bar {
-    padding: 1.1rem 1.4rem 1.2rem;
-  }
-  .console-dot {
-    width: 0.65rem;
-    height: 0.65rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-sage-hairline);
-  }
-  .console-dot:first-child {
-    background-color: var(--color-amber);
-  }
-  .console-setup {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    font-size: var(--text-sm);
-  }
-  @media (width >= 40rem) {
-    .console-setup {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .console-setup > div {
-    min-width: 0;
-    padding: 0.55rem 0.8rem;
-    border-radius: var(--radius-lg);
-    background-color: var(--color-glass);
-    border: 1px solid var(--color-sage-hairline);
-  }
-  .console-setup dt {
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-ink-inverse-accent);
-  }
-  .console-setup dd {
-    margin-top: 0.15rem;
-    overflow-wrap: anywhere;
-    color: var(--color-ink-inverse);
-  }
-  .console-body {
-    min-width: 0;
-    margin: 0 0.6rem 0.6rem;
-    padding: 1rem;
-    border-radius: var(--radius-xl);
-    background-color: var(--color-canvas);
-  }
-  @media (width < 40rem) {
-    .console-bar {
-      padding: 1rem;
-    }
-    .console-body {
-      margin: 0 0.35rem 0.35rem;
-      padding: 0.6rem;
-    }
-  }
-
-  .privacy-note {
-    display: flex;
-    gap: 1rem;
-    padding: 1.1rem 1.25rem;
-    border-radius: var(--radius-xl);
-    background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
-    border: 1px solid var(--color-line);
-    border-left: 3px solid var(--color-amber);
-    box-shadow: var(--shadow-card);
-  }
-  .privacy-icon {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--radius-full);
-    background-color: var(--color-amber-tint);
-    color: var(--color-amber-ink);
-  }
-
-  .guide-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    padding: 1.4rem;
     border-radius: var(--radius-2xl);
     background-color: var(--color-surface);
     border: 1px solid var(--color-line);
-    box-shadow: var(--shadow-card);
-    transition: border-color var(--duration-base) var(--ease-standard);
+    box-shadow:
+      0 0 0 1px var(--color-ivory-line),
+      0 60px 120px -50px var(--color-forest-shade),
+      0 24px 48px -24px var(--color-forest-shade);
   }
-  .guide-card:hover {
-    border-color: var(--color-amber-line);
+  .ws-chrome {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    background-color: var(--color-sunken);
+    border-bottom: 1px solid var(--color-line);
   }
-  .guide-card-accent {
-    background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
-    border-top: 3px solid var(--color-amber);
+  .ws-dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-line-strong);
   }
-  .guide-steps {
-    counter-reset: guide;
+  .ws-address {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    max-width: 22rem;
+    width: 100%;
+    justify-content: center;
+    padding: 0.3rem 0.9rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-size: 0.75rem;
+    color: var(--color-ink-muted);
+  }
+  .ws-grid {
+    display: grid;
+  }
+  @media (width >= 64rem) {
+    .ws-grid {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+    }
+  }
+  .ws-side {
     display: flex;
     flex-direction: column;
+    background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
+    border-bottom: 1px solid var(--color-line);
+  }
+  @media (width >= 64rem) {
+    .ws-side {
+      border-bottom: 0;
+      border-right: 1px solid var(--color-line);
+    }
+  }
+  .ws-block {
+    padding: 1.35rem 1.35rem 1.5rem;
+  }
+  /* Narrow screens: status first, then the chat, then setup and limits. */
+  @media (width < 64rem) {
+    .ws-side {
+      display: contents;
+    }
+    .ws-block {
+      order: 3;
+      background: linear-gradient(180deg, var(--color-paper), var(--color-parchment));
+      border-top: 1px solid var(--color-line);
+    }
+    .ws-block:first-child {
+      order: 1;
+      border-top: 0;
+    }
+    .ws-main {
+      order: 2;
+    }
+  }
+  .ws-block + .ws-block {
+    border-top: 1px solid var(--color-line);
+  }
+  .ws-label {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+  }
+  .ws-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    font-size: var(--text-sm);
+  }
+  .ws-setup > div {
+    display: flex;
+    justify-content: space-between;
     gap: 0.75rem;
   }
-  .guide-steps > li {
-    counter-increment: guide;
-    position: relative;
-    padding-left: 2.25rem;
+  .ws-setup dt {
+    flex-shrink: 0;
+    color: var(--color-ink-muted);
   }
-  .guide-steps > li::before {
-    content: counter(guide);
+  .ws-setup dd {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    color: var(--color-ink-strong);
+  }
+  .ws-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+  .ws-steps::before {
+    content: "";
     position: absolute;
-    left: 0;
-    top: -0.1rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    left: calc(0.75rem - 1px);
+    width: 2px;
+    background-color: var(--color-line);
+  }
+  .ws-steps > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .ws-step-mark {
     display: grid;
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
     border-radius: var(--radius-full);
-    background-color: var(--color-forest);
-    color: var(--color-amber);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-ink-muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 500;
   }
-  .guide-stats {
+  .ws-steps > li[data-state="current"] .ws-step-mark {
+    background-color: var(--color-forest);
+    border-color: var(--color-forest);
+    color: var(--color-amber);
+    box-shadow: 0 0 0 4px var(--color-amber-haze);
+  }
+  .ws-steps > li[data-state="done"] .ws-step-mark {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+    color: var(--color-white);
+  }
+  .ws-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-  .guide-stats > span {
-    padding: 0.6rem 0.5rem;
+    margin-top: 1rem;
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
-    background-color: var(--color-sunken);
-    font-size: 0.7rem;
+    background-color: var(--color-surface);
+  }
+  .ws-stats > span {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-align: center;
     color: var(--color-ink);
   }
-  .guide-stats strong {
+  .ws-stats > span + span {
+    border-left: 1px solid var(--color-line);
+  }
+  .ws-stats strong {
     display: block;
     font-family: var(--font-serif);
-    font-size: 1.35rem;
-    line-height: 1.2;
+    font-size: 1.3rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--color-ink-strong);
   }
-  .guide-facts {
+  .ws-main {
+    min-width: 0;
+    padding: 1.25rem;
+    background-color: var(--color-canvas);
+  }
+  @media (width < 40rem) {
+    .ws-main {
+      padding: 0.6rem;
+    }
+  }
+  .ws-foot {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 1rem 1.35rem;
+    background-color: var(--color-sunken);
+    border-top: 1px solid var(--color-line);
   }
-  .guide-facts > div {
+  .ws-foot-icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-forest);
+    color: var(--color-amber);
+  }
+
+  .hood {
     display: grid;
-    gap: 0.15rem;
-    padding: 0.6rem 0;
-    border-top: 1px dashed var(--color-line-strong);
+    gap: 3rem;
   }
-  .guide-facts dt {
-    font-size: 0.66rem;
-    font-weight: 600;
+  @media (width >= 48rem) {
+    .hood {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+  }
+  .hood-col {
+    position: relative;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .hood-col::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 3rem;
+    height: 3px;
+    background-color: var(--color-amber);
+  }
+  .hood-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-ink-muted);
+    color: var(--color-amber-ink);
+  }
+  .hood-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.25rem 0;
+  }
+  .hood-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-raised);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink-strong);
+  }
+  .hood-node svg {
+    color: var(--color-amber-ink);
+  }
+  .hood-node-data {
+    background-color: var(--color-forest);
+    border-color: var(--color-forest);
+    color: var(--color-ink-inverse);
+  }
+  .hood-node-data svg {
+    color: var(--color-amber);
+  }
+  .hood-wire {
+    width: 1.5rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-amber), var(--color-line-strong));
+  }
+  .hood-facts {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-sm);
+  }
+  .hood-facts > div {
+    display: grid;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+  @media (width >= 40rem) {
+    .hood-facts > div {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+  }
+  .hood-facts dt {
+    font-weight: 600;
+    color: var(--color-ink-strong);
   }
 
   /* ================================================================== site footer */
