@@ -1,6 +1,18 @@
 import { Link } from "react-router";
-import { BadgeCheck, Globe2, KeyRound, Link2, Workflow } from "lucide-react";
-import { Badge, Card } from "../components/ui";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Bookmark,
+  CircleCheck,
+  Globe2,
+  KeyRound,
+  Link2,
+  MessagesSquare,
+  MousePointerClick,
+  Search,
+  Workflow,
+} from "lucide-react";
+import { Badge, buttonClasses } from "../components/ui";
 import { EligibilityBadge } from "../components/opportunity";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
@@ -16,28 +28,37 @@ const HOW_FACTS = [
 // What a visitor can rely on today, and what each part needs. Kept in step with
 // docs/PROJECT_PROGRESS.md; tests/components/pages.test.jsx checks it against the manifest.
 const STATUS = [
-  { feature: "Browse, search, filter and sort opportunities", status: "Works", tone: "success" },
-  { feature: "Save opportunities in this browser", status: "Works", tone: "success" },
+  {
+    feature: "Browse, search, filter and sort opportunities",
+    status: "Works",
+    tone: "success",
+    icon: Search,
+  },
+  { feature: "Save opportunities in this browser", status: "Works", tone: "success", icon: Bookmark },
   {
     feature: "Opportunity records",
+    icon: BadgeCheck,
     status: "Verified",
     tone: "success",
     note: "A small first set, each checked on its official page on the date shown. Details can change: confirm on the provider's site.",
   },
   {
     feature: "Assistant replies",
+    icon: MessagesSquare,
     status: "Works",
     tone: "success",
     note: "You first connect an AI provider of your choice. Its answers can still be wrong: check the official link.",
   },
   {
     feature: "Website actions for agents",
+    icon: MousePointerClick,
     status: "Works",
     tone: "success",
     note: "Search, filter, read details, compare and save. A save happens only after you approve it.",
   },
   {
     feature: "Help from partner websites",
+    icon: Link2,
     status: "Works",
     tone: "success",
     note: "One partner, Opportunity Compass, run by another team. It is asked only after you select Allow, and it must be online.",
@@ -76,6 +97,7 @@ const CHECKS = [
 ];
 
 export default function HowItWorksPage() {
+  const working = STATUS.filter((row) => row.tone === "success").length;
   return (
     <>
       <PageHeader
@@ -85,39 +107,57 @@ export default function HowItWorksPage() {
         facts={HOW_FACTS}
         art={<HeaderArt name="flow" />}
       />
-      <PageBody className="flex flex-col gap-14">
-        <section aria-labelledby="today-title">
-          <h2 id="today-title" className="text-2xl">
-            What works today
-          </h2>
-          <p className="mt-2 max-w-prose text-ink-muted">
-            This list shows what works now and what each part needs.
-          </p>
-          <div className="reveal mt-6 overflow-x-auto rounded-xl border border-line/60 bg-surface shadow-card">
-            <table className="w-full text-left text-sm">
+
+      <PageBody>
+        <section aria-labelledby="today-title" className="grid gap-10 lg:grid-cols-[19rem_1fr] lg:gap-14">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <p className="eyebrow bg-sunken text-ink-accent">Status</p>
+            <h2 id="today-title" className="mt-4 text-3xl md:text-4xl">
+              What works today
+            </h2>
+            <p className="mt-3 text-ink-muted">This list shows what works now and what each part needs.</p>
+            <div className="status-meter reveal mt-8">
+              <p className="flex items-baseline gap-2">
+                <span className="font-serif text-5xl font-semibold text-ink-strong">{working}</span>
+                <span className="text-ink-muted">of {STATUS.length} work today</span>
+              </p>
+              <span aria-hidden="true" className="status-meter-bar">
+                <span style={{ "--fill": `${(working / STATUS.length) * 100}%` }} />
+              </span>
+              <p className="mt-4 flex items-start gap-2 text-sm text-ink-muted">
+                <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                Where a part needs something from you, its note says what.
+              </p>
+            </div>
+          </div>
+
+          <div className="reveal overflow-x-auto">
+            <table className="status-table">
               <caption className="sr-only">Feature status</caption>
-              <thead className="border-b border-line bg-sunken">
+              <thead>
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold text-ink-strong">
-                    Feature
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold text-ink-strong">
-                    Status
-                  </th>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {STATUS.map((row) => (
-                  <tr
-                    key={row.feature}
-                    className="border-b border-line last:border-b-0 transition-colors duration-(--duration-base) hover:bg-canvas"
-                  >
-                    <th scope="row" className="px-4 py-3 font-normal">
-                      {row.feature}
-                      {row.note && <span className="block text-ink-muted">{row.note}</span>}
+                {STATUS.map(({ feature, note, status, tone, icon: Icon }) => (
+                  <tr key={feature}>
+                    <th scope="row">
+                      <span className="flex gap-4">
+                        <span aria-hidden="true" className="tile-3d size-10 shrink-0 max-sm:hidden">
+                          <Icon className="size-5" />
+                        </span>
+                        <span>
+                          <span className="block font-semibold text-ink-strong">{feature}</span>
+                          {note && <span className="mt-1 block text-ink-muted">{note}</span>}
+                        </span>
+                      </span>
                     </th>
-                    <td className="px-4 py-3 align-top">
-                      <Badge tone={row.tone}>{row.status}</Badge>
+                    <td>
+                      <Badge tone={tone} icon={CircleCheck}>
+                        {status}
+                      </Badge>
                     </td>
                   </tr>
                 ))}
@@ -125,71 +165,103 @@ export default function HowItWorksPage() {
             </table>
           </div>
         </section>
+      </PageBody>
 
-        <section aria-labelledby="parts-title">
-          <h2 id="parts-title" className="text-2xl">
-            The four parts
-          </h2>
-          <ol className="mt-6 grid gap-6 md:grid-cols-2">
+      <section aria-labelledby="parts-title" className="on-inverse surface-hero">
+        <div className="mx-auto max-w-content px-4 py-20 md:px-6 md:py-24">
+          <div className="max-w-3xl">
+            <p className="eyebrow glass text-ink-inverse-accent">Architecture</p>
+            <h2 id="parts-title" className="mt-4 text-3xl md:text-4xl">
+              The four parts
+            </h2>
+            <p className="mt-4 max-w-prose text-lg text-ink-inverse-muted">
+              Each part does one job. Together they let you, and the agents working for you, use the same
+              verified records.
+            </p>
+          </div>
+          <ol className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {PARTS.map(({ title, text, icon: Icon }, i) => (
-              <li key={title} className="reveal">
-                <Card lift className="relative h-full overflow-hidden">
-                  <span aria-hidden="true" className="brand-stripe absolute inset-x-0 top-0" />
-                  <div className="flex items-center gap-4">
-                    <span aria-hidden="true" className="tile-3d size-12">
-                      <Icon className="size-6" />
-                    </span>
-                    <p className="font-mono text-sm text-ink-accent">0{i + 1}</p>
-                  </div>
-                  <h3 className="mt-4 text-xl">{title}</h3>
-                  <p className="mt-2 text-sm text-ink-muted">{text}</p>
-                </Card>
+              <li key={title} className="part-card reveal">
+                <span aria-hidden="true" className="part-num">
+                  0{i + 1}
+                </span>
+                <span aria-hidden="true" className="part-icon">
+                  <Icon className="size-6" />
+                </span>
+                <h3 className="mt-6 text-xl">{title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-inverse-muted">{text}</p>
               </li>
             ))}
           </ol>
-        </section>
+        </div>
+      </section>
 
-        <section aria-labelledby="checks-title" className="grid gap-8 lg:grid-cols-2">
+      <PageBody className="flex flex-col gap-20">
+        <section aria-labelledby="checks-title" className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
-            <h2 id="checks-title" className="text-2xl">
+            <p className="eyebrow bg-sunken text-ink-accent">Method</p>
+            <h2 id="checks-title" className="mt-4 text-3xl md:text-4xl">
               How a record is checked
             </h2>
-            <ol className="mt-6 flex flex-col gap-4">
+            <p className="mt-3 max-w-prose text-ink-muted">Five steps behind every record on this site.</p>
+            <ol className="check-flow mt-10">
               {CHECKS.map((step, i) => (
-                <li key={step} className="reveal flex gap-4">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-action font-mono text-sm text-on-action shadow-card"
-                  >
+                <li key={step} className="check-step reveal">
+                  <span aria-hidden="true" className="check-num">
                     {i + 1}
                   </span>
-                  <span className="pt-1">{step}</span>
+                  <p className="check-body">{step}</p>
                 </li>
               ))}
             </ol>
           </div>
-          <div>
-            <h2 className="text-2xl">What the eligibility labels mean</h2>
-            <dl className="mt-6 flex flex-col gap-3">
-              {Object.entries(ELIGIBILITY_GRADES).map(([grade, info]) => (
-                <div
-                  key={grade}
-                  className="reveal flex flex-col gap-2 rounded-xl border border-line/60 bg-surface p-4 shadow-card"
-                >
-                  <dt>
-                    <EligibilityBadge grade={grade} />
-                  </dt>
-                  <dd className="text-sm">{info.description}</dd>
-                </div>
-              ))}
-            </dl>
+
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <div className="legend-panel reveal">
+              <span aria-hidden="true" className="tile-3d size-12">
+                <Globe2 className="size-6" />
+              </span>
+              <h2 className="mt-5 text-2xl">What the eligibility labels mean</h2>
+              <p className="mt-2 text-sm text-ink-muted">
+                Every record carries one of these labels for applicants from Somalia.
+              </p>
+              <dl className="mt-5">
+                {Object.entries(ELIGIBILITY_GRADES).map(([grade, info]) => (
+                  <div key={grade} className="legend-row">
+                    <dt>
+                      <EligibilityBadge grade={grade} />
+                    </dt>
+                    <dd className="text-sm">{info.description}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         </section>
 
-        <p className="max-w-prose text-sm text-ink-muted">
-          Want the details? <Link to="/about">Read about the project</Link>, or{" "}
-          <Link to="/opportunities">start browsing</Link>.
-        </p>
+        <section
+          aria-labelledby="next-title"
+          className="on-inverse surface-hero rounded-2xl px-6 py-14 text-center shadow-float md:px-12"
+        >
+          <h2 id="next-title" className="text-3xl md:text-4xl">
+            See it in action
+          </h2>
+          <p className="mx-auto mt-4 max-w-prose text-lg text-ink-inverse-muted">
+            Browse the verified records, ask the assistant in your own words, or read about the project.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/opportunities" className={buttonClasses({ variant: "accent", size: "lg" })}>
+              Start browsing
+              <ArrowRight aria-hidden="true" className="size-5" />
+            </Link>
+            <Link to="/assistant" className="inline-flex min-h-12 items-center px-3 text-lg">
+              Ask the assistant
+            </Link>
+            <Link to="/about" className="inline-flex min-h-12 items-center px-3 text-lg">
+              Read about the project
+            </Link>
+          </div>
+        </section>
       </PageBody>
     </>
   );
