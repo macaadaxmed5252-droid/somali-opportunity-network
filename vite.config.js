@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { readFileSync } from "node:fs";
+import { dirname, posix } from "node:path";
 
 // The page's Content-Security-Policy (spec §4 "Threat boundary": the visitor's key is in this
 // origin's storage, so only this site's own scripts may run). Built pages only: the dev
@@ -37,6 +38,28 @@ export const CONTENT_SECURITY_POLICY = [
   "trusted-types agentify-website",
 ].join("; ");
 
+// The assistant's module graph: public/site.js and the official runtime it boots, found by
+// following their static imports. On a direct visit to /assistant, the app preloads them all
+// at once (services/assistantClient.js), so a cold load is one round of requests, not one per
+// import level. The challenge's Stage 1 check gives a page 15 seconds to show its chat.
+const STATIC_IMPORT =
+  /(?:^|[\n;])\s*(?:import|export)\s[^'"`;]*?from\s*["'](\.{1,2}\/[^"']+)["']|(?:^|[\n;])\s*import\s*["'](\.{1,2}\/[^"']+)["']/g;
+export function assistantModules(roots = ["/site.js", "/runtime/index.js"]) {
+  const seen = new Set();
+  const queue = [...roots];
+  while (queue.length) {
+    const path = queue.shift();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const source = readFileSync(new URL(`./public${path}`, import.meta.url), "utf8");
+    for (const match of source.matchAll(STATIC_IMPORT)) {
+      const target = posix.normalize(posix.join(dirname(path), match[1] || match[2]));
+      if (!seen.has(target)) queue.push(target);
+    }
+  }
+  return [...seen];
+}
+
 const contentSecurityPolicy = {
   name: "son-content-security-policy",
   apply: "build",
@@ -54,6 +77,9 @@ const contentSecurityPolicy = {
 // actions module by URL with a native import(), so those modules must exist as real files.
 export default defineConfig({
   plugins: [react(), tailwindcss(), contentSecurityPolicy],
+  define: {
+    "import.meta.env.SON_ASSISTANT_MODULES": JSON.stringify(assistantModules()),
+  },
   build: {
     target: "es2022",
   },
