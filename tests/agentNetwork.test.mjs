@@ -249,6 +249,9 @@ test("scholarships for Somali applicants: filtered by evidence, with the evidenc
     "chevening-scholarships",
     "daad-epos-development-postgraduate",
     "erasmus-mundus-joint-masters",
+    "isdb-icf-undergraduate-ldmc",
+    "isdb-merit-phd-msp",
+    "isdb-msc-ldmc",
     "turkiye-scholarships",
   ]);
   for (const r of list.result.results) {
@@ -260,8 +263,9 @@ test("scholarships for Somali applicants: filtered by evidence, with the evidenc
 });
 
 test("compare three courses: the researcher lists the courses, then compares those three", async () => {
-  const courses = LIVE.records.filter((r) => r.category === "course").map((r) => r.id);
-  assert.equal(courses.length, 3);
+  const allCourses = LIVE.records.filter((r) => r.category === "course").map((r) => r.id);
+  assert.equal(allCourses.length, 4);
+  const courses = allCourses.filter((id) => id !== "harvard-cs50p");
   const run = await delegate(
     "Compare three free online courses for me.",
     "Compare three free online courses.",
@@ -271,7 +275,7 @@ test("compare three courses: the researcher lists the courses, then compares tho
     ],
   );
   const [list, comparison] = run.results;
-  assert.deepEqual(list.result.results.map((r) => r.id).sort(), [...courses].sort());
+  assert.deepEqual(list.result.results.map((r) => r.id).sort(), [...allCourses].sort());
   assert.equal(comparison.status, "succeeded");
   assert.deepEqual(
     comparison.result.opportunities.map((r) => r.id),
@@ -314,7 +318,11 @@ test("filter takes subject words: a free Python filter returns only Python recor
   const [python, none] = run.results;
   assert.equal(python.status, "succeeded");
   assert.equal(python.result.filters.query, "python");
-  assert.deepEqual(python.result.results.map((r) => r.id).sort(), ["freecodecamp", "harvard-cs50x"]);
+  assert.deepEqual(python.result.results.map((r) => r.id).sort(), [
+    "freecodecamp",
+    "harvard-cs50p",
+    "harvard-cs50x",
+  ]);
   assert.equal(none.result.count, 0);
 });
 

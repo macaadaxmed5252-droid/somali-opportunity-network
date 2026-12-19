@@ -4,25 +4,26 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 
 ## Task log
 
-| Task | Name                                                | Status      | Date       |
-| ---- | --------------------------------------------------- | ----------- | ---------- |
-| T1   | Project foundation and official runtime integration | Complete    | 2026-12-13 |
-| T2   | Brand identity and design system                    | Complete    | 2026-12-13 |
-| T3   | Application architecture and routing                | Complete    | 2026-12-13 |
-| T4   | Complete responsive frontend                        | Complete    | 2026-12-13 |
-| T5   | Shared application state and data flow              | Complete    | 2026-12-13 |
-| T6   | Verified education opportunity dataset              | Complete    | 2026-12-13 |
-| T7   | Real website actions and capability registration    | Complete    | 2026-12-13 |
-| T8   | Neuro SAN two-agent network                         | Complete    | 2026-12-13 |
-| T9   | LLM and official browser runtime integration        | Complete    | 2026-12-14 |
-| T10  | Public Open Agentic Web artifacts                   | Complete    | 2026-12-14 |
-| T11  | Open Agentic Web compliance audit                   | Complete    | 2026-12-14 |
-| T12  | Real second-origin agent network interoperability   | Complete    | 2026-12-14 |
-| T13  | Application security and privacy review             | Complete    | 2026-12-14 |
-| T14  | End-to-end quality assurance and regression testing | Complete    | 2026-12-14 |
-| T15  | Secure production deployment                        | Complete    | 2026-12-15 |
-| UI   | Visual redesign: depth, 3D and motion (before T16)  | Complete    | 2026-12-15 |
-| T16  | (next, awaiting the task brief)                     | Not started | —          |
+| Task | Name                                                | Status   | Date       |
+| ---- | --------------------------------------------------- | -------- | ---------- |
+| T1   | Project foundation and official runtime integration | Complete | 2026-12-13 |
+| T2   | Brand identity and design system                    | Complete | 2026-12-13 |
+| T3   | Application architecture and routing                | Complete | 2026-12-13 |
+| T4   | Complete responsive frontend                        | Complete | 2026-12-13 |
+| T5   | Shared application state and data flow              | Complete | 2026-12-13 |
+| T6   | Verified education opportunity dataset              | Complete | 2026-12-13 |
+| T7   | Real website actions and capability registration    | Complete | 2026-12-13 |
+| T8   | Neuro SAN two-agent network                         | Complete | 2026-12-13 |
+| T9   | LLM and official browser runtime integration        | Complete | 2026-12-14 |
+| T10  | Public Open Agentic Web artifacts                   | Complete | 2026-12-14 |
+| T11  | Open Agentic Web compliance audit                   | Complete | 2026-12-14 |
+| T12  | Real second-origin agent network interoperability   | Complete | 2026-12-14 |
+| T13  | Application security and privacy review             | Complete | 2026-12-14 |
+| T14  | End-to-end quality assurance and regression testing | Complete | 2026-12-14 |
+| T15  | Secure production deployment                        | Complete | 2026-12-15 |
+| UI   | Visual redesign: depth, 3D and motion (before T16)  | Complete | 2026-12-15 |
+| T16  | Stage 1 conformance gate and runtime 0.2.3          | Complete | 2026-12-19 |
+| T17  | Data schema v3: requirements, documents, 16 records | Complete | 2026-12-19 |
 
 ## T1 evidence
 
@@ -273,9 +274,23 @@ Live: https://somali-opportunity-network.pages.dev/ (Cloudflare Pages, free plan
 | Fixed: DEP-01 host's default CORS header on every file; DEP-02 to DEP-05 test changes for the real host | `public/_headers`, scripts                                        | Passed     |
 | A real model on the live site                                                                           | no key in T15                                                     | Not tested |
 
+## T17 evidence
+
+| Check                                                                                                                                   | Result                                                  | Status |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------ |
+| Schema v3: optional `requirements` (open, education, work_experience, language, age, other) and `documents`, each with wording and page | `public/core/opportunity-schema.js`; 4 new schema tests | Passed |
+| 11 existing records given requirements (4 with documents) from official pages read on 2026-12-19                                        | `validate:data`: 16 records, 0 problems                 | Passed |
+| 4 new records: IsDB ICF undergraduate, IsDB M.Sc., IsDB MSP PhD (Somalia named in the official booklets), Harvard CS50P                 | 7 of 16 records now confirmed for Somalia               | Passed |
+| `validate:data -- --online`                                                                                                             | 48/50 HTTP 200; the 2 DAAD addresses 503 (QA-07)        | Passed |
+| `npm test`, `test:components`, lint, format, imports, tokens, network, runtime, security-static, build, check:build                     | 84/84; all OK                                           | Passed |
+| Browser suites on the build: pages, state, actions, routes, journeys, assistant, security                                               | 67, 23, 24, 22, 77, 40, 63: all passed                  | Passed |
+| `check:a11y` on /assistant, /opportunities and four detail pages                                                                        | 0 problems after the fix below                          | Passed |
+| Fixed: the Somalia quote's "Source" caption used `ink-muted` on `sunken` (3:1, below 4.5:1); now `ink`                                  | axe color-contrast on scholarship detail pages          | Passed |
+| Candidates left out (not verifiable)                                                                                                    | 12 listed in `DATA_SOURCES.md` §5                       | Passed |
+
 ## Known issues and notes
 
-- The live dataset has 12 verified records (`docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
+- The live dataset has 16 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
 - `npm run validate:data` uses today's date: it will fail after the CS50x term ends (2027-06-30) and when records pass 180 days (2027-06-11). That is intended: re-verify, then update.
 - The assistant page runs the official runtime (T9). Without a key it says so and sends nothing; there is no site-funded model route (it would need a proxy with spending caps).
 - Stop (T9) aborts model calls through the runtime's own `signal` option; website reads already running finish. The runtime itself has no turn cancel, only steering.

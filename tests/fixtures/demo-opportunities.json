@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "dataset": "demo",
   "notice": "Demonstration records: fictional examples that show how the site works. They are not real opportunities.",
   "records": [

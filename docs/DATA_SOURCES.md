@@ -1,12 +1,13 @@
 # Data sources
 
-The first verified opportunity dataset (T6): what it contains, where each fact comes from,
-what is still unknown, and how the data is checked.
+The verified opportunity dataset (T6, extended in T17): what it contains, where each fact
+comes from, what is still unknown, and how the data is checked.
 
-- Data file: `public/data/opportunities.json` (schema version 2)
+- Data file: `public/data/opportunities.json` (schema version 3)
 - Schema and validator: `public/core/opportunity-schema.js`
 - Release check: `npm run validate:data` (add `-- --online` to request every URL)
-- Verified on: **2026-12-13**, for every record
+- Verified on: **2026-12-19** for 15 records; **2026-12-13** for DAAD EPOS (its pages
+  answered HTTP 503 on 2026-12-19, so its date was not moved)
 
 ## 1. Research rules
 
@@ -15,8 +16,9 @@ The rules come from the T6 brief.
 1. **Official sources only.** Every fact comes from the provider's own pages, such as a
    government site, a university or the organisation itself. Blogs, aggregators and memory
    are not used.
-2. **Every URL is requested.** On 2026-12-13 all 40 URLs in the file returned HTTP 200
-   (`validate:data -- --online`).
+2. **Every URL is requested.** On 2026-12-13 all 40 URLs in the file returned HTTP 200. On
+   2026-12-19, 48 of 50 returned HTTP 200; the two DAAD addresses answered 503 from this
+   network (the known QA-07 issue) (`validate:data -- --online`).
 3. **Eligibility is the current text.** It is taken from the current eligibility page, not
    from earlier rounds.
 4. **Somalia is checked separately.** A record says Somalia is eligible only when the
@@ -33,7 +35,7 @@ The rules come from the T6 brief.
 10. **A free audit is not a free certificate.** `cost.certificate` is a separate field. The
     validator refuses a "free" course whose certificate is paid.
 
-## 2. Schema (version 2)
+## 2. Schema (version 3)
 
 Every field must be present. Where the source states nothing, the value is `null` or an
 explicit unknown value. Unknown fields are refused.
@@ -59,6 +61,8 @@ explicit unknown value. Unknown fields are refused.
 | `duration`                   | text or `null`        | As published                                                                                                                                                                                                                            |
 | `mode`                       | enum or `null`        | `online`, `online_self_paced`, `online_live`, `in_person` or `hybrid`                                                                                                                                                                   |
 | `notes`                      | text or `null`        | Caveats a learner should know                                                                                                                                                                                                           |
+| `requirements`               | list (optional)       | Structured entry requirements, version 3 (below). Left out = none recorded                                                                                                                                                              |
+| `documents`                  | list (optional)       | Application documents: `{ name, note or null, source_url }`, 1 to 15. Left out = none recorded                                                                                                                                          |
 
 The brief's field names are used as written: `official_url`, `source_url`,
 `verification_date` and `verification_status`. `country_restrictions` holds the Somalia
@@ -70,28 +74,53 @@ The validator also enforces consistency between fields:
 - `scope: all_countries` must say Somalia is `eligible`;
 - `free_with_paid_certificate` needs `certificate: paid`.
 
+### Requirements (version 3)
+
+Each requirement keeps the provider's own wording (`text`, at most 400 characters) and the
+page it is on (`source_url`). The structured value lets the readiness check (T18) compare it
+with a visitor's profile; the text is what the visitor reads.
+
+| `kind`            | Extra field                                    | Meaning                                                    |
+| ----------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| `open`            | none                                           | The source says anyone may join, with no entry requirement |
+| `education`       | `min_education`: `secondary` … `doctoral`      | Lowest completed level                                     |
+| `work_experience` | `min_years`: 1 to 20                           | Whole years, only when the source gives a number           |
+| `language`        | `tests`: `[{ test, min_score or null }]` (≤ 8) | Proof of a language; empty list when no test is named      |
+| `age`             | `min_age` and/or `max_age`: 10 to 99           | A limit the source states as one number                    |
+| `other`           | none                                           | Anything else, as text only                                |
+
+Rules: `open` cannot sit with `education`, `work_experience` or `age`; at most one each of
+`open`, `education`, `work_experience` and `age`. A limit that differs by level (Türkiye's
+ages) or has no number ("relevant professional experience") stays `other`, so it is never
+turned into a number the source did not give. "Under 21" is not rewritten as 20: such limits
+are kept as text.
+
 ## 3. The records
 
-| Id                                   | Category     | Somalia                                                                                     | Cost / certificate                                                  | Deadline                         | Verified on (source)                                                                                                                                                                                 |
-| ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `chevening-scholarships`             | scholarship  | **Eligible, named**: Somalia is in the country list and has the page "Chevening in Somalia" | Fully funded                                                        | **Closed** (2027–28 round)       | [chevening.org/scholarship/somalia](https://www.chevening.org/scholarship/somalia/)                                                                                                                  |
-| `turkiye-scholarships`               | scholarship  | **Eligible, all countries**: "Citizens of all countries"                                    | Fully funded                                                        | **Not announced** for 2027       | [turkiyeburslari.gov.tr/scholarshipsprograms](https://www.turkiyeburslari.gov.tr/scholarshipsprograms)                                                                                               |
-| `erasmus-mundus-joint-masters`       | scholarship  | **Eligible, all countries**: "Students from all over the world are welcome."                | Funded, for scholarship holders                                     | **Varies** by programme          | [erasmus-plus.ec.europa.eu](https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters)                                                     |
-| `daad-epos-development-postgraduate` | scholarship  | **Eligible, named** in DAAD's EPOS country list                                             | Partly funded (monthly payment)                                     | **Varies** by course             | [DAAD scholarship database](https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777) |
-| `harvard-cs50x`                      | course       | Not stated                                                                                  | Free / **free** CS50 certificate (edX verified certificate is paid) | **Fixed: 2027-06-30** (term end) | [cs50.harvard.edu/x/faqs](https://cs50.harvard.edu/x/faqs/)                                                                                                                                          |
-| `elements-of-ai-introduction`        | course       | Not stated                                                                                  | Free / **free** certificate                                         | None (self-paced)                | [elementsofai.com FAQ](https://www.elementsofai.com/faq/i-have-passed-an-elements-of-ai-course-where-is-my-certificate-2)                                                                            |
-| `mit-opencourseware`                 | course       | Not stated                                                                                  | Free / **no** certificate or credit                                 | None                             | [ocw.mit.edu/about](https://ocw.mit.edu/about/)                                                                                                                                                      |
-| `freecodecamp`                       | tech_program | Not stated                                                                                  | Free / **free** certifications                                      | None (self-paced)                | [freecodecamp.org/news/about](https://www.freecodecamp.org/news/about/)                                                                                                                              |
-| `the-odin-project`                   | tech_program | Not stated                                                                                  | Free / certificate **unknown**                                      | Not stated                       | [theodinproject.com/about](https://www.theodinproject.com/about)                                                                                                                                     |
-| `ibm-skillsbuild`                    | tech_program | Not stated                                                                                  | Free / credential cost **unknown**                                  | Not stated                       | [skillsbuild.org/adult-learners](https://skillsbuild.org/adult-learners)                                                                                                                             |
-| `mdn-learn-web-development`          | resource     | Not stated                                                                                  | Free / certificate **unknown**                                      | None                             | [developer.mozilla.org Learn](https://developer.mozilla.org/en-US/docs/Learn_web_development)                                                                                                        |
-| `exercism`                           | resource     | Not stated                                                                                  | Free / certificate **unknown**                                      | None                             | [exercism.org/about](https://exercism.org/about)                                                                                                                                                     |
+| Id                                   | Category     | Somalia                                                                                     | Cost / certificate                                                   | Deadline                         | Verified on (source)                                                                                                                                                                                                   |
+| ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chevening-scholarships`             | scholarship  | **Eligible, named**: Somalia is in the country list and has the page "Chevening in Somalia" | Fully funded                                                         | **Closed** (2027–28 round)       | [chevening.org/scholarship/somalia](https://www.chevening.org/scholarship/somalia/)                                                                                                                                    |
+| `turkiye-scholarships`               | scholarship  | **Eligible, all countries**: "Citizens of all countries"                                    | Fully funded                                                         | **Not announced** for 2027       | [turkiyeburslari.gov.tr/scholarshipsprograms](https://www.turkiyeburslari.gov.tr/scholarshipsprograms)                                                                                                                 |
+| `erasmus-mundus-joint-masters`       | scholarship  | **Eligible, all countries**: "Students from all over the world are welcome."                | Funded, for scholarship holders                                      | **Varies** by programme          | [erasmus-plus.ec.europa.eu](https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters)                                                                       |
+| `daad-epos-development-postgraduate` | scholarship  | **Eligible, named** in DAAD's EPOS country list                                             | Partly funded (monthly payment)                                      | **Varies** by course             | [DAAD scholarship database](https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777)                   |
+| `harvard-cs50x`                      | course       | Not stated                                                                                  | Free / **free** CS50 certificate (edX verified certificate is paid)  | **Fixed: 2027-06-30** (term end) | [cs50.harvard.edu/x/faqs](https://cs50.harvard.edu/x/faqs/)                                                                                                                                                            |
+| `elements-of-ai-introduction`        | course       | Not stated                                                                                  | Free / **free** certificate                                          | None (self-paced)                | [elementsofai.com FAQ](https://www.elementsofai.com/faq/i-have-passed-an-elements-of-ai-course-where-is-my-certificate-2)                                                                                              |
+| `mit-opencourseware`                 | course       | Not stated                                                                                  | Free / **no** certificate or credit                                  | None                             | [ocw.mit.edu/about](https://ocw.mit.edu/about/)                                                                                                                                                                        |
+| `freecodecamp`                       | tech_program | Not stated                                                                                  | Free / **free** certifications                                       | None (self-paced)                | [freecodecamp.org/news/about](https://www.freecodecamp.org/news/about/)                                                                                                                                                |
+| `the-odin-project`                   | tech_program | Not stated                                                                                  | Free / certificate **unknown**                                       | Not stated                       | [theodinproject.com/about](https://www.theodinproject.com/about)                                                                                                                                                       |
+| `ibm-skillsbuild`                    | tech_program | Not stated                                                                                  | Free / credential cost **unknown**                                   | Not stated                       | [skillsbuild.org/adult-learners](https://skillsbuild.org/adult-learners)                                                                                                                                               |
+| `mdn-learn-web-development`          | resource     | Not stated                                                                                  | Free / certificate **unknown**                                       | None                             | [developer.mozilla.org Learn](https://developer.mozilla.org/en-US/docs/Learn_web_development)                                                                                                                          |
+| `exercism`                           | resource     | Not stated                                                                                  | Free / certificate **unknown**                                       | None                             | [exercism.org/about](https://exercism.org/about)                                                                                                                                                                       |
+| `isdb-icf-undergraduate-ldmc`        | scholarship  | **Eligible, named**: "LIST OF ELIGIBLE LDMCs … 17. Somalia"                                 | Funded, as an **interest-free loan** repaid after work               | Not stated (2027–28 call open)   | [IsDB ICF booklet (PDF)](https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf) |
+| `isdb-msc-ldmc`                      | scholarship  | **Eligible, named**: "LIST OF ELIGIBLE LDMCs … 17. Somalia"                                 | Fully funded                                                         | Not stated (2027–28 call open)   | [IsDB M.Sc. booklet (PDF)](https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf)                                                                                              |
+| `isdb-merit-phd-msp`                 | scholarship  | **Eligible, named**: "MEMBER COUNTRIES … 45. Somalia"                                       | Fully funded                                                         | Not stated (2027–28 call open)   | [IsDB MSP booklet (PDF)](https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf)                                                                                                      |
+| `harvard-cs50p`                      | course       | Not stated                                                                                  | Free / **free** CS50 certificate (edX verified certificate optional) | Not stated                       | [cs50.harvard.edu/python](https://cs50.harvard.edu/python/)                                                                                                                                                            |
 
 **Somalia:**
 
-- 4 of 12 records have official evidence that applicants from Somalia can apply. The site
+- 7 of 16 records have official evidence that applicants from Somalia can apply. The site
   shows this under "Confirmed for Somalia".
-- For the other 8, the source says nothing either way, and the site says "Eligibility not
+- For the other 9, the source says nothing either way, and the site says "Eligibility not
   stated".
 - The dataset does not claim that every opportunity accepts Somali applicants.
 
@@ -124,6 +153,19 @@ The validator also enforces consistency between fields:
 - **freeCodeCamp:** the 300-hours-per-certification estimate comes from an FAQ last updated in
   2019, and the curriculum page could not be read as text.
 - **Exercism:** the site says both "65+" and "85" languages. The tracks page lists 85.
+- **IsDB (all three):**
+  - The 2027–2028 call is announced as open, but no closing date is given on the pages read,
+    so the deadline is `not_stated`. Applications go through the IsDB portal
+    (isdbscholarships.smartsimple.com).
+  - The ICF award is an interest-free loan (Qard-Hasan) repaid after graduation and work to a
+    local IsDB Education Trust. The record says so in its summary and cost note.
+  - The MSP is awarded through institutions: candidates are nominated by the institution
+    they work for at home.
+  - Application document lists are not published in the booklets; only the documents they
+    name (language certificate, translations, admission letter, nomination, research
+    proposal) are recorded.
+- **CS50P:** the deadline, the term dates and "self-paced" are not stated on the CS50P pages,
+  so they are not recorded.
 - **Level** is `not_stated` wherever the provider does not say who the material is for.
 
 ## 4. Mapping to the page
@@ -151,12 +193,20 @@ The detail page shows:
 
 ## 5. Candidates left out
 
-| Candidate                   | Why it is not in the dataset                                                                                                                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ALX Africa                  | The official FAQ returns 404. The programme pages show only "Opens 2027". Eligible countries, Somalia, cost terms ("$5 a month" for "eligible learners") and requirements could not be confirmed |
-| Cisco Networking Academy    | The official pages did not render readable content, so no course, cost or certificate fact could be confirmed                                                                                    |
-| Microsoft Learn             | The training page does not state that paths are free or what exams cost                                                                                                                          |
-| Elements of AI: Building AI | The course is free but its certificate costs 50 euros. It is noted on the Introduction record and could be added as its own `free_with_paid_certificate` record                                  |
+| Candidate                                                   | Why it is not in the dataset                                                                                                                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ALX Africa                                                  | The official FAQ returns 404. The programme pages show only "Opens 2027". Eligible countries, Somalia, cost terms ("$5 a month" for "eligible learners") and requirements could not be confirmed |
+| Cisco Networking Academy                                    | The official pages did not render readable content, so no course, cost or certificate fact could be confirmed                                                                                    |
+| Microsoft Learn                                             | The training page does not state that paths are free or what exams cost                                                                                                                          |
+| Elements of AI: Building AI                                 | The course is free but its certificate costs 50 euros. It is noted on the Introduction record and could be added as its own `free_with_paid_certificate` record                                  |
+| Mastercard Foundation Scholars (T17)                        | Somalia appears only in a list of places the programme works in, not in an eligibility rule. Eligibility is set by each partner university, and the partner list did not load                    |
+| Stipendium Hungaricum (T17)                                 | Somalia is not found as a sending partner: the partner list did not render, and the 2027/28 call does not name Somalia                                                                           |
+| Swedish Institute SISGP (T17)                               | The official page answered HTTP 403                                                                                                                                                              |
+| Chinese Government Scholarship, GKS Korea, Nuffic OKP (T17) | The official sites answered 412, timed out, or 403, so nothing could be confirmed                                                                                                                |
+| MEXT Japan (T17)                                            | The Study in Japan pages do not name Somalia or the embassy that handles Somali applicants                                                                                                       |
+| Aga Khan Foundation ISP (T17)                               | Somalia is not in the example country list, and the 2026–2027 cycle is closed                                                                                                                    |
+| Kaggle Learn, Khan Academy, Coursera Financial Aid (T17)    | The pages render in the browser only; no readable text could be checked                                                                                                                          |
+| Google Machine Learning Crash Course (T17)                  | The pages do not state the cost or a certificate                                                                                                                                                 |
 
 ## 6. Keeping the data trustworthy
 
@@ -185,6 +235,7 @@ The detail page shows:
   - incorrect categories;
   - expired deadlines;
   - unverified, stale and future-dated records;
+  - requirement and document shapes (version 3), each kind with only its own fields;
   - free-versus-paid certificates;
   - Somalia claims without evidence.
 

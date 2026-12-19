@@ -137,7 +137,14 @@ check(
   "website_filter_opportunities: confirmed for Somalia and open",
   filter.status === "succeeded" &&
     J(filter.result.results.map((r) => r.id).sort()) ===
-      J(["daad-epos-development-postgraduate", "erasmus-mundus-joint-masters", "turkiye-scholarships"]),
+      J([
+        "daad-epos-development-postgraduate",
+        "erasmus-mundus-joint-masters",
+        "isdb-icf-undergraduate-ldmc",
+        "isdb-merit-phd-msp",
+        "isdb-msc-ldmc",
+        "turkiye-scholarships",
+      ]),
   J(filter.result?.results?.map((r) => r.id)),
 );
 const details = await tool("website_get_opportunity_details", { id: "harvard-cs50x" });

@@ -1,4 +1,4 @@
-// The opportunity data schema (version 2) and its validator.
+// The opportunity data schema (version 3) and its validator.
 //
 // public/data/opportunities.json is written in this format. The shared store validates every
 // record with validateRecord() before showing it, and `npm run validate:data` runs the strict
@@ -8,7 +8,7 @@
 // Rule of the dataset: a field the official source does not state is null, or an explicit
 // "unknown" / "not_stated" value. Never a guess. docs/DATA_SOURCES.md explains each field.
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const CATEGORIES = ["scholarship", "course", "tech_program", "resource"];
 export const VERIFICATION_STATUSES = ["verified", "needs_review", "unverified", "demo"];
@@ -37,6 +37,23 @@ export const COST_TYPES = ["free", "funded", "partial", "paid", "free_with_paid_
 // Kept apart from the cost of learning: a free course can have a paid certificate.
 export const CERTIFICATE_TYPES = ["free", "paid", "none", "not_applicable", "unknown"];
 export const DEADLINE_KINDS = ["fixed", "rolling", "varies", "not_announced", "closed", "none", "not_stated"];
+// Structured entry requirements (version 3), each with the provider's own wording and page.
+// A record without "requirements" has none recorded: the readiness check says "unknown".
+//   open             anyone may join; the source states no entry requirement
+//   education        a completed level of education (min_education)
+//   work_experience  years of work experience (min_years)
+//   language         proof of a language, optionally by named tests with minimum scores (tests)
+//   age              an age limit (min_age and/or max_age)
+//   other            anything else, as text only
+export const REQUIREMENT_KINDS = ["open", "education", "work_experience", "language", "age", "other"];
+// Completed education, lowest first, so a requirement and a profile can be compared.
+export const EDUCATION_LEVELS = {
+  secondary: "Secondary school",
+  diploma: "Diploma",
+  bachelor: "Bachelor's degree",
+  masters: "Master's degree",
+  doctoral: "Doctorate",
+};
 // A record older than this must be checked again before it is published.
 export const STALE_AFTER_DAYS = 180;
 
@@ -62,7 +79,11 @@ const FIELDS = [
   "duration",
   "mode",
   "notes",
+  "requirements",
+  "documents",
 ];
+// Optional fields: a record may leave them out.
+const OPTIONAL = new Set(["additional_sources", "requirements", "documents"]);
 // Fields that may be null when the official source does not state them.
 const NULLABLE = new Set(["eligibility", "language", "duration", "mode", "notes"]);
 
@@ -118,7 +139,7 @@ export function validateRecord(r, { today } = {}) {
 
   for (const key of Object.keys(r)) if (!FIELDS.includes(key)) err(key, "unknown field");
   for (const key of FIELDS)
-    if (!(key in r) && key !== "additional_sources") err(key, "missing (use null when unknown)");
+    if (!(key in r) && !OPTIONAL.has(key)) err(key, "missing (use null when unknown)");
   if (errors.length) return errors;
 
   for (const key of NULLABLE) if (r[key] === undefined) err(key, "missing (use null when unknown)");
@@ -210,6 +231,11 @@ export function validateRecord(r, { today } = {}) {
       err("additional_sources", "every entry must be an https URL");
   }
 
+  if (r.requirements !== undefined)
+    for (const problem of requirementProblems(r.requirements)) err("requirements", problem);
+  if (r.documents !== undefined)
+    for (const problem of documentProblems(r.documents)) err("documents", problem);
+
   if (!isIsoDate(r.verification_date)) err("verification_date", "must be a real YYYY-MM-DD date");
   else if (today && days(today, r.verification_date) > 0) err("verification_date", "cannot be in the future");
   if (!VERIFICATION_STATUSES.includes(r.verification_status))
@@ -242,6 +268,81 @@ export function validateRecord(r, { today } = {}) {
     err("language", "a list of language names, or null when not stated");
 
   return errors;
+}
+
+const isWhole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+const isScore = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1000;
+
+/** Problems in a record's structured requirements (version 3). */
+function requirementProblems(list) {
+  if (!Array.isArray(list) || list.length === 0 || list.length > 12)
+    return ["must be a list of 1 to 12 requirements (leave the field out when none is recorded)"];
+  const problems = [];
+  const extra = {
+    education: ["min_education"],
+    work_experience: ["min_years"],
+    language: ["tests"],
+    age: ["min_age", "max_age"],
+  };
+  list.forEach((q, i) => {
+    const at = `#${i + 1}`;
+    if (!isObject(q)) return problems.push(`${at} must be an object`);
+    if (!REQUIREMENT_KINDS.includes(q.kind))
+      return problems.push(`${at} kind must be one of ${REQUIREMENT_KINDS.join(", ")}`);
+    const allowed = ["kind", "text", "source_url", ...(extra[q.kind] ?? [])];
+    for (const key of Object.keys(q))
+      if (!allowed.includes(key)) problems.push(`${at} ${key}: not a field of ${q.kind}`);
+    if (!isText(q.text, 400)) problems.push(`${at} text: the provider's wording, at most 400 characters`);
+    if (!isHttpsUrl(q.source_url)) problems.push(`${at} source_url: must be an https URL`);
+    if (q.kind === "education" && !(q.min_education in EDUCATION_LEVELS))
+      problems.push(`${at} min_education: one of ${Object.keys(EDUCATION_LEVELS).join(", ")}`);
+    if (q.kind === "work_experience" && !isWhole(q.min_years, 1, 20))
+      problems.push(`${at} min_years: a whole number of years from 1 to 20`);
+    if (q.kind === "age") {
+      if (q.min_age === undefined && q.max_age === undefined) problems.push(`${at} needs min_age or max_age`);
+      for (const key of ["min_age", "max_age"])
+        if (q[key] !== undefined && !isWhole(q[key], 10, 99))
+          problems.push(`${at} ${key}: a whole number from 10 to 99`);
+    }
+    if (q.kind === "language") {
+      if (!Array.isArray(q.tests) || q.tests.length > 8)
+        problems.push(`${at} tests: a list of at most 8 tests (empty when none is named)`);
+      else
+        q.tests.forEach((t, j) => {
+          if (
+            !isObject(t) ||
+            Object.keys(t).some((k) => !["test", "min_score"].includes(k)) ||
+            !isText(t.test, 40) ||
+            !(t.min_score === null || isScore(t.min_score))
+          )
+            problems.push(`${at} tests #${j + 1}: { test: name, min_score: number or null }`);
+        });
+    }
+  });
+  const kinds = list.filter(isObject).map((q) => q.kind);
+  if (kinds.includes("open") && kinds.some((k) => ["education", "work_experience", "age"].includes(k)))
+    problems.push("open cannot be combined with education, work_experience or age requirements");
+  for (const kind of ["open", "education", "work_experience", "age"])
+    if (kinds.filter((k) => k === kind).length > 1) problems.push(`at most one ${kind} requirement`);
+  return problems;
+}
+
+/** Problems in a record's list of application documents (version 3). */
+function documentProblems(list) {
+  if (!Array.isArray(list) || list.length === 0 || list.length > 15)
+    return ["must be a list of 1 to 15 documents (leave the field out when none is recorded)"];
+  const problems = [];
+  list.forEach((d, i) => {
+    const at = `#${i + 1}`;
+    if (!isObject(d)) return problems.push(`${at} must be an object`);
+    for (const key of Object.keys(d))
+      if (!["name", "note", "source_url"].includes(key)) problems.push(`${at} ${key}: unknown field`);
+    if (!isText(d.name, 120)) problems.push(`${at} name: required text, at most 120 characters`);
+    if (d.note !== null && !isText(d.note, 300))
+      problems.push(`${at} note: text of at most 300 characters, or null`);
+    if (!isHttpsUrl(d.source_url)) problems.push(`${at} source_url: must be an https URL`);
+  });
+  return problems;
 }
 
 /**
@@ -313,5 +414,21 @@ export function toRecord(r) {
     duration: r.duration,
     mode: r.mode ? MODES[r.mode] : null,
     notes: r.notes,
+    // null: nothing recorded, so unknown (never "no requirements").
+    requirements: r.requirements
+      ? r.requirements.map((q) => ({
+          kind: q.kind,
+          text: q.text,
+          sourceUrl: q.source_url,
+          minEducation: q.min_education ?? null,
+          minYears: q.min_years ?? null,
+          minAge: q.min_age ?? null,
+          maxAge: q.max_age ?? null,
+          tests: q.tests ? q.tests.map((t) => ({ test: t.test, minScore: t.min_score })) : null,
+        }))
+      : null,
+    documents: r.documents
+      ? r.documents.map((d) => ({ name: d.name, note: d.note, sourceUrl: d.source_url }))
+      : null,
   };
 }

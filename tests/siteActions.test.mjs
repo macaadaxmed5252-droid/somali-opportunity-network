@@ -148,7 +148,7 @@ test("filter_opportunities: every filter and sort works on the real data", async
   const courses = await result("filter_opportunities", { category: "course" });
   assert.deepEqual(
     courses.results.map((x) => x.category),
-    ["course", "course", "course"],
+    ["course", "course", "course", "course"],
   );
   const noCost = await result("filter_opportunities", { cost: "no_cost", limit: 25 });
   assert.ok(noCost.results.every((x) => ["Free", "Fully funded"].includes(x.cost)));

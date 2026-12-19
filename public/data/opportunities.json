@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "dataset": "verified",
   "records": [
     {
@@ -34,14 +34,65 @@
         "https://www.chevening.org/scholarships/what-does-a-chevening-scholarship-cover/",
         "https://www.chevening.org/scholarships/application-timeline/"
       ],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["uk", "masters", "fully-funded", "government"],
       "level": ["masters"],
       "language": null,
       "duration": "One year",
       "mode": "in_person",
-      "notes": "Somalia has no UK visa processing centre and no TB testing facility. Successful applicants must travel to another country for these, and are expected to pay that travel themselves."
+      "notes": "Somalia has no UK visa processing centre and no TB testing facility. Successful applicants must travel to another country for these, and are expected to pay that travel themselves.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "bachelor",
+          "text": "Hold an undergraduate degree that qualifies you for a UK master’s programme.",
+          "source_url": "https://chevening.org/resource-hub/guidance/eligibility/"
+        },
+        {
+          "kind": "work_experience",
+          "min_years": 2,
+          "text": "Have at least two years’ work experience, acquired after completing your undergraduate degree, equivalent to 2,800 hours.",
+          "source_url": "https://chevening.org/resource-hub/guidance/eligibility/"
+        },
+        {
+          "kind": "other",
+          "text": "Be a citizen of a Chevening-eligible country or territory.",
+          "source_url": "https://chevening.org/resource-hub/guidance/eligibility/"
+        },
+        {
+          "kind": "other",
+          "text": "Commit to returning to your home country (country of award) for at least two years after your scholarship ends.",
+          "source_url": "https://chevening.org/resource-hub/guidance/eligibility/"
+        },
+        {
+          "kind": "other",
+          "text": "Apply to three different and eligible UK university courses.",
+          "source_url": "https://chevening.org/resource-hub/guidance/eligibility/"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Photo ID",
+          "note": "Due at least seven working days before the interview.",
+          "source_url": "https://www.chevening.org/scholarships/application-timeline/"
+        },
+        {
+          "name": "Undergraduate education certificate or diploma",
+          "note": "Must be available by the time of your interview.",
+          "source_url": "https://www.chevening.org/scholarships/application-timeline/"
+        },
+        {
+          "name": "Reference letters",
+          "note": "Due at least seven working days before the interview.",
+          "source_url": "https://www.chevening.org/scholarships/application-timeline/"
+        },
+        {
+          "name": "Unconditional offer from one of your three UK course choices",
+          "note": "Needed by the offer deadline on the application timeline.",
+          "source_url": "https://chevening.org/resource-hub/guidance/eligibility/"
+        }
+      ]
     },
     {
       "id": "turkiye-scholarships",
@@ -74,14 +125,32 @@
         "https://www.turkiyeburslari.gov.tr/calendar",
         "https://www.turkiyeburslari.gov.tr/announcements/turkiye-scholarships-2026-applications-121"
       ],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["turkiye", "government", "fully-funded", "bachelors", "masters", "phd"],
       "level": ["undergraduate", "masters", "doctoral"],
       "language": null,
       "duration": null,
       "mode": "in_person",
-      "notes": "Stipend amounts are in Turkish lira and may change. Associate degrees are also offered."
+      "notes": "Stipend amounts are in Turkish lira and may change. Associate degrees are also offered.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "secondary",
+          "text": "Graduates or those who will graduate at the end of the current academic year (before August).",
+          "source_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms"
+        },
+        {
+          "kind": "other",
+          "text": "Age limits by level: under 21 years of age (bachelor’s), under the age of 30 (master’s), under the age of 35 (PhD).",
+          "source_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms"
+        },
+        {
+          "kind": "other",
+          "text": "Minimum grades: 70% for associate and bachelor’s degree candidates; 75% for graduate candidates; 90% for Medicine, Dentistry and Pharmacy.",
+          "source_url": "https://www.turkiyeburslari.gov.tr/scholarshipsprograms"
+        }
+      ]
     },
     {
       "id": "erasmus-mundus-joint-masters",
@@ -110,14 +179,27 @@
       "official_url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
       "source_url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
       "additional_sources": ["https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["europe", "masters", "fully-funded", "joint-degree"],
       "level": ["masters"],
       "language": null,
       "duration": "1 to 2 academic years (60, 90 or 120 ECTS credits)",
       "mode": "in_person",
-      "notes": "Use the official catalogue to find programmes, then check each programme's own website for its deadline and scholarship."
+      "notes": "Use the official catalogue to find programmes, then check each programme's own website for its deadline and scholarship.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "bachelor",
+          "text": "You must have a bachelor’s degree (first degree), or be in your last year of bachelor studies.",
+          "source_url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters"
+        },
+        {
+          "kind": "other",
+          "text": "Each master’s website has the entry requirements and all the steps of the application process.",
+          "source_url": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"
+        }
+      ]
     },
     {
       "id": "daad-epos-development-postgraduate",
@@ -155,7 +237,26 @@
       "language": null,
       "duration": null,
       "mode": "in_person",
-      "notes": "The country list DAAD links to is marked \"validity 2024 - 2025\". Somalia also appears in the programme page's country selector. Confirm with your chosen course before applying."
+      "notes": "The country list DAAD links to is marked \"validity 2024 - 2025\". Somalia also appears in the programme page's country selector. Confirm with your chosen course before applying.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "bachelor",
+          "text": "A bachelor’s degree (usually four years) in a related subject.",
+          "source_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777"
+        },
+        {
+          "kind": "work_experience",
+          "min_years": 2,
+          "text": "At least two years of related professional experience after the bachelor’s degree.",
+          "source_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777"
+        },
+        {
+          "kind": "other",
+          "text": "Applicants who have lived in Germany for more than 15 months at the application deadline cannot be considered.",
+          "source_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777"
+        }
+      ]
     },
     {
       "id": "harvard-cs50x",
@@ -187,14 +288,21 @@
         "https://cs50.harvard.edu/x/certificate/",
         "https://www.edx.org/learn/computer-science/harvard-university-cs50-s-introduction-to-computer-science"
       ],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["computer-science", "programming", "c", "python", "sql", "web-development"],
       "level": ["beginner"],
       "language": null,
       "duration": "12 weeks at 6 to 18 hours a week (edX estimate)",
       "mode": "online_self_paced",
-      "notes": null
+      "notes": null,
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "For concentrators and non-concentrators alike, with or without prior programming experience.",
+          "source_url": "https://cs50.harvard.edu/x/"
+        }
+      ]
     },
     {
       "id": "elements-of-ai-introduction",
@@ -226,14 +334,21 @@
         "https://www.elementsofai.com/faq/how-many-hours-will-the-course-take",
         "https://www.elementsofai.com/faq/is-there-any-math-in-the-course"
       ],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["artificial-intelligence", "ai", "no-programming"],
       "level": ["beginner"],
       "language": null,
       "duration": "About 4 to 8 hours per part",
       "mode": "online_self_paced",
-      "notes": "Several language versions exist, each a separate course, but the official FAQ does not publish the full list."
+      "notes": "Several language versions exist, each a separate course, but the official FAQ does not publish the full list.",
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "A free online course for everyone interested in learning what AI is, with no complicated math or programming required.",
+          "source_url": "https://www.elementsofai.com/"
+        }
+      ]
     },
     {
       "id": "mit-opencourseware",
@@ -254,17 +369,28 @@
         "certificate": "none",
         "note": "MIT does not offer credit or certification to users of OCW."
       },
-      "deadline": { "kind": "none", "date": null, "note": "No start or end dates." },
+      "deadline": {
+        "kind": "none",
+        "date": null,
+        "note": "No start or end dates."
+      },
       "official_url": "https://ocw.mit.edu/",
       "source_url": "https://ocw.mit.edu/about/",
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["open-courseware", "self-study", "creative-commons"],
       "level": ["not_stated"],
       "language": null,
       "duration": null,
       "mode": "online_self_paced",
-      "notes": null
+      "notes": null,
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "No enrollment and always available. There’s no start or end dates, nor any requirement to create an account.",
+          "source_url": "https://ocw.mit.edu/about/"
+        }
+      ]
     },
     {
       "id": "freecodecamp",
@@ -285,7 +411,11 @@
         "certificate": "free",
         "note": "Every aspect of freeCodeCamp is 100% free: the courses, the projects and the certifications."
       },
-      "deadline": { "kind": "none", "date": null, "note": "Self-paced." },
+      "deadline": {
+        "kind": "none",
+        "date": null,
+        "note": "Self-paced."
+      },
       "official_url": "https://www.freecodecamp.org/",
       "source_url": "https://www.freecodecamp.org/news/about/",
       "additional_sources": ["https://github.com/freeCodeCamp/freeCodeCamp"],
@@ -317,18 +447,34 @@
         "certificate": "unknown",
         "note": "The curriculum is free. The official pages do not mention a certificate."
       },
-      "deadline": { "kind": "not_stated", "date": null, "note": null },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": null
+      },
       "official_url": "https://www.theodinproject.com/",
       "source_url": "https://www.theodinproject.com/about",
-      "additional_sources": ["https://www.theodinproject.com/paths"],
-      "verification_date": "2026-12-13",
+      "additional_sources": ["https://www.theodinproject.com/paths", "https://www.theodinproject.com/faq"],
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["web-development", "javascript", "ruby-on-rails", "full-stack", "open-source"],
       "level": ["not_stated"],
       "language": null,
       "duration": null,
       "mode": "online",
-      "notes": null
+      "notes": null,
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "Our free, comprehensive curriculum will equip you to be a full stack developer, no matter your current experience level.",
+          "source_url": "https://www.theodinproject.com/about"
+        },
+        {
+          "kind": "other",
+          "text": "You should consider yourself fairly competent with personal computers.",
+          "source_url": "https://www.theodinproject.com/faq"
+        }
+      ]
     },
     {
       "id": "ibm-skillsbuild",
@@ -349,18 +495,30 @@
         "certificate": "unknown",
         "note": "IBM describes the learning as 100% free. The official pages do not say whether digital credentials cost anything."
       },
-      "deadline": { "kind": "not_stated", "date": null, "note": null },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": null
+      },
       "official_url": "https://skillsbuild.org/",
       "source_url": "https://skillsbuild.org/adult-learners",
       "additional_sources": ["https://skillsbuild.org/faq", "https://skillsbuild.org/digital-credentials"],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["artificial-intelligence", "cybersecurity", "data", "cloud", "credentials"],
       "level": ["not_stated"],
       "language": null,
       "duration": null,
       "mode": "online",
-      "notes": "IBM says it offers learning in more than 20 languages but the pages checked do not list them."
+      "notes": "IBM says it offers learning in more than 20 languages but the pages checked do not list them.",
+      "requirements": [
+        {
+          "kind": "age",
+          "min_age": 18,
+          "text": "IBM SkillsBuild for Adult learners is designed for learners (18+) seeking employment in the immediate future.",
+          "source_url": "https://skillsbuild.org/faq"
+        }
+      ]
     },
     {
       "id": "mdn-learn-web-development",
@@ -389,14 +547,21 @@
       "official_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
       "source_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
       "additional_sources": ["https://developer.mozilla.org/en-US/about"],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["web-development", "html", "css", "javascript", "accessibility", "documentation"],
       "level": ["beginner"],
       "language": null,
       "duration": null,
       "mode": "online_self_paced",
-      "notes": null
+      "notes": null,
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "You should start here if you are a complete beginner (i.e., you’ve not installed a code editor or written any code yet).",
+          "source_url": "https://developer.mozilla.org/en-US/docs/Learn_web_development"
+        }
+      ]
     },
     {
       "id": "exercism",
@@ -425,14 +590,368 @@
       "official_url": "https://exercism.org/",
       "source_url": "https://exercism.org/about",
       "additional_sources": ["https://exercism.org/tracks"],
-      "verification_date": "2026-12-13",
+      "verification_date": "2026-12-19",
       "verification_status": "verified",
       "tags": ["programming-practice", "mentoring", "exercises"],
       "level": ["not_stated"],
       "language": null,
       "duration": null,
       "mode": "online",
-      "notes": "The site navigation says \"65+ languages\" while the about and tracks pages say 85; the tracks page lists 85."
+      "notes": "The site navigation says \"65+ languages\" while the about and tracks pages say 85; the tracks page lists 85.",
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "We’re building a place where anyone can learn and master programming for free, without ever feeling lost or stupid.",
+          "source_url": "https://exercism.org/about"
+        }
+      ]
+    },
+    {
+      "id": "isdb-icf-undergraduate-ldmc",
+      "title": "IsDB ICF Undergraduate Scholarship (Bachelor and Technical Diploma) for Least Developed Member Countries",
+      "category": "scholarship",
+      "provider": "Islamic Development Bank (IsDB)",
+      "summary": "IsDB support for a bachelor's degree or technical diploma for needy, high-achieving students from 21 least developed member countries. Somalia is on the list. The award is an interest-free loan repaid after work.",
+      "description": "Launched in 2019 with the IsDB Concessional Fund, the programme helps financially needy but academically successful young people study medicine, engineering, agriculture, computer science, IT and related fields, or one of 48 technical diploma fields. Study is mainly at recognised government universities and technical institutes in the student's own country; IsDB may place students in Malaysia, Morocco or Türkiye if they cannot secure admission at home. A national NGO partner announces the call and checks applications.",
+      "eligibility": "Maximum age of 24 at the closing date. Completed senior secondary education (about 12 years) with good grades in major science subjects. In need of financial assistance. Evidence of language proficiency in the university's medium of instruction. Endorsed by the local NGO partner. Not living outside the home country. Not a beneficiary of any other scholarship.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "LIST OF ELIGIBLE LDMCs … 17. Somalia",
+        "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Tuition fees, a monthly stipend, a yearly books/clothing allowance, medical treatment, and for study abroad a return ticket and installation allowance. It is an interest-free loan (Qard-Hasan): students repay it after graduation and employment to a local IsDB Education Trust."
+      },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": "IsDB announced the opening of applications for the 2027–2028 academic year. The page gives no closing date; check the application portal."
+      },
+      "official_url": "https://www.isdb.org/scholarships",
+      "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf",
+      "additional_sources": [
+        "https://www.isdb.org/scholarships/scholarship-programs",
+        "https://isdbscholarships.smartsimple.com"
+      ],
+      "verification_date": "2026-12-19",
+      "verification_status": "verified",
+      "tags": ["isdb", "undergraduate", "technical-diploma", "fully-funded", "loan", "stem"],
+      "level": ["undergraduate"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "Repayment goes to a local IsDB Education Trust, not to IsDB, and funds scholarships for other students from the same country. Beneficiaries sign a surety bond to return home.",
+      "requirements": [
+        {
+          "kind": "age",
+          "max_age": 24,
+          "text": "Maximum age of 24 years at the closing date of applications.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "education",
+          "min_education": "secondary",
+          "text": "Completed senior secondary education (or the equivalent of approximately 12 years of education) with good grades in major science subjects.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "language",
+          "tests": [
+            {
+              "test": "TOEFL",
+              "min_score": null
+            },
+            {
+              "test": "IELTS",
+              "min_score": null
+            }
+          ],
+          "text": "Provided evidence of language proficiency in the university medium of instruction, supported by a recognized language certificate such as TOEFL, IELTS or an equivalent level test.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "In need of financial assistance without which study may have to stop.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Must choose a field of study listed among the approved disciplines of the Program.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Endorsed by the local NGO partner through the IsDB selection procedures.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Not living in a country other than his/her home country.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Not an IsDB staff member or Executive Director, his/her alternate, nor a close relative of IsDB Group staff.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Language certificate",
+          "note": "For English, a recognized certificate such as TOEFL or IELTS, or a British Council level test.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "name": "Certified English or French translation of all documents",
+          "note": "Needed when documents are in another language.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "name": "School certificates and transcripts",
+          "note": "The local partner validates school certificates/transcripts.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        },
+        {
+          "name": "University admission (if you have it)",
+          "note": "Prior admission at a recognized college or university in your own country is desirable.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
+        }
+      ]
+    },
+    {
+      "id": "isdb-msc-ldmc",
+      "title": "IsDB Master of Science Scholarship (M.Sc.) for Least Developed Member Countries",
+      "category": "scholarship",
+      "provider": "Islamic Development Bank (IsDB)",
+      "summary": "Two-year IsDB scholarship for a master's in science, engineering, technology or medicine, for citizens of 20 least developed member countries. Somalia is on the list.",
+      "description": "The M.Sc. programme, running since 1998, builds science and technology skills in IsDB's least developed member countries. Study can be by coursework, research or both, and must finish within two years, at an eligible university in the home country or another IsDB member country. Fields include science, engineering, technology, medicine, Islamic finance, project and procurement management, entrepreneurship, supply chain and public policy.",
+      "eligibility": "Citizen of one of the 20 least developed member countries. Age not over 30 at the closing date. A B.Sc. or equivalent degree in science and technology, with above-average grades. Relevant professional experience. Good command of the language of the institution of study. Admission secured at a recognized university.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "LIST OF ELIGIBLE LDMCs … 17. Somalia",
+        "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Tuition fees, a monthly stipend, medical treatment, a thesis preparation allowance, and for study abroad a return air ticket and installation allowance. Visa costs and family expenses are not covered."
+      },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": "IsDB announced the opening of applications for the 2027–2028 academic year. The page gives no closing date; check the application portal."
+      },
+      "official_url": "https://www.isdb.org/scholarships",
+      "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf",
+      "additional_sources": [
+        "https://www.isdb.org/scholarships/scholarship-programs",
+        "https://isdbscholarships.smartsimple.com"
+      ],
+      "verification_date": "2026-12-19",
+      "verification_status": "verified",
+      "tags": ["isdb", "masters", "fully-funded", "stem", "work-experience"],
+      "level": ["masters"],
+      "language": null,
+      "duration": "Two years",
+      "mode": "in_person",
+      "notes": "Beneficiaries sign a surety bond to return home and serve their country for at least twice the length of the scholarship.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "bachelor",
+          "text": "In possession of a B.Sc., or equivalent degree, in science and technology. Above average in academic standing/grade.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        },
+        {
+          "kind": "age",
+          "max_age": 30,
+          "text": "Age not over 30 years at the closing date of applications.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        },
+        {
+          "kind": "language",
+          "tests": [],
+          "text": "Have good command of the language of the institution of study and the ability to conduct scientific work in it.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Relevant professional experience required.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Secured admission in one of the disciplines covered under the program at a recognized university is required.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Not an IsDB staff member or Executive Director, his/her alternate, nor a close relative of IsDB Group staff.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        }
+      ],
+      "documents": [
+        {
+          "name": "University admission letter",
+          "note": "Admission at a recognized university in a covered discipline is required.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        },
+        {
+          "name": "Nomination from your institution",
+          "note": "Nominating institutions help candidates with documents and local endorsements.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet%20-%20MSC_Master.pdf"
+        }
+      ]
+    },
+    {
+      "id": "isdb-merit-phd-msp",
+      "title": "IsDB Merit Scholarship Program for High Technology (MSP), PhD and Post-doctoral",
+      "category": "scholarship",
+      "provider": "Islamic Development Bank (IsDB)",
+      "summary": "IsDB scholarship for a three-year PhD or 6–12 months of post-doctoral research in applied science and technology, for scholars from IsDB's 57 member countries. Somalia is a member country.",
+      "description": "Running since 1992, the MSP funds advanced study and research in fields such as computer science and AI, energy, climate, health, agriculture, water and engineering. Candidates are nominated by the educational or research institution they work for in their home country, and study at an eligible university at home or in another IsDB member country.",
+      "eligibility": "Up to 35 years old for a PhD (40 for post-doctoral research). An M.Sc. (for the PhD) in science or technology with very good grades. At least two years of work or research experience in the field. Publications or research in the same field. Admission or invitation from a university. Nominated by an institution in the home country.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "MERIT SCHOLARSHIP PROGRAM FOR HIGH TECHNOLOGY (MSP) FOR IsDB MEMBER COUNTRIES … MEMBER COUNTRIES … 45. Somalia",
+        "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Tuition fees, a monthly stipend (single status), medical insurance, thesis/papers preparation, a conference allowance for PhD scholars, and for study abroad a return air ticket and installation allowance."
+      },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": "IsDB announced the opening of applications for the 2027–2028 academic year. The page gives no closing date; check the application portal."
+      },
+      "official_url": "https://www.isdb.org/scholarships",
+      "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf",
+      "additional_sources": [
+        "https://www.isdb.org/scholarships/scholarship-programs",
+        "https://www.isdb.org/isdb-member-countries",
+        "https://isdbscholarships.smartsimple.com"
+      ],
+      "verification_date": "2026-12-19",
+      "verification_status": "verified",
+      "tags": ["isdb", "phd", "postdoc", "fully-funded", "stem", "research"],
+      "level": ["doctoral"],
+      "language": null,
+      "duration": "About three years for a PhD; 6 to 12 months for post-doctoral research",
+      "mode": "in_person",
+      "notes": "Scholarships are awarded through institutions, not to individuals applying alone. Beneficiaries sign a surety bond to return and serve for at least twice the length of study.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "masters",
+          "text": "Have an M.Sc for PhD or PhD for post-doctoral research in a field of science/technology and have above average Very Good academic performance.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "age",
+          "max_age": 35,
+          "text": "Be up to the age of: (a) 35 years for Ph.D. study; or (b) 40 years for post-doctoral research.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "work_experience",
+          "min_years": 2,
+          "text": "Have work and/or research experience of not less than two (2) years for Ph.D. study or five (5) years for post-doctoral research in the related field.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "language",
+          "tests": [],
+          "text": "Have good command of the language of the institution of study and the ability to conduct scientific work in it.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Have a record of publications/research in the same field.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Prior admission or invitation from a university/institution is mandatory.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Attached to an educational, scientific or technological institution or research centre in the home country, and nominated by it.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "kind": "other",
+          "text": "Not an IsDB staff member or Executive Director, his/her alternate, nor a close relative of IsDB Group staff.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Admission or invitation letter",
+          "note": "Prior admission or invitation from a university/institution is mandatory.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "name": "Research proposal endorsed by your nominating institution",
+          "note": "Must show the scientific and development relevance to your country.",
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        },
+        {
+          "name": "Nomination from your institution",
+          "note": null,
+          "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-11/Booklet-%20MSP-PhD.pdf"
+        }
+      ]
+    },
+    {
+      "id": "harvard-cs50p",
+      "title": "CS50P: CS50's Introduction to Programming with Python",
+      "category": "course",
+      "provider": "Harvard University",
+      "summary": "Harvard's free introduction to programming with Python, for learners with or without prior experience. A free CS50 certificate is available.",
+      "description": "Learn to read and write Python code, test and debug it: functions, variables, conditionals, loops, exceptions, unit tests, third-party libraries, regular expressions, classes and objects, and files. Exercises are inspired by real-world problems, and only a web browser is needed.",
+      "eligibility": "Designed for students with or without prior programming experience who'd like to learn Python specifically.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "free",
+        "certificate": "free",
+        "note": "Free via Harvard OpenCourseWare. A free CS50 certificate is given for at least 70% on each problem and the final project. An edX verified certificate is a separate, optional option."
+      },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": null
+      },
+      "official_url": "https://cs50.harvard.edu/python/",
+      "source_url": "https://cs50.harvard.edu/python/",
+      "additional_sources": ["https://cs50.harvard.edu/python/certificate/"],
+      "verification_date": "2026-12-19",
+      "verification_status": "verified",
+      "tags": ["python", "programming", "beginner-friendly", "free-certificate"],
+      "level": ["beginner"],
+      "language": null,
+      "duration": "Ten weeks of material",
+      "mode": "online",
+      "notes": null,
+      "requirements": [
+        {
+          "kind": "open",
+          "text": "Designed for students with or without prior programming experience who’d like to learn Python specifically.",
+          "source_url": "https://cs50.harvard.edu/python/"
+        }
+      ]
     }
   ]
 }

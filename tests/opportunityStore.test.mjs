@@ -95,7 +95,12 @@ test("invalid data file: bad JSON, wrong shape", async () => {
   const bad = setup({ loadData: async () => JSON.parse("{not json") });
   await bad.store.load();
   assert.equal(bad.store.getSnapshot().records.error, "The opportunity data file is not valid JSON.");
-  for (const data of [null, [], { schemaVersion: 1, records: [] }, { schemaVersion: 2, records: "x" }]) {
+  for (const data of [
+    null,
+    [],
+    { schemaVersion: 1, records: [] },
+    { schemaVersion: schema.SCHEMA_VERSION, records: "x" },
+  ]) {
     assert.throws(() => parseDataset(data), /unexpected format/);
   }
 });
@@ -117,7 +122,7 @@ test("invalid records are dropped and reported; valid ones are kept", () => {
     good, // duplicate of the first record
   ];
   const { items, rejected } = parseDataset({
-    schemaVersion: 2,
+    schemaVersion: schema.SCHEMA_VERSION,
     dataset: "demo",
     records: [good, ...variants],
   });
@@ -135,7 +140,7 @@ test("a verified file shows verified records only, never demonstration ones", ()
   const demo = DATA.records[0];
   const real = { ...demo, id: "real-record", verification_status: "verified" };
   const { items, rejected, notice } = parseDataset({
-    schemaVersion: 2,
+    schemaVersion: schema.SCHEMA_VERSION,
     dataset: "verified",
     records: [demo, real],
   });

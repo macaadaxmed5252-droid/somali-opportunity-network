@@ -149,7 +149,7 @@ function DetailBody({ record, notice }) {
                 <figure className="rounded-r-lg border-l-4 border-highlight bg-sunken/60 py-3 pr-4 pl-5">
                   <blockquote className="text-sm italic">“{record.somaliaEligibility.quote}”</blockquote>
                   {record.somaliaEligibility.sourceUrl && (
-                    <figcaption className="mt-1 text-sm text-ink-muted">
+                    <figcaption className="mt-1 text-sm text-ink">
                       Source:{" "}
                       <SourceLink
                         url={record.somaliaEligibility.sourceUrl}

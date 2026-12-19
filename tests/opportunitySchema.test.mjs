@@ -15,7 +15,7 @@ import {
 } from "../public/core/opportunity-schema.js";
 
 const LIVE = JSON.parse(readFileSync(new URL("../public/data/opportunities.json", import.meta.url)));
-const TODAY = "2026-12-13";
+const TODAY = "2026-12-19";
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const base = () => clone(LIVE.records.find((r) => r.id === "harvard-cs50x"));
 const problems = (record, options = { today: TODAY }) => validateRecord(record, options);
@@ -212,7 +212,7 @@ test("unverified records fail the publishing check, and so do stale or future ve
   assert.ok(has(staleResult.errors, new RegExp(`older than ${STALE_AFTER_DAYS} days`)));
 
   const future = base();
-  future.verification_date = "2026-12-14";
+  future.verification_date = "2026-12-20";
   assert.ok(has(problems(future), /cannot be in the future/));
   assert.ok(
     has(
@@ -278,4 +278,103 @@ test("toRecord maps the data file to the record the page reads", () => {
   assert.deepEqual(cs50.language, []);
   assert.equal(cs50.sources[0].url, "https://cs50.harvard.edu/x/faqs/");
   assert.equal(new Set(cs50.sources.map((s) => s.url)).size, cs50.sources.length, "no duplicate sources");
+});
+
+// ------------------------------------------------------------------ version 3: requirements, documents
+
+const SRC = "https://cs50.harvard.edu/x/";
+
+test("requirements and documents are optional; leaving them out means nothing is recorded", () => {
+  const r = base();
+  delete r.requirements;
+  delete r.documents;
+  assert.deepEqual(problems(r), []);
+  const page = toRecord(r);
+  assert.equal(page.requirements, null, "unknown, never 'no requirements'");
+  assert.equal(page.documents, null);
+});
+
+test("each requirement kind takes only its own fields, with the provider's wording and page", () => {
+  const ok = [
+    { kind: "open", text: "Anyone may enrol.", source_url: SRC },
+    { kind: "language", text: "Taught in English.", source_url: SRC, tests: [] },
+  ];
+  assert.deepEqual(problems({ ...base(), requirements: ok }), []);
+  const scholarship = [
+    { kind: "education", text: "A bachelor's degree.", source_url: SRC, min_education: "bachelor" },
+    { kind: "work_experience", text: "Two years of work.", source_url: SRC, min_years: 2 },
+    { kind: "age", text: "Under 35.", source_url: SRC, max_age: 34 },
+    { kind: "language", text: "IELTS 6.5.", source_url: SRC, tests: [{ test: "IELTS", min_score: 6.5 }] },
+    { kind: "other", text: "Return home for two years.", source_url: SRC },
+  ];
+  assert.deepEqual(problems({ ...base(), requirements: scholarship }), []);
+
+  const bad = (requirements) => problems({ ...base(), requirements });
+  assert.ok(has(bad([]), /requirements: must be a list of 1 to 12/), "an empty list is not 'unknown'");
+  assert.ok(has(bad([{ kind: "visa", text: "x", source_url: SRC }]), /kind must be one of/));
+  assert.ok(has(bad([{ kind: "open", text: "x" }]), /source_url: must be an https URL/));
+  assert.ok(has(bad([{ kind: "open", text: "", source_url: SRC }]), /text: the provider's wording/));
+  assert.ok(
+    has(bad([{ kind: "education", text: "x", source_url: SRC, min_education: "phd" }]), /min_education/),
+  );
+  assert.ok(has(bad([{ kind: "work_experience", text: "x", source_url: SRC, min_years: 0 }]), /min_years/));
+  assert.ok(has(bad([{ kind: "work_experience", text: "x", source_url: SRC, min_years: 1.5 }]), /min_years/));
+  assert.ok(has(bad([{ kind: "age", text: "x", source_url: SRC }]), /needs min_age or max_age/));
+  assert.ok(has(bad([{ kind: "language", text: "x", source_url: SRC }]), /tests: a list/));
+  assert.ok(
+    has(
+      bad([{ kind: "language", text: "x", source_url: SRC, tests: [{ test: "IELTS", min_score: "6.5" }] }]),
+      /tests #1/,
+    ),
+  );
+  assert.ok(
+    has(bad([{ kind: "open", text: "x", source_url: SRC, min_years: 2 }]), /min_years: not a field of open/),
+  );
+  assert.ok(
+    has(
+      bad([ok[0], { kind: "education", text: "x", source_url: SRC, min_education: "bachelor" }]),
+      /open cannot be combined/,
+    ),
+  );
+  assert.ok(has(bad([ok[0], ok[0]]), /at most one open requirement/));
+});
+
+test("documents need a name and their page", () => {
+  const docs = [{ name: "Passport", note: null, source_url: SRC }];
+  assert.deepEqual(problems({ ...base(), documents: docs }), []);
+  const bad = (documents) => problems({ ...base(), documents });
+  assert.ok(has(bad([]), /documents: must be a list of 1 to 15/));
+  assert.ok(has(bad([{ name: "", note: null, source_url: SRC }]), /name: required text/));
+  assert.ok(
+    has(bad([{ name: "Passport", source_url: SRC }]), /note: text of at most 300/),
+    "note must be present (null)",
+  );
+  assert.ok(has(bad([{ name: "Passport", note: null, source_url: "http://x.org" }]), /source_url/));
+  assert.ok(
+    has(bad([{ name: "Passport", note: null, source_url: SRC, copies: 2 }]), /copies: unknown field/),
+  );
+});
+
+test("toRecord passes requirements and documents to the page in its own shape", () => {
+  const r = {
+    ...base(),
+    requirements: [
+      { kind: "language", text: "IELTS 6.5.", source_url: SRC, tests: [{ test: "IELTS", min_score: 6.5 }] },
+    ],
+    documents: [{ name: "Passport", note: "Valid for six months.", source_url: SRC }],
+  };
+  const page = toRecord(r);
+  assert.deepEqual(page.requirements, [
+    {
+      kind: "language",
+      text: "IELTS 6.5.",
+      sourceUrl: SRC,
+      minEducation: null,
+      minYears: null,
+      minAge: null,
+      maxAge: null,
+      tests: [{ test: "IELTS", minScore: 6.5 }],
+    },
+  ]);
+  assert.deepEqual(page.documents, [{ name: "Passport", note: "Valid for six months.", sourceUrl: SRC }]);
 });
