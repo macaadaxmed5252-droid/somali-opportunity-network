@@ -24,6 +24,7 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | UI   | Visual redesign: depth, 3D and motion (before T16)  | Complete | 2026-12-15 |
 | T16  | Stage 1 conformance gate and runtime 0.2.3          | Complete | 2026-12-19 |
 | T17  | Data schema v3: requirements, documents, 16 records | Complete | 2026-12-19 |
+| T18  | "Ma u qalantaa?" readiness profile                  | Complete | 2026-12-19 |
 
 ## T1 evidence
 
@@ -287,6 +288,19 @@ Live: https://somali-opportunity-network.pages.dev/ (Cloudflare Pages, free plan
 | `check:a11y` on /assistant, /opportunities and four detail pages                                                                        | 0 problems after the fix below                          | Passed |
 | Fixed: the Somalia quote's "Source" caption used `ink-muted` on `sunken` (3:1, below 4.5:1); now `ink`                                  | axe color-contrast on scholarship detail pages          | Passed |
 | Candidates left out (not verifiable)                                                                                                    | 12 listed in `DATA_SOURCES.md` §5                       | Passed |
+
+## T18 evidence
+
+| Check                                                                                                                                | Result                                                       | Status |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------ |
+| `public/core/readiness.js`: each requirement met / not_met / unknown, verdicts, best-fit order; reasons never repeat profile values  | `tests/readiness.test.mjs` 7 tests                           | Passed |
+| `public/core/profile-store.js`: validation, browser storage only, delete, tampered storage ignored, blocked storage, other tabs      | `tests/profileStore.test.mjs` 8 tests                        | Passed |
+| Action `check_my_readiness` (read, local-only): missing profile → profile page; ids → each requirement; no profile values in results | `tests/siteActions.test.mjs` +3, `check:actions` 25/25       | Passed |
+| Network: the researcher has the tool; the concierge delegates "do I qualify" and stays within the 5,000-character budget             | `build:network` no warning; `tests/agentNetwork.test.mjs` +1 | Passed |
+| `/profile` page, requirements panel and documents on detail pages, "hide where my profile misses" filter                             | `tests/components/profile.test.jsx` 9 tests; 86/86           | Passed |
+| `npm test`; lint, format, imports, tokens, contrast, network, runtime, security-static, validate:data, build, check:build            | 103/103; all OK                                              | Passed |
+| Browser suites: pages, state, actions, routes, journeys, assistant, security                                                         | 67, 23, 25, 22, 77, 40, 63                                   | Passed |
+| `check:a11y` on /profile, detail pages, /opportunities, /assistant, also with a seeded profile (new `--with-profile` option)         | 0 problems                                                   | Passed |
 
 ## Known issues and notes
 

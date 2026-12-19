@@ -24,6 +24,7 @@ const { TraceBus } = await import("../public/runtime/trace.js");
 const { registerActions } = await import("../public/site-actions.js");
 const { store } = await import("../public/core/opportunity-store.js");
 const approval = await import("../public/core/action-approval.js");
+const { profileStore } = await import("../public/core/profile-store.js");
 
 const NAME = "somali_opportunity_network";
 const CONFIG = read(`../public/${NAME}.network.json`);
@@ -141,6 +142,7 @@ test("bounded responsibilities: the concierge delegates and saves; the researche
   assert.equal(concierge.toolByName.get(PARTNER_TOOL).label, PARTNER.name);
   assert.deepEqual([...researcher.toolByName.keys()].sort(), [
     "render_cruse",
+    "website_check_my_readiness",
     "website_compare_opportunities",
     "website_filter_opportunities",
     "website_get_opportunity_details",
@@ -382,5 +384,34 @@ test("saving goes through the concierge's write, with the visitor's approval", a
   } finally {
     uninstall();
     store.remove("elements-of-ai-introduction");
+  }
+});
+
+test("do I qualify: the researcher checks readiness against the visitor's own profile", async () => {
+  profileStore.clear();
+  const missing = await delegate(
+    "Do I meet the requirements for the IsDB master's scholarship?",
+    "Check whether the visitor meets the requirements of the IsDB M.Sc. scholarship.",
+    [["website_check_my_readiness", { ids: ["isdb-msc-ldmc"] }]],
+  );
+  assert.equal(missing.results[0].result.profile, "missing");
+  assert.equal(missing.results[0].result.profile_page, "/profile");
+
+  profileStore.save({ education: "bachelor", age: "26" });
+  try {
+    const run = await delegate(
+      "Do I meet the requirements for the IsDB master's scholarship?",
+      "Check whether the visitor meets the requirements of the IsDB M.Sc. scholarship.",
+      [["website_check_my_readiness", { ids: ["isdb-msc-ldmc"] }]],
+    );
+    assert.deepEqual(agentsStarted(run.ctx), [CONCIERGE, RESEARCHER]);
+    const [row] = run.results[0].result.results;
+    assert.equal(row.verdict, "partly_known", "education and age met; the rest to check");
+    assert.deepEqual(
+      row.requirements.map((q) => q.status),
+      ["met", "met", "unknown", "unknown", "unknown", "unknown"],
+    );
+  } finally {
+    profileStore.clear();
   }
 });

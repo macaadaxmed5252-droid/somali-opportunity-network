@@ -15,6 +15,7 @@ import {
   MessagesSquare,
   Scale,
   Search,
+  UserRound,
   UserX,
   Workflow,
 } from "lucide-react";
@@ -34,6 +35,7 @@ const NAV_ICONS = {
   "/opportunities": Search,
   "/assistant": MessagesSquare,
   "/saved": Bookmark,
+  "/profile": UserRound,
   "/how-it-works": Workflow,
   "/about": Info,
 };

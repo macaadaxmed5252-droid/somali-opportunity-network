@@ -12,6 +12,7 @@
 // the only request is the store's own same-origin data file. Reads change nothing.
 // docs/WEBSITE_ACTIONS.md describes each action.
 import { store } from "./core/opportunity-store.js";
+import { compareReadiness, evaluateReadiness, profileStore } from "./core/profile-store.js";
 import { requestApproval } from "./core/action-approval.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
 import { STALE_AFTER_DAYS } from "./core/opportunity-schema.js";
@@ -394,6 +395,103 @@ export async function saveOpportunity({ id }, context = {}) {
   };
 }
 
+export const PROFILE_PAGE = "/profile";
+const PROFILE_FIELD_NAMES = {
+  education: "education",
+  workYears: "work_years",
+  age: "age",
+  languageTest: "language_test",
+  languageScore: "language_score",
+};
+const VERDICT_TEXT = {
+  meets_all_listed: "Meets every requirement listed here.",
+  partly_known: "Misses none of the listed requirements, but some cannot be checked from the profile.",
+  misses_some: "Does not meet at least one listed requirement.",
+  none_recorded: "No entry requirements are recorded for this opportunity.",
+};
+
+/**
+ * Compares the visitor's own profile (kept in their browser, filled in on the profile page)
+ * with each opportunity's published entry requirements. Changes nothing. The result carries
+ * statuses and the provider's wording, never the profile's values.
+ */
+export async function checkMyReadiness({ ids } = {}) {
+  if (
+    ids !== undefined &&
+    (!Array.isArray(ids) || ids.length < 1 || ids.length > 4 || new Set(ids).size !== ids.length)
+  )
+    return {
+      ok: false,
+      reason: "Give 1 to 4 different opportunity ids, or none for every opportunity.",
+      field: "ids",
+    };
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const records = [];
+  if (ids) {
+    for (const id of ids) {
+      const found = store.getOpportunity(id);
+      if (!found.ok) return refusal(found);
+      records.push(found.opportunity);
+    }
+  } else records.push(...store.getSnapshot().records.items);
+
+  const profile = profileStore.getSnapshot().profile;
+  const note =
+    "This compares the visitor's own answers with the published requirements. It is not an eligibility decision: only the provider decides. Age limits may count on the provider's date, such as the closing date.";
+  if (!profile)
+    return {
+      ok: true,
+      profile: "missing",
+      profile_page: PROFILE_PAGE,
+      next_step:
+        "The visitor has not filled in a profile on this site. Tell them to open the profile page (profile_page) and fill it in. You cannot fill it in or change it.",
+      note,
+    };
+
+  const day = today();
+  const rows = records
+    .map((r) => ({ record: r, readiness: evaluateReadiness(r, profile) }))
+    .filter((row) => ids || row.readiness.verdict !== "none_recorded")
+    .sort((a, b) => compareReadiness(a.readiness, b.readiness));
+  return {
+    ok: true,
+    profile: "ready",
+    profile_page: PROFILE_PAGE,
+    profile_fields: Object.keys(PROFILE_FIELD_NAMES)
+      .filter((key) => profile[key] !== null)
+      .map((key) => PROFILE_FIELD_NAMES[key]),
+    note,
+    ...(ids ? {} : { not_recorded: records.length - rows.length }),
+    results: rows.map(({ record, readiness }) =>
+      compact({
+        id: record.id,
+        title: record.title,
+        verdict: readiness.verdict,
+        verdict_text: VERDICT_TEXT[readiness.verdict],
+        met: readiness.met,
+        not_met: readiness.notMet,
+        unknown: readiness.unknown,
+        total: readiness.total,
+        somalia_eligibility: somaliaFor(record).status,
+        deadline: deadlineFor(record.deadline, day.date).text,
+        official_url: record.officialUrl,
+        page: `/opportunities/${record.id}`,
+        // Each requirement only when the visitor asked about particular opportunities.
+        requirements: ids
+          ? readiness.items.map((i) => ({
+              kind: i.kind,
+              status: i.status,
+              text: i.text,
+              reason: i.reason,
+              source: i.sourceUrl,
+            }))
+          : null,
+      }),
+    ),
+  };
+}
+
 // ------------------------------------------------------------------ definitions
 
 const LIMIT = {
@@ -547,6 +645,47 @@ const OUTPUT = {
       ),
     },
   }),
+  check_my_readiness: RESULT({
+    profile: { type: "string", enum: ["missing", "ready"] },
+    profile_page: str,
+    profile_fields: strs,
+    next_step: str,
+    note: str,
+    not_recorded: count,
+    results: {
+      type: "array",
+      items: obj(
+        {
+          id: str,
+          title: str,
+          verdict: { type: "string", enum: Object.keys(VERDICT_TEXT) },
+          verdict_text: str,
+          met: count,
+          not_met: count,
+          unknown: count,
+          total: count,
+          somalia_eligibility: str,
+          deadline: str,
+          official_url: str,
+          page: str,
+          requirements: {
+            type: "array",
+            items: obj(
+              {
+                kind: str,
+                status: { type: "string", enum: ["met", "not_met", "unknown"] },
+                text: str,
+                reason: str,
+                source: str,
+              },
+              ["kind", "status", "text", "reason", "source"],
+            ),
+          },
+        },
+        ["id", "title", "verdict", "verdict_text", "met", "not_met", "unknown", "total", "page"],
+      ),
+    },
+  }),
   save_opportunity: RESULT({
     changed: bool,
     id: str,
@@ -683,6 +822,27 @@ export function actionDefinitions(ids) {
       inputSchema: { type: "object", additionalProperties: false, properties: {} },
       outputSchema: OUTPUT.get_partner_sites,
       execute: async () => getPartnerSites(),
+    },
+    {
+      name: "check_my_readiness",
+      description:
+        "Compare the visitor's own readiness profile (education, work experience, age, English test; filled in by the visitor on the profile page and kept in their browser) with the published entry requirements of opportunities. Each requirement is met, not_met or unknown, with the provider's wording and source; each opportunity gets a verdict and counts. With ids (1 to 4) it lists every requirement; without, it summarises all opportunities that have requirements, best fit first. Changes nothing, and never returns the profile's values. If profile is missing, tell the visitor to fill in the profile page. It is not an eligibility decision.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          ids: {
+            type: "array",
+            minItems: 1,
+            maxItems: 4,
+            items: ID,
+            description: "Optional. 1 to 4 different opportunity ids. Leave out to check every opportunity.",
+          },
+        },
+      },
+      outputSchema: OUTPUT.check_my_readiness,
+      execute: checkMyReadiness,
     },
     {
       name: "save_opportunity",

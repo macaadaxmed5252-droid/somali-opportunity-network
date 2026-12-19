@@ -22,6 +22,7 @@ export const routes = [
           { path: "opportunities/:id", lazy: page(() => import("../pages/OpportunityDetailPage.jsx")) },
           { path: "assistant", lazy: page(() => import("../pages/AssistantPage.jsx")) },
           { path: "saved", lazy: page(() => import("../pages/SavedPage.jsx")) },
+          { path: "profile", lazy: page(() => import("../pages/ProfilePage.jsx")) },
           { path: "how-it-works", lazy: page(() => import("../pages/HowItWorksPage.jsx")) },
           { path: "about", lazy: page(() => import("../pages/AboutPage.jsx")) },
           { path: "design-system", lazy: page(() => import("../pages/DesignSystemPage.jsx")) },

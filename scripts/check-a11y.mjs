@@ -2,7 +2,10 @@
 // Browser accessibility check for a served page, using headless Chrome (DevTools protocol)
 // and axe-core (WCAG 2.0/2.1/2.2 A and AA rules + best practices).
 //
-//   node scripts/check-a11y.mjs <url> [--screenshots <dir>]
+//   node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile]
+//
+// --with-profile stores a sample readiness profile (T18) in the page's browser storage first,
+// so pages show their met / not met / check yourself statuses.
 //
 // Needs Chrome or Edge. Set CHROME_PATH if it is not in the default Windows location.
 // It checks, at desktop (1280 px) and mobile (390 px) widths:
@@ -23,8 +26,16 @@ import { join } from "node:path";
 const args = process.argv.slice(2);
 const url = args.find((a) => !a.startsWith("--"));
 const shotsDir = args.includes("--screenshots") ? args[args.indexOf("--screenshots") + 1] : null;
+const withProfile = args.includes("--with-profile");
+const SAMPLE_PROFILE = {
+  education: "bachelor",
+  workYears: 1,
+  age: 26,
+  languageTest: "ielts",
+  languageScore: 6.5,
+};
 if (!url) {
-  console.error("Usage: node scripts/check-a11y.mjs <url> [--screenshots <dir>]");
+  console.error("Usage: node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile]");
   process.exit(2);
 }
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -166,6 +177,10 @@ const checkFocus = async (label, maxTabs) => {
 };
 
 await send("Page.enable");
+if (withProfile)
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `try { localStorage.setItem("son:profile:v1", ${JSON.stringify(JSON.stringify(SAMPLE_PROFILE))}); } catch {}`,
+  });
 await send("Runtime.enable");
 await send("Log.enable");
 await send("Network.enable");

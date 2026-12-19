@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { RotateCcw, SearchX } from "lucide-react";
 import { Alert, Button, EmptyState, SelectField, Spinner } from "../components/ui";
@@ -9,6 +9,7 @@ import { CATEGORIES, COST_FILTERS, ELIGIBILITY_FILTERS, SORT_OPTIONS } from "../
 import { cx } from "../lib/cx.js";
 import { todayIso } from "../lib/dates.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { useProfile } from "../hooks/useProfile.js";
 import { filtersToParams, hasActiveFilters, readFilters } from "../services/opportunityFilters.js";
 
 // Category choice as a radio group styled as pills: one choice, arrow keys move between them.
@@ -121,7 +122,17 @@ export default function OpportunitiesPage() {
   // or the store changes, so no manual memoisation is needed.
   const records = snapshot?.records;
   const result = status === "ready" ? store.search(filters) : null;
-  const data = result?.ok ? { items: result.items, total: result.total, notice: records.notice } : null;
+  // "Hide ones I don't meet" (T18): only with a saved profile, and only hides records where a
+  // published requirement is clearly not met. Unknown is never hidden.
+  const { profile, api } = useProfile();
+  const [hideMissed, setHideMissed] = useState(false);
+  const fitFilter = Boolean(api && profile && hideMissed);
+  const items = result?.ok
+    ? fitFilter
+      ? result.items.filter((r) => api.evaluateReadiness(r, profile).verdict !== "misses_some")
+      : result.items
+    : null;
+  const data = result?.ok ? { items, total: result.total, notice: records.notice } : null;
   const state = { status, data, retry };
 
   // Filter changes replace the history entry and keep the scroll position; a new search adds one.
@@ -177,6 +188,17 @@ export default function OpportunitiesPage() {
               onChange={(e) => update({ sort: e.target.value })}
             />
           </div>
+          {api && profile && (
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink-strong">
+              <input
+                type="checkbox"
+                checked={hideMissed}
+                onChange={(e) => setHideMissed(e.target.checked)}
+                className="size-5 accent-action"
+              />
+              Hide ones where my profile misses a listed requirement
+            </label>
+          )}
           {hasActiveFilters(filters) && (
             <div>
               <Button variant="ghost" size="sm" icon={RotateCcw} onClick={clear}>

@@ -8,10 +8,12 @@ import {
   DeadlineText,
   DemoBadge,
   DemoNotice,
+  DocumentsList,
   EligibilityBadge,
   eligibilityInfo,
   isDemo,
   isStale,
+  ReadinessPanel,
   SaveButton,
   StaleBadge,
 } from "../components/opportunity";
@@ -162,6 +164,8 @@ function DetailBody({ record, notice }) {
               )}
             </div>
           </section>
+          <ReadinessPanel record={record} demo={demo} />
+          <DocumentsList record={record} demo={demo} />
           <section aria-labelledby="sources-title">
             <h2 id="sources-title" className="text-2xl">
               Sources

@@ -19,6 +19,7 @@ const { ActionRegistry } = await import("../public/runtime/actions.js");
 const site = await import("../public/site-actions.js");
 const { store } = await import("../public/core/opportunity-store.js");
 const approval = await import("../public/core/action-approval.js");
+const { profileStore } = await import("../public/core/profile-store.js");
 
 const scope = { base: "https://son.example.net", network: "opportunity_concierge" };
 const registry = new ActionRegistry();
@@ -64,6 +65,7 @@ test("exactly the manifest's agentTools are registered, local-only, with the rig
     filter_opportunities: ["read", "local-only"],
     get_opportunity_details: ["read", "local-only"],
     compare_opportunities: ["read", "local-only"],
+    check_my_readiness: ["read", "local-only"],
     get_partner_sites: ["read", "local-only"],
     save_opportunity: ["write", "local-only"],
   });
@@ -411,4 +413,78 @@ test("a record last checked more than 180 days ago says so; a fresh one does not
   } finally {
     mock.timers.reset();
   }
+});
+
+// ------------------------------------------------------------------ check_my_readiness (T18)
+
+test("check_my_readiness: without a profile it points to the profile page and changes nothing", async () => {
+  profileStore.clear();
+  const before = state();
+  const r = await result("check_my_readiness", {});
+  assert.equal(r.profile, "missing");
+  assert.equal(r.profile_page, "/profile");
+  assert.match(r.next_step, /cannot fill it in/);
+  assert.equal(r.results, undefined);
+  assert.equal(state(), before);
+});
+
+test("check_my_readiness: compares the profile, never returns its values, and is not a decision", async () => {
+  profileStore.save({
+    education: "bachelor",
+    workYears: "1",
+    age: "47",
+    languageTest: "ielts",
+    languageScore: "8.5",
+  });
+  const profileBefore = profileStore.getSnapshot();
+  const before = state();
+  try {
+    const one = await result("check_my_readiness", { ids: ["chevening-scholarships", "isdb-msc-ldmc"] });
+    assert.equal(one.profile, "ready");
+    assert.deepEqual(one.profile_fields, [
+      "education",
+      "work_years",
+      "age",
+      "language_test",
+      "language_score",
+    ]);
+    assert.match(one.note, /not an eligibility decision/);
+    const chevening = one.results.find((x) => x.id === "chevening-scholarships");
+    assert.equal(chevening.verdict, "misses_some", "1 year of the 2 required");
+    const work = chevening.requirements.find((q) => q.kind === "work_experience");
+    assert.equal(work.status, "not_met");
+    assert.ok(work.source.startsWith("https://") && work.text.includes("2,800 hours"));
+    const msc = one.results.find((x) => x.id === "isdb-msc-ldmc");
+    assert.equal(msc.requirements.find((q) => q.kind === "age").status, "not_met", "47 is over 30");
+    assert.equal(msc.somalia_eligibility, "named");
+
+    const all = await result("check_my_readiness", {});
+    const order = { meets_all_listed: 0, partly_known: 1, misses_some: 2 };
+    const verdicts = all.results.map((x) => order[x.verdict]);
+    assert.deepEqual(
+      verdicts,
+      [...verdicts].sort((a, b) => a - b),
+      "best fit first",
+    );
+    assert.ok(
+      all.results.every((x) => x.requirements === undefined),
+      "summaries only",
+    );
+    assert.equal(all.results.length + all.not_recorded, IDS.length);
+
+    const text = JSON.stringify([one, all]);
+    assert.doesNotMatch(text, /\b47\b|8\.5|"bachelor"/, "the profile's values are not in the result");
+    assert.equal(state(), before, "reads change nothing");
+    assert.equal(profileStore.getSnapshot(), profileBefore, "the profile is unchanged");
+  } finally {
+    profileStore.clear();
+  }
+});
+
+test("check_my_readiness: input is validated", async () => {
+  schemaRejects("check_my_readiness", { ids: [] });
+  schemaRejects("check_my_readiness", { ids: ["not-a-real-id"] });
+  schemaRejects("check_my_readiness", { ids: IDS.slice(0, 5) });
+  schemaRejects("check_my_readiness", { profile: { age: 20 } });
+  assert.equal((await site.checkMyReadiness({ ids: ["exercism", "exercism"] })).field, "ids");
 });

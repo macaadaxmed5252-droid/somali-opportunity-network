@@ -13,6 +13,7 @@
         "Compare three free online courses for me.",
         "Find beginner-friendly technology programs.",
         "Save the Elements of AI course to my list.",
+        "Do I meet the requirements for the IsDB master's scholarship?",
         "Can you submit my Chevening application for me?",
         "Are there PhD positions about internet governance?"
       ]
@@ -72,6 +73,7 @@
       "get_opportunity_details",
       "compare_opportunities",
       "get_partner_sites",
+      "check_my_readiness",
       "save_opportunity"
     ]
   }

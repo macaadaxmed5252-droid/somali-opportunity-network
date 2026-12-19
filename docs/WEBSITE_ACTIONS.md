@@ -3,13 +3,13 @@
 The site's real capabilities, exposed to agents through the official agentify-website
 workflow (T7).
 
-| File                                             | Role                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `public/agent-manifest.json` → `actions`         | Registration: the module, and the names that become agent tools (`agentTools`)                   |
-| `public/site-actions.js`                         | The six actions (T7, plus `get_partner_sites` in T12). Each wraps the shared store the page uses |
-| `public/core/opportunity-store.js`               | The rules: search, filters, record lookup, `checkSave`, `save`                                   |
-| `public/core/action-approval.js`                 | The visitor's approval for writes (§4)                                                           |
-| `src/components/layout/ActionApprovalDialog.jsx` | The page's approval dialog (mounted on every page)                                               |
+| File                                             | Role                                                                                                                               |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `public/agent-manifest.json` → `actions`         | Registration: the module, and the names that become agent tools (`agentTools`)                                                     |
+| `public/site-actions.js`                         | The seven actions (T7, plus `get_partner_sites` in T12 and `check_my_readiness` in T18). Each wraps the shared store the page uses |
+| `public/core/opportunity-store.js`               | The rules: search, filters, record lookup, `checkSave`, `save`                                                                     |
+| `public/core/action-approval.js`                 | The visitor's approval for writes (§4)                                                                                             |
+| `src/components/layout/ActionApprovalDialog.jsx` | The page's approval dialog (mounted on every page)                                                                                 |
 
 ## 1. What the official workflow requires
 
@@ -71,7 +71,7 @@ Sources (read-only reference repository):
 
 ## 2. The actions
 
-All six validate twice:
+All seven validate twice:
 
 - the runtime checks arguments against the schema before `execute` runs;
 - the store checks again, and direct calls check `limit`, `sort`, `open_only` and
@@ -184,6 +184,27 @@ so the model cannot name an opportunity that does not exist. Every result includ
   - Unknown id, list full, or data not ready: the store's refusal.
   - The store runs the same check again after approval, in case the state changed while
     the dialog was open.
+
+### `check_my_readiness` (read, T18)
+
+- **Purpose:** "Ma u qalantaa?" Compares the profile the visitor filled in on `/profile`
+  (kept in their browser, `public/core/profile-store.js`) with the published entry
+  requirements of opportunities (schema v3), using `public/core/readiness.js`. No model and
+  no request are involved in the comparison.
+- **Input:** `{ ids? }`: 1 to 4 different ids from the catalogue enum. Without ids, every
+  opportunity that has requirements is summarised, best fit first.
+- **Output:**
+  - no profile: `{ok, profile: "missing", profile_page: "/profile", next_step, note}`;
+  - otherwise `{ok, profile: "ready", profile_page, profile_fields, note, not_recorded?,
+results}`. Each result has `verdict` (`meets_all_listed`, `partly_known`,
+    `misses_some`), `met`, `not_met`, `unknown`, `total`, Somalia status, deadline, links,
+    and, with ids, every requirement as `{kind, status, text, reason, source}`.
+- **Privacy:** the result names which profile fields are filled, never their values (no age,
+  years or score), and no reason repeats them. Tests check this.
+- **Not a decision:** `note` says only the provider decides. `other` requirements and those
+  without a number are always `unknown` ("Check yourself").
+- **No write:** the assistant has no action that changes the profile. Only the visitor fills
+  it in or deletes it on the page.
 
 Not exposed: removing or clearing saved items, and applying. Removal stays on the page.
 Applying happens on the provider's site, and the assistant must never claim it happened.

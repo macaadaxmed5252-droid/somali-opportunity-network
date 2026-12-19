@@ -31,6 +31,7 @@ const NAMES = [
   "get_opportunity_details",
   "compare_opportunities",
   "get_partner_sites",
+  "check_my_readiness",
   "save_opportunity",
 ];
 
@@ -98,23 +99,30 @@ check(
       ["get_opportunity_details", "read", "local-only"],
       ["compare_opportunities", "read", "local-only"],
       ["get_partner_sites", "read", "local-only"],
+      ["check_my_readiness", "read", "local-only"],
       ["save_opportunity", "write", "local-only"],
     ]) && booted.issues.length === 0,
   J(booted.catalog),
 );
 check(
-  "buildToolTable gives this site's agents website_* tools for all six",
+  "buildToolTable gives this site's agents website_* tools for all seven",
   J(booted.tools) === J(NAMES.map((n) => `website_${n}`)),
   booted.tools.join(", "),
 );
 check("a partner network gets none of them", booted.partnerTools.length === 0, J(booted.partnerTools));
 const modules = await evaluate(
-  `performance.getEntriesByType("resource").map(e => new URL(e.name)).filter(u => /site-actions\\.js|opportunity-store\\.js|action-approval\\.js/.test(u.pathname)).map(u => u.pathname + u.search)`,
+  `performance.getEntriesByType("resource").map(e => new URL(e.name)).filter(u => /site-actions\\.js|opportunity-store\\.js|profile-store\\.js|readiness\\.js|action-approval\\.js/.test(u.pathname)).map(u => u.pathname + u.search)`,
 );
 check(
-  "actions, store and approval modules each load once, without a query",
+  "actions, store, profile and approval modules each load once, without a query",
   J([...modules].sort()) ===
-    J(["/core/action-approval.js", "/core/opportunity-store.js", "/site-actions.js"]),
+    J([
+      "/core/action-approval.js",
+      "/core/opportunity-store.js",
+      "/core/profile-store.js",
+      "/core/readiness.js",
+      "/site-actions.js",
+    ]),
   J(modules),
 );
 
@@ -164,6 +172,14 @@ check(
     compare.result.opportunities.length === 2 &&
     compare.result.same_in_all.includes("category"),
   J(compare.result?.same_in_all),
+);
+const readiness = await tool("website_check_my_readiness", { ids: ["isdb-msc-ldmc"] });
+check(
+  "website_check_my_readiness without a profile points to the profile page",
+  readiness.status === "succeeded" &&
+    readiness.result.profile === "missing" &&
+    readiness.result.profile_page === "/profile",
+  J(readiness.result),
 );
 check("reads leave the page, the URL, the form and storage as they were", (await pageState()) === before);
 const rejected = await evaluate(`[
