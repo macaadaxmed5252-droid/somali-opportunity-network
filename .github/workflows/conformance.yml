@@ -1,0 +1,77 @@
+# Runs the challenge's official Stage 1 check (conformance/check_site.mjs) on the LIVE site, from
+# GitHub's network, the way judges run it after submissions close. From the owner's network a
+# cold page load can take longer than the check's 15 seconds, so this is the run to trust.
+# Three runs each time, so an intermittent failure shows. Each result is also an annotation,
+# readable on the run's page without signing in.
+name: Stage 1 check (live site)
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *" # daily: the judges' check also needs the site to stay up
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage1-live
+  cancel-in-progress: true
+
+jobs:
+  stage1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE: https://somali-opportunity-network.pages.dev/assistant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the pinned reference repository
+        run: |
+          COMMIT=$(node -p "require('./runtime.lock.json').upstream.commit")
+          git clone --quiet https://github.com/cognizant-ai-labs/agentic-web.git ../agentic-web-reference
+          git -C ../agentic-web-reference checkout --quiet "$COMMIT"
+      # After a push, Cloudflare Pages builds and publishes in about a minute. The same build
+      # here gives the same index.html (its asset names are content hashes), so wait until the
+      # live page is this commit's.
+      - name: Wait for the deploy
+        if: github.event_name == 'push'
+        run: |
+          npm ci --silent
+          npm run --silent build > /dev/null
+          for i in $(seq 1 40); do
+            if cmp -s <(curl -s --max-time 20 "$SITE") dist/index.html; then
+              echo "The live page is this commit's build."; sleep 20; exit 0
+            fi
+            sleep 15
+          done
+          echo "::warning title=Deploy not seen::The live page did not match this commit's build after 10 minutes; checking what is live."
+      - name: Official Stage 1 check, three runs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          failed=0
+          for run in 1 2 3; do
+            npm run --silent check:conformance -- --scripted-only "$SITE" > "stage1-$run.txt" 2>&1 || true
+            result=$(grep -m1 '^Result:' "stage1-$run.txt" || echo "Result: no result line")
+            how=$(grep -m1 '^Page check: http' "stage1-$run.txt" || echo "Page check: none")
+            echo "run $run: $how | $result"
+            if echo "$result" | grep -q '^Result: PASS'; then
+              echo "::notice title=Stage 1 run $run::$how | $result"
+            else
+              failed=1
+              problems=$(grep -E '^(FAIL|REVIEW) ' -A3 "stage1-$run.txt" | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+              echo "::error title=Stage 1 run $run failed::$how | $result%0A$problems"
+            fi
+          done
+          exit $failed
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-reports
+          path: stage1-*.txt
