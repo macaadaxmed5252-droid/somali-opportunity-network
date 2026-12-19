@@ -218,9 +218,11 @@ await evaluate(`document.querySelector('header nav a[href="/about"]').click()`);
 await waitFor(`location.pathname === "/about"`);
 await sleep(100);
 const onAbout = await pageStore("store.subscriberCount()");
+// The About header's CoverageScene shows live category counts, so it holds one subscription
+// of its own; every one the list held must be gone.
 check(
   "leaving the list unsubscribes every component",
-  onList > 0 && onAbout === 0,
+  onList > 1 && onAbout === 1,
   `${onList} on /opportunities → ${onAbout} on /about`,
 );
 for (let i = 0; i < 5; i++) {

@@ -132,6 +132,7 @@ export class AssistantMount {
       AssistantMount.watchTrace(booted.trace);
       AssistantMount.guardTurns(booted.engine);
       AssistantMount.capInput(element);
+      AssistantMount.markForChecks(element);
       AssistantMount.focusableLog(element);
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (!needsKey) AssistantMount.greet();
@@ -347,6 +348,18 @@ export class AssistantMount {
     log.tabIndex = 0;
     if (!log.hasAttribute("role")) log.setAttribute("role", "region");
     if (!log.hasAttribute("aria-label")) log.setAttribute("aria-label", "Chat messages");
+  }
+
+  /**
+   * Name the chat's controls for the official conformance check (conformance/how_it_works.md,
+   * "How the check finds the chat"), so it never has to guess between the chat and the site's
+   * search box. The runtime draws these elements; only attributes are added.
+   */
+  static markForChecks(element) {
+    const marks = { "#ns-key": "key", "#ns-apply": "key-save", "#ns-input": "input", "#ns-send": "send" };
+    for (const [selector, mark] of Object.entries(marks)) {
+      element.querySelector(selector)?.setAttribute("data-agent-check", mark);
+    }
   }
 
   static capInput(element) {

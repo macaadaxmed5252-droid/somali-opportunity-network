@@ -370,11 +370,13 @@ try {
     echo.phase === "failed" && /did not accept the key|refused/i.test(echo.answer),
     echo.answer.slice(0, 160),
   );
-  // SEC-07: the runtime quotes the provider's error text. site.js hides the key in it, and in
-  // every trace event, before either is shown (core/redact.js).
+  // SEC-07: the runtime quotes the provider's error text. Since 0.2.3 the runtime removes the
+  // key from it itself ("[key removed]"); site.js still hides it there and in every trace
+  // event, before either is shown (core/redact.js, "[key hidden]").
   check(
     "the echoed key is hidden in the chat (SEC-07)",
-    !(await evaluate(`document.body.innerText.includes(${J(KEY)})`)) && /\[key hidden\]/.test(echo.answer),
+    !(await evaluate(`document.body.innerText.includes(${J(KEY)})`)) &&
+      /\[key (hidden|removed)\]/.test(echo.answer),
     echo.answer.slice(0, 200),
   );
   check("the echoed key is hidden in the trace (SEC-07)", !(await traceText()).includes(KEY));
@@ -437,7 +439,8 @@ try {
   const loop = await ask("Show me partner sites.", { timeout: 90000 });
   check(
     "a turn that ends at the step limit with no text says so (SEC-06)",
-    loop.phase === "done" && /step limit/.test(loop.answer),
+    // The runtime says so itself since 0.2.3; before, site.js added EMPTY_ANSWER.
+    ["done", "failed"].includes(loop.phase) && /step limit|used all \d+ of its steps/.test(loop.answer),
     loop.answer.slice(0, 160),
   );
   await setup("hang");
@@ -446,8 +449,13 @@ try {
   const hang = await ask("Free Python courses?", { timeout: 160000 });
   const seconds = Math.round((Date.now() - started) / 1000);
   check(
-    "a router that never answers: the page stops the turn after 2 minutes (SEC-05)",
-    hang.phase === "stopped" && seconds >= 115 && seconds <= 150 && /within 2 minutes/.test(hang.answer),
+    // Since 0.2.3 the runtime stops the model call at the message's 90-second deadline; the
+    // page's own 2-minute limit stays as the backstop.
+    "a router that never answers: the turn is stopped within 2 minutes, with a message (SEC-05)",
+    ["stopped", "failed"].includes(hang.phase) &&
+      seconds >= 85 &&
+      seconds <= 150 &&
+      /within 2 minutes|did not finish within the 90 seconds/.test(hang.answer),
     `${hang.phase} after ${seconds} s: ${hang.answer.slice(0, 120)}`,
   );
   check(

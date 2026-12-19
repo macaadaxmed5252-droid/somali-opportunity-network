@@ -40,6 +40,7 @@
     "test:official": "node scripts/run-official-tests.mjs",
     "check:build": "node scripts/check-build.mjs",
     "check:journeys": "node scripts/check-journeys.mjs",
+    "check:conformance": "node scripts/check-conformance.mjs",
     "qa": "node scripts/qa.mjs"
   },
   "dependencies": {

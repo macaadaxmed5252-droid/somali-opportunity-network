@@ -12,6 +12,15 @@ resources. It publishes an agent network that runs in the visitor's browser on t
 > review, end-to-end testing and the production deployment ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)). See [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md) and
 > the release checklist in [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
 
+## For judges
+
+- **Try it:** https://somali-opportunity-network.pages.dev/assistant (the assistant page; the
+  rest of the site works without AI). Open **⚙ AI model settings**, then paste your own key
+  or use **Connect with Otari**. The key stays in your browser.
+- **Official Stage 1 check:** `npm run check:conformance` runs the challenge's
+  `conformance/check_site.mjs` on that page. Give it the `/assistant` URL: the home page has
+  no chat. Results: [`docs/COMPLIANCE_AUDIT.md`](docs/COMPLIANCE_AUDIT.md) §18.
+
 ## Requirements
 
 - Node.js 22.22 or newer (React Router 8 requires it; the official scripts need 22+)
@@ -37,6 +46,7 @@ npm run validate:data  # release check of public/data/opportunities.json (add --
 npm run test:components # React components and pages in jsdom
 npm run qa             # every check on a fresh production build (see docs/TESTING.md)
 npm run check:journeys # visitor journeys from start to end, after npm run build
+npm run check:conformance # the challenge's official Stage 1 check on the live /assistant page
 
 # single browser checks against a served build with a history fallback
 npx vite preview --port 4173 --strictPort

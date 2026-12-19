@@ -3,7 +3,8 @@
 Which version of the Worldwide Agentic Web MVP specification this project implements, and the
 evidence for it. Every fact below was read from the official repository's git history
 (`https://github.com/cognizant-ai-labs/agentic-web`, local clone `../agentic-web-reference/`,
-checked out at `c664b0f2a7b8bb9a7d2a82468dfe474c4725001a`, 2026-12-12).
+checked out at `c664b0f2a7b8bb9a7d2a82468dfe474c4725001a`, 2026-12-12; the runtime was re-pinned to
+tag `0.2.3`, `0cd82ff`, on 2026-12-19, and the spec file is unchanged between the two).
 
 ## Decision
 
@@ -73,13 +74,13 @@ tooling**. They kept changing after 11 November:
 We use the **current** runtime, because it carries fixes (Trusted Types, partner limits,
 `sly_data` rules). We pin it to one commit:
 
-| Item                             | Value                                                        |
-| -------------------------------- | ------------------------------------------------------------ |
-| Source                           | `skills/agentify-website/runtime`                            |
-| Pinned commit                    | `c664b0f2a7b8bb9a7d2a82468dfe474c4725001a` (2026-12-12)      |
-| Last commit touching the runtime | `8276d9c9e708839ac1b5b13ac0d87aff0fbd706b`                   |
-| Upstream of the runtime          | nsdeploy commit `53a787c` (per `runtime/README.md`)          |
-| Integrity record                 | `runtime.lock.json` (39 files, tree SHA-256 `fa5eb70e…3752`) |
+| Item                             | Value                                                                                              |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Source                           | `skills/agentify-website/runtime`                                                                  |
+| Pinned commit                    | `0cd82ff6903be79df42efb6abe1b42741f71594b` (tag `0.2.3`, 2026-12-17; before 2026-12-19: `c664b0f`) |
+| Last commit touching the runtime | `f4d6edb2d7228458b9423c65198fa4414b5c3af4` (2026-12-16)                                            |
+| Upstream of the runtime          | nsdeploy commit `53a787c` (per `runtime/README.md`)                                                |
+| Integrity record                 | `runtime.lock.json` (39 files, tree SHA-256 `ab7f06e9…6c6f`)                                       |
 
 **Rule for this project:** we follow Profile 0.2 requirements. A runtime feature that goes beyond
 Profile 0.2 may be used only if it does not replace a Profile 0.2 requirement. Each use is
