@@ -39,7 +39,7 @@ export const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 // The assistant's module graph: public/site.js and the official runtime it boots, found by
-// following their static imports. On a direct visit to /assistant, the app preloads them all
+// following their static imports. When the assistant page mounts, the app preloads them all
 // at once (services/assistantClient.js), so a cold load is one round of requests, not one per
 // import level. The challenge's Stage 1 check gives a page 15 seconds to show its chat.
 const STATIC_IMPORT =
