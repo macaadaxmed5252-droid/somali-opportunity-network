@@ -4,6 +4,7 @@ import { ActionApprovalDialog } from "../components/layout/ActionApprovalDialog.
 import { RouteProgress } from "../components/layout/RouteProgress.jsx";
 import { SiteFooter } from "../components/layout/SiteFooter.jsx";
 import { SiteHeader } from "../components/layout/SiteHeader.jsx";
+import { useAccountSync } from "../hooks/useAccount.js";
 import { useRouteFocus } from "../hooks/useRouteFocus.js";
 
 // Shell shared by every page: header, route progress, main content, footer.
@@ -11,6 +12,7 @@ import { useRouteFocus } from "../hooks/useRouteFocus.js";
 export function RootLayout() {
   const mainRef = useRef(null);
   useRouteFocus(mainRef);
+  useAccountSync(); // optional accounts: keeps this browser in step with the visitor's account
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />

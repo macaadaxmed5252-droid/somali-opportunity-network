@@ -73,6 +73,14 @@ export function recordView(id) {
   set([id, ...current.filter((x) => x !== id)].slice(0, MAX_RECENT));
 }
 
+/** Replaces the whole list (the visitor's account bringing it to this browser). */
+export function replaceRecent(next) {
+  if (!Array.isArray(next)) return;
+  const clean = [...new Set(next.filter((id) => typeof id === "string" && id.length <= 80 && ID.test(id)))];
+  const capped = clean.slice(0, MAX_RECENT);
+  if (capped.join() !== getRecentIds().join()) set(capped);
+}
+
 export function clearRecent() {
   if (getRecentIds().length) set([]);
 }

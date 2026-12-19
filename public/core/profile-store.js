@@ -82,15 +82,22 @@ const isFilled = (profile) => PROFILE_FIELDS.some((key) => profile[key] !== null
 export function readProfile(storage) {
   try {
     const raw = storage?.getItem(PROFILE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    const checked = validateProfile(parsed);
-    if (!checked.ok || !isFilled(checked.profile)) return null;
-    const updatedOn = /^\d{4}-\d{2}-\d{2}$/.test(parsed.updatedOn) ? parsed.updatedOn : null;
-    return Object.freeze({ ...checked.profile, updatedOn });
+    return raw ? parseStoredProfile(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Checks a saved profile (from storage or from the visitor's account) and returns it frozen,
+ * or null when it is not a valid, filled-in profile. The account server uses it too.
+ */
+export function parseStoredProfile(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const checked = validateProfile(value);
+  if (!checked.ok || !isFilled(checked.profile)) return null;
+  const updatedOn = /^\d{4}-\d{2}-\d{2}$/.test(value.updatedOn) ? value.updatedOn : null;
+  return Object.freeze({ ...checked.profile, updatedOn });
 }
 
 const memoryStorage = () => {
@@ -189,6 +196,24 @@ export function createProfileStore({
       remove(shared ? storage : session); // never in both places
       commit(profile, shared);
       return { ok: true, changed: true, persisted, shared, profile: { ...profile } };
+    },
+
+    /**
+     * Puts a saved profile in place as it is, keeping its date (used when the visitor's
+     * account brings their profile to this browser). null deletes it. The mode is kept.
+     */
+    replace(value) {
+      if (value === null) return store.clear();
+      const profile = parseStoredProfile(value);
+      if (!profile) return refuse("That is not a valid profile.", "profile");
+      if (JSON.stringify(profile) === JSON.stringify(snapshot.profile)) return { ok: true, changed: false };
+      try {
+        (snapshot.shared ? session : storage).setItem(PROFILE_KEY, JSON.stringify(profile));
+      } catch {
+        // storage full or blocked: it still works for this visit
+      }
+      commit(profile);
+      return { ok: true, changed: true, profile: { ...profile } };
     },
 
     /** Deletes the profile from this browser (both places). */

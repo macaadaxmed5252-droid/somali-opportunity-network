@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { RotateCcw, Save, ShieldCheck, Trash2 } from "lucide-react";
-import { Alert, Button, Card, Modal, SelectField, Spinner, TextField } from "../components/ui";
+import { Link, useSearchParams } from "react-router";
+import { CloudCheck, LogIn, LogOut, RotateCcw, Save, ShieldCheck, Trash2 } from "lucide-react";
+import { Alert, Button, buttonClasses, Card, Modal, SelectField, Spinner, TextField } from "../components/ui";
 import { ReadinessSummary } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
+import { useAccount } from "../hooks/useAccount.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 import { useProfile } from "../hooks/useProfile.js";
 import { formatDate } from "../lib/dates.js";
@@ -188,6 +189,128 @@ function ReadinessList({ api, profile }) {
   );
 }
 
+const SYNC_TEXT = {
+  saving: "Saving to your account…",
+  synced: "Saved in your account.",
+  failed: "Could not reach your account. Your changes are kept here and sent next time.",
+};
+const RETURN_TEXT = {
+  failed: "Signing in did not work. Please try again.",
+  cancelled: "Signing in was cancelled. Nothing changed.",
+};
+
+/**
+ * Optional account: sign in with Google so the profile, saved list and recently viewed follow
+ * the visitor to every device. Hidden when the site has no account server.
+ */
+function AccountCard() {
+  const account = useAccount();
+  const [params] = useSearchParams();
+  const [confirming, setConfirming] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const returned = RETURN_TEXT[params.get("account")];
+  if (account.status === "unavailable" || account.status === "idle") return null;
+
+  const signOut = async () => {
+    const ok = await account.signOut();
+    setNotice(
+      ok
+        ? {
+            tone: "success",
+            text: "Signed out. Your data was removed from this browser and stays in your account.",
+          }
+        : { tone: "error", text: "Signing out did not work. Check your connection and try again." },
+    );
+  };
+  const remove = async () => {
+    setConfirming(false);
+    const ok = await account.deleteAccount();
+    setNotice(
+      ok
+        ? {
+            tone: "success",
+            text: "Your account and everything in it were deleted. This browser keeps its copy until you delete it.",
+          }
+        : { tone: "error", text: "The account could not be deleted. Try again." },
+    );
+  };
+
+  return (
+    <Card
+      as="section"
+      raised
+      aria-labelledby="account-title"
+      className="flex flex-col gap-3"
+      data-testid="account-card"
+    >
+      <h2 id="account-title" className="flex items-center gap-2 text-lg">
+        <CloudCheck aria-hidden="true" className="size-5 text-ink-accent" />
+        Use it on every device
+      </h2>
+      <div aria-live="polite" className="flex flex-col gap-3">
+        {returned && <Alert tone="error">{returned}</Alert>}
+        {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+      </div>
+      {account.status === "loading" && <Spinner size="sm" label="Checking your account" />}
+      {account.status === "signed_out" && (
+        <>
+          <p className="text-sm">
+            Optional. Sign in to keep your profile, saved list and recently viewed in your account and see
+            them on any phone or computer.
+          </p>
+          <a href={account.signInHref("/profile")} className={buttonClasses({ variant: "primary" })}>
+            <LogIn aria-hidden="true" className="size-4.5" />
+            <span>Sign in with Google</span>
+          </a>
+          <p className="text-xs">
+            We keep only your first name and Google's account number: no email, no password.
+          </p>
+        </>
+      )}
+      {account.status === "signed_in" && (
+        <>
+          <p className="text-sm">
+            Signed in as <strong className="text-ink-strong">{account.user?.name || "you"}</strong>.
+          </p>
+          <p className="text-sm" data-testid="sync-status">
+            {SYNC_TEXT[account.sync] ?? "Connecting to your account…"}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" icon={LogOut} loading={account.busy} onClick={signOut}>
+              Sign out
+            </Button>
+            <Button
+              variant="secondary"
+              icon={Trash2}
+              disabled={account.busy}
+              onClick={() => setConfirming(true)}
+            >
+              Delete account
+            </Button>
+          </div>
+          <p className="text-xs">On a shared device, always sign out when you finish.</p>
+        </>
+      )}
+      <Modal
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title="Delete your account?"
+        description="This deletes your account and the profile, saved list and recently viewed kept in it, on every device. It cannot be undone."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={remove}>
+              Delete account
+            </Button>
+          </>
+        }
+      />
+    </Card>
+  );
+}
+
 export default function ProfilePage() {
   const { status, profile, shared, api, retry } = useProfile();
   const [confirming, setConfirming] = useState(false);
@@ -246,32 +369,35 @@ export default function ProfilePage() {
             </section>
           )}
         </div>
-        <Card as="aside" raised aria-labelledby="privacy-title" className="flex flex-col gap-3">
-          <h2 id="privacy-title" className="flex items-center gap-2 text-lg">
-            <ShieldCheck aria-hidden="true" className="size-5 text-ink-accent" />
-            Your answers stay here
-          </h2>
-          {profile && (
-            <p className="text-sm" data-testid="profile-stored">
-              Saved on{" "}
-              <time dateTime={profile.updatedOn} className="font-medium">
-                {profile.updatedOn ? formatDate(profile.updatedOn) : "an earlier visit"}
-              </time>
-              . {shared ? "Forgotten when this tab closes." : "Kept until you delete it."}
-            </p>
-          )}
-          <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
-            <li>Kept in this browser only. There is no account and no server copy.</li>
-            <li>
-              On another phone or computer you start with an empty profile. On a shared device, tick “shared
-              or public device” or delete your profile when you finish.
-            </li>
-            <li>
-              The assistant can read how you compare (met, not met, check yourself), never your answers.
-            </li>
-            <li>Only you can change or delete your profile.</li>
-          </ul>
-        </Card>
+        <div className="flex flex-col gap-6">
+          <AccountCard />
+          <Card as="aside" raised aria-labelledby="privacy-title" className="flex flex-col gap-3">
+            <h2 id="privacy-title" className="flex items-center gap-2 text-lg">
+              <ShieldCheck aria-hidden="true" className="size-5 text-ink-accent" />
+              Your answers stay here
+            </h2>
+            {profile && (
+              <p className="text-sm" data-testid="profile-stored">
+                Saved on{" "}
+                <time dateTime={profile.updatedOn} className="font-medium">
+                  {profile.updatedOn ? formatDate(profile.updatedOn) : "an earlier visit"}
+                </time>
+                . {shared ? "Forgotten when this tab closes." : "Kept until you delete it."}
+              </p>
+            )}
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
+              <li>Kept in this browser. Without signing in there is no server copy.</li>
+              <li>
+                Without signing in, another phone or computer starts with an empty profile. On a shared
+                device, tick “shared or public device” or delete your profile when you finish.
+              </li>
+              <li>
+                The assistant can read how you compare (met, not met, check yourself), never your answers.
+              </li>
+              <li>Only you can change or delete your profile.</li>
+            </ul>
+          </Card>
+        </div>
         <Modal
           open={confirming}
           onClose={() => setConfirming(false)}

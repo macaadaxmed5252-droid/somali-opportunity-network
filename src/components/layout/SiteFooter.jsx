@@ -44,7 +44,11 @@ const NAV_ICONS = {
 const PILLARS = [
   { icon: Link2, title: "Official sources", text: "Every record links to the provider's own page." },
   { icon: CalendarCheck, title: "Dated checks", text: "Each record shows when it was last checked." },
-  { icon: UserX, title: "No account needed", text: "Saved opportunities stay in your browser." },
+  {
+    icon: UserX,
+    title: "Account optional",
+    text: "Use it without signing in; your data stays in your browser.",
+  },
   { icon: Scale, title: "Open source", text: "Apache License 2.0, open for anyone to read." },
 ];
 

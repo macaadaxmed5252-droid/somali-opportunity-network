@@ -68,7 +68,7 @@ describe("Profile page", () => {
 
   it("says plainly where the answers are kept and what the assistant sees", () => {
     renderPage(<ProfilePage />, { path: "/profile" });
-    expect(main()).toMatch(/Kept in this browser only/);
+    expect(main()).toMatch(/Kept in this browser. Without signing in there is no server copy/);
     expect(main()).toMatch(/never your answers/);
   });
 });

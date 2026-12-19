@@ -22,6 +22,12 @@ export default defineConfig([
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.browser },
   },
   {
+    // Visitor accounts: a Cloudflare Pages Function (Workers runtime: fetch, crypto, Request).
+    files: ["server/**/*.js", "functions/**/*.js"],
+    extends: [js.configs.recommended],
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.serviceworker },
+  },
+  {
     files: ["scripts/**/*.mjs", "tests/**/*.mjs", "*.config.js"],
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.node },

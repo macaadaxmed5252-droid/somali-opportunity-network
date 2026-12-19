@@ -314,6 +314,19 @@ off any server. So "the same person" means "the same browser on the same device"
 | Recently viewed: the last 6 opened opportunities on the Opportunities page, newest first, unknown or tampered ids dropped, Clear button       | `profile.test.jsx` 4 tests                                     | Passed |
 | Suites: npm test 104, components 92, pages, state, actions, routes, journeys, assistant, security; a11y with a seeded profile and recent list | all passed, 0 a11y problems                                    | Passed |
 
+## Optional accounts (Sign in with Google + Cloudflare D1)
+
+Requested by the owner on 2026-12-19, before T19. Details and setup are in `docs/ACCOUNTS.md`.
+
+| Change                                                                                            | Evidence                                                     | Status            |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------- |
+| Server: Google OAuth (PKCE, state, nonce), hashed sessions, CSRF, rate limits, validation, delete | `tests/accounts.test.mjs` (24)                               | Passed            |
+| Browser: account card, merge on first sign-in, then sync; sign out clears the browser             | `tests/components/account.test.jsx` (9)                      | Passed            |
+| Static: only fixed `/api/` paths and Google's token address are called                            | `check:security-static` 42                                   | Passed            |
+| Function bundles with no Node imports; answers `available:false` without settings                 | rolldown bundle run                                          | Passed            |
+| All browser suites and a11y (card hidden, and shown signed-out)                                   | pages, state, actions, routes, journeys, assistant, security | Passed            |
+| Live sign-in                                                                                      | Needs the owner's Google client and D1 binding               | Waiting for setup |
+
 ## Known issues and notes
 
 - The live dataset has 16 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.

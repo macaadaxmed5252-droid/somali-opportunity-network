@@ -349,6 +349,18 @@ export function createOpportunityStore({
       return savedReceipt({ changed: true, removed, persisted });
     },
 
+    /**
+     * Replaces the whole saved list (used when the visitor's account brings their list to
+     * this browser). Ids are checked like stored ones; records need not be loaded.
+     */
+    replaceSaved(ids) {
+      if (!Array.isArray(ids)) return refuse("ids must be a list.", "ids");
+      const next = [...new Set(ids.filter(isId))].slice(0, MAX_SAVED);
+      if (next.join() === snapshot.saved.ids.join()) return savedReceipt({ changed: false });
+      const persisted = setSaved(next);
+      return savedReceipt({ changed: true, persisted });
+    },
+
     /** Removes saved ids whose records are no longer published. */
     removeMissing() {
       const notReady = requireRecords();

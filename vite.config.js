@@ -72,11 +72,38 @@ const contentSecurityPolicy = {
   ],
 };
 
+// /api/* on the dev and preview servers: the account code itself (server/accounts.js) with no
+// database or Google settings, so it answers exactly as a live site without accounts set up
+// ("unavailable"). Live, Cloudflare runs the same code as a Pages Function.
+async function localApi(req, res, next) {
+  if (!req.url.startsWith("/api/")) return next();
+  try {
+    const { handleApi } = await import("./server/accounts.js");
+    // SON_LOCAL_ACCOUNTS=signed-out shows the signed-out account card locally (checks and
+    // screenshots); no database is reached without a session cookie.
+    const env =
+      process.env.SON_LOCAL_ACCOUNTS === "signed-out"
+        ? { DB: {}, GOOGLE_CLIENT_ID: "local", GOOGLE_CLIENT_SECRET: "local" }
+        : {};
+    const response = await handleApi(new Request(`http://localhost${req.url}`, { method: req.method }), env);
+    res.statusCode = response.status;
+    response.headers.forEach((value, key) => res.setHeader(key, value));
+    res.end(await response.text());
+  } catch (error) {
+    next(error);
+  }
+}
+const localAccountsApi = {
+  name: "son-local-accounts-api",
+  configureServer: (server) => void server.middlewares.use(localApi),
+  configurePreviewServer: (server) => void server.middlewares.use(localApi),
+};
+
 // Files in public/ (the official runtime, the shared store in public/core/, and later the
 // agent files) are served and copied as-is, never bundled: the runtime loads the site's
 // actions module by URL with a native import(), so those modules must exist as real files.
 export default defineConfig({
-  plugins: [react(), tailwindcss(), contentSecurityPolicy],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy, localAccountsApi],
   define: {
     "import.meta.env.SON_ASSISTANT_MODULES": JSON.stringify(assistantModules()),
   },

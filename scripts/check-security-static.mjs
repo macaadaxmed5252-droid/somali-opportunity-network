@@ -39,6 +39,8 @@ section("Dangerous sinks in this site's code");
 const own = [
   ...files("src", (f) => /\.(jsx?|mjs)$/.test(f)),
   ...files("public", (f) => /^public\/[^/]+\.js$/.test(f) || /^public\/core\/.+\.js$/.test(f)),
+  ...files("server", (f) => f.endsWith(".js")),
+  ...files("functions", (f) => f.endsWith(".js")),
 ];
 const SINKS = {
   "HTML injection (innerHTML, outerHTML, insertAdjacentHTML, document.write, dangerouslySetInnerHTML)":
@@ -60,7 +62,12 @@ const code = (f) =>
     .replace(/^\s*\/\/.*$/gm, "");
 // The one log line this site keeps, on purpose: the assistant failed to start. It logs the
 // runtime's startup error (a manifest or network problem), which holds no key or chat text.
-const ALLOWED = ['console.error("Assistant startup failed", error)'];
+// The account server logs the kind of an unexpected error (such as "TypeError"), never its
+// message, so no request data, token or database detail reaches the logs.
+const ALLOWED = [
+  'console.error("Assistant startup failed", error)',
+  'console.error("api error", error?.name ?? "Error")',
+];
 for (const [label, pattern] of Object.entries(SINKS)) {
   const hits = own.filter((f) => {
     let text = code(f);
@@ -74,9 +81,30 @@ const fetches = own
   .map((f) => [f, code(f).match(/\bfetch\s*\([^)]*\)/g) || []])
   .filter(([, calls]) => calls.length);
 check(
-  "network calls: only the store's fetch of its own data file (no URL from input: no SSRF)",
-  fetches.length === 1 && fetches[0][0] === "public/core/opportunity-store.js",
+  "network calls: only the store's data file and the account client (no URL from input: no SSRF)",
+  fetches.length === 2 &&
+    fetches.some(([f, calls]) => f === "public/core/opportunity-store.js" && calls.length === 1) &&
+    fetches.some(
+      ([f, calls]) => f === "src/services/accountClient.js" && calls.join() === "fetch(path, init)",
+    ),
   J(fetches),
+);
+// The account client's one fetch is reached only through call(method, "/api/..."): fixed
+// same-origin paths written in the code, never a value from input.
+const accountClient = code("src/services/accountClient.js");
+const accountCalls = accountClient.match(/\bcall\(\s*"[A-Z]+",\s*[^,)]+/g) ?? [];
+check(
+  "the account client calls only fixed /api/ paths on this site",
+  accountCalls.length >= 4 && accountCalls.every((c) => /,\s*"\/api\/[a-z/]+"$/.test(c)),
+  J(accountCalls),
+);
+// The account server's only outgoing request is to Google's fixed token address.
+const accountServer = code("server/accounts.js");
+check(
+  "the account server sends requests only to Google's fixed token endpoint",
+  (accountServer.match(/\bfetchImpl\s*\(/g) ?? []).length === 1 &&
+    /fetchImpl\(GOOGLE_TOKEN,/.test(accountServer) &&
+    /const GOOGLE_TOKEN = "https:\/\/oauth2\.googleapis\.com\/token";/.test(accountServer),
 );
 const store = readFileSync(path.join(root, "public/core/opportunity-store.js"), "utf8");
 check(
