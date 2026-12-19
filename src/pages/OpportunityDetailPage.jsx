@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, ExternalLink, FileQuestion, RotateCcw } from "lucide-react";
 import { Alert, Badge, Button, buttonClasses, Card, EmptyState, Spinner } from "../components/ui";
@@ -21,6 +22,7 @@ import { STALE_AFTER_DAYS } from "../config/opportunities.js";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { formatDate, todayIso } from "../lib/dates.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { useRecentViews } from "../hooks/useRecentViews.js";
 
 // Opportunity ids are lowercase slugs.
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -280,6 +282,12 @@ export default function OpportunityDetailPage() {
   // Read from the current snapshot on every render, so a data update shows at once.
   const result = valid && status === "ready" ? store.getOpportunity(id) : null;
   const record = result?.ok ? result.opportunity : null;
+  // Only a record that exists is remembered as recently viewed.
+  const { recordView } = useRecentViews();
+  const viewedId = record?.id;
+  useEffect(() => {
+    if (viewedId) recordView(viewedId);
+  }, [viewedId, recordView]);
 
   if (record) {
     return (

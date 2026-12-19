@@ -6,12 +6,14 @@ import { ReadinessSummary } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 import { useProfile } from "../hooks/useProfile.js";
+import { formatDate } from "../lib/dates.js";
 
 const FIELDS = ["education", "workYears", "age", "languageTest", "languageScore"];
 const toForm = (profile) => Object.fromEntries(FIELDS.map((key) => [key, String(profile?.[key] ?? "")]));
 
-function ProfileForm({ api, profile, onDelete }) {
+function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
   const [values, setValues] = useState(() => toForm(profile));
+  const [shared, setShared] = useState(savedShared);
   const [error, setError] = useState(null); // {field, reason}
   const [saved, setSaved] = useState(false);
   const set = (key) => (event) => {
@@ -27,7 +29,7 @@ function ProfileForm({ api, profile, onDelete }) {
 
   function submit(event) {
     event.preventDefault();
-    const result = api.profileStore.save(values);
+    const result = api.profileStore.save(values, { shared });
     if (!result.ok) {
       setError({ field: result.field, reason: result.reason });
       setSaved(false);
@@ -110,10 +112,27 @@ function ProfileForm({ api, profile, onDelete }) {
           error={errorFor("languageScore")}
         />
       </div>
+      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={shared}
+          onChange={(e) => {
+            setSaved(false);
+            setShared(e.target.checked);
+          }}
+          className="mt-0.5 size-5 shrink-0 accent-action"
+        />
+        <span>
+          <span className="font-medium text-ink-strong">This is a shared or public device.</span> Forget my
+          profile when I close this tab, so the next person does not see it.
+        </span>
+      </label>
       <div aria-live="polite">
         {saved && (
           <Alert tone="success" title="Profile saved in this browser">
-            Each opportunity's requirements now show whether you meet them.
+            {shared
+              ? "It will be forgotten when you close this tab."
+              : "Each opportunity's requirements now show whether you meet them."}
           </Alert>
         )}
       </div>
@@ -170,7 +189,7 @@ function ReadinessList({ api, profile }) {
 }
 
 export default function ProfilePage() {
-  const { status, profile, api, retry } = useProfile();
+  const { status, profile, shared, api, retry } = useProfile();
   const [confirming, setConfirming] = useState(false);
   // A new form (empty fields) only after the profile is deleted; saving keeps the same form,
   // so its "saved" message stays.
@@ -204,7 +223,13 @@ export default function ProfilePage() {
                 About you
               </h2>
               <div className="mt-4">
-                <ProfileForm key={formKey} api={api} profile={profile} onDelete={() => setConfirming(true)} />
+                <ProfileForm
+                  key={formKey}
+                  api={api}
+                  profile={profile}
+                  shared={shared}
+                  onDelete={() => setConfirming(true)}
+                />
               </div>
             </section>
           )}
@@ -226,8 +251,21 @@ export default function ProfilePage() {
             <ShieldCheck aria-hidden="true" className="size-5 text-ink-accent" />
             Your answers stay here
           </h2>
+          {profile && (
+            <p className="text-sm" data-testid="profile-stored">
+              Saved on{" "}
+              <time dateTime={profile.updatedOn} className="font-medium">
+                {profile.updatedOn ? formatDate(profile.updatedOn) : "an earlier visit"}
+              </time>
+              . {shared ? "Forgotten when this tab closes." : "Kept until you delete it."}
+            </p>
+          )}
           <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
             <li>Kept in this browser only. There is no account and no server copy.</li>
+            <li>
+              On another phone or computer you start with an empty profile. On a shared device, tick “shared
+              or public device” or delete your profile when you finish.
+            </li>
             <li>
               The assistant can read how you compare (met, not met, check yourself), never your answers.
             </li>

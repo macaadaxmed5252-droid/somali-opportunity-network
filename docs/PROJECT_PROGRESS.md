@@ -302,6 +302,18 @@ Live: https://somali-opportunity-network.pages.dev/ (Cloudflare Pages, free plan
 | Browser suites: pages, state, actions, routes, journeys, assistant, security                                                         | 67, 23, 25, 22, 77, 40, 63                                   | Passed |
 | `check:a11y` on /profile, detail pages, /opportunities, /assistant, also with a seeded profile (new `--with-profile` option)         | 0 problems                                                   | Passed |
 
+## T18 follow-up: returning visitors, shared devices, recently viewed
+
+There is no account and no server, by design: the site is static and keeps personal answers
+off any server. So "the same person" means "the same browser on the same device".
+
+| Change                                                                                                                                        | Evidence                                                       | Status |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------ |
+| Profile page shows when the profile was saved and how long it is kept                                                                         | `profile.test.jsx` "a returning visitor"                       | Passed |
+| "Shared or public device" option: the profile is kept in `sessionStorage` only, forgotten when the tab closes; moved, never copied            | `profileStore.test.mjs` shared-device test; `profile.test.jsx` | Passed |
+| Recently viewed: the last 6 opened opportunities on the Opportunities page, newest first, unknown or tampered ids dropped, Clear button       | `profile.test.jsx` 4 tests                                     | Passed |
+| Suites: npm test 104, components 92, pages, state, actions, routes, journeys, assistant, security; a11y with a seeded profile and recent list | all passed, 0 a11y problems                                    | Passed |
+
 ## Known issues and notes
 
 - The live dataset has 16 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.

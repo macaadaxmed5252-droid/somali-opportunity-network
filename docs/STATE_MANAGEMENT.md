@@ -147,14 +147,16 @@ visit.
 
 ## 4. Persistence policy
 
-| Data                          | Kept where                           | Why                                                                                                                                                            |
-| ----------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Saved opportunity ids         | `localStorage["son:saved:v1"]`       | The visitor asked to keep them. Ids only, with no personal data. Stays in this browser and is never sent                                                       |
-| Readiness profile (T18)       | `localStorage["son:profile:v1"]`     | The visitor filled it in. Education level, work years, age, English test and score, all optional. Never sent; the assistant reads only met / not met / unknown |
-| Discovery filters             | The URL                              | Shareable, and work with refresh and back. Nothing is stored                                                                                                   |
-| Records                       | Not stored. Downloaded on each visit | Records must always be the current verified version                                                                                                            |
-| Assistant conversation        | Component state only                 | Lost on leaving the page. No message is stored                                                                                                                 |
-| AI provider key (later tasks) | Handled by the official runtime      | Not part of this store                                                                                                                                         |
+| Data                             | Kept where                           | Why                                                                                                                                                            |
+| -------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saved opportunity ids            | `localStorage["son:saved:v1"]`       | The visitor asked to keep them. Ids only, with no personal data. Stays in this browser and is never sent                                                       |
+| Readiness profile (T18)          | `localStorage["son:profile:v1"]`     | The visitor filled it in. Education level, work years, age, English test and score, all optional. Never sent; the assistant reads only met / not met / unknown |
+| Readiness profile, shared device | `sessionStorage["son:profile:v1"]`   | The visitor ticked "shared or public device": forgotten when the tab closes, never in both places                                                              |
+| Recently viewed ids              | `localStorage["son:recent:v1"]`      | Last 6 opened opportunities, newest first, ids only (`src/services/recentViews.js`); a Clear button empties it                                                 |
+| Discovery filters                | The URL                              | Shareable, and work with refresh and back. Nothing is stored                                                                                                   |
+| Records                          | Not stored. Downloaded on each visit | Records must always be the current verified version                                                                                                            |
+| Assistant conversation           | Component state only                 | Lost on leaving the page. No message is stored                                                                                                                 |
+| AI provider key (later tasks)    | Handled by the official runtime      | Not part of this store                                                                                                                                         |
 
 The readiness profile has its own store, `public/core/profile-store.js`, with the same
 contract (one instance by URL, `subscribe`/`getSnapshot`, refusals as `{ok:false, reason,

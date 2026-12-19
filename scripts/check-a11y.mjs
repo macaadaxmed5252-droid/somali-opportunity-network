@@ -4,8 +4,8 @@
 //
 //   node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile]
 //
-// --with-profile stores a sample readiness profile (T18) in the page's browser storage first,
-// so pages show their met / not met / check yourself statuses.
+// --with-profile stores a sample readiness profile (T18) and recently viewed list in the page's
+// browser storage first, so pages show their statuses and recent links.
 //
 // Needs Chrome or Edge. Set CHROME_PATH if it is not in the default Windows location.
 // It checks, at desktop (1280 px) and mobile (390 px) widths:
@@ -27,6 +27,7 @@ const args = process.argv.slice(2);
 const url = args.find((a) => !a.startsWith("--"));
 const shotsDir = args.includes("--screenshots") ? args[args.indexOf("--screenshots") + 1] : null;
 const withProfile = args.includes("--with-profile");
+const SAMPLE_RECENT = ["chevening-scholarships", "harvard-cs50p"];
 const SAMPLE_PROFILE = {
   education: "bachelor",
   workYears: 1,
@@ -179,7 +180,7 @@ const checkFocus = async (label, maxTabs) => {
 await send("Page.enable");
 if (withProfile)
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try { localStorage.setItem("son:profile:v1", ${JSON.stringify(JSON.stringify(SAMPLE_PROFILE))}); } catch {}`,
+    source: `try { localStorage.setItem("son:profile:v1", ${JSON.stringify(JSON.stringify(SAMPLE_PROFILE))}); localStorage.setItem("son:recent:v1", ${JSON.stringify(JSON.stringify(SAMPLE_RECENT))}); } catch {}`,
   });
 await send("Runtime.enable");
 await send("Log.enable");

@@ -10,6 +10,7 @@ const noSnapshot = () => null;
  * Returns { status, profile, api, retry }:
  *   status: "loading" | "ready" | "error" (importing the profile module).
  *   profile: the saved profile, or null when none is saved.
+ *   shared: true when it is kept only until this tab closes (a shared device).
  *   api: the module: profileStore (save, clear), evaluateReadiness, EDUCATION_LEVELS,
  *   LANGUAGE_TESTS. null while loading.
  */
@@ -39,6 +40,7 @@ export function useProfile() {
   return {
     status: error ? "error" : api ? "ready" : "loading",
     profile: snapshot?.profile ?? null,
+    shared: snapshot?.shared ?? false,
     api,
     retry: () => {
       setError(false);

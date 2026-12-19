@@ -133,3 +133,25 @@ test("another tab's change is adopted; subscribers are told once; unsubscribe re
   stop();
   assert.equal(store.subscriberCount(), 0);
 });
+
+test("shared device: kept only in this tab's session, never in both places, and forgotten with it", () => {
+  const storage = memory();
+  const session = memory();
+  const store = createProfileStore({ storage, session });
+  store.save({ age: "25" });
+  assert.equal(storage.map.has(PROFILE_KEY), true);
+  const shared = store.save({ age: "25" }, { shared: true });
+  assert.equal(shared.shared, true);
+  assert.equal(session.map.has(PROFILE_KEY), true);
+  assert.equal(storage.map.has(PROFILE_KEY), false, "moved, not copied");
+  assert.equal(store.getSnapshot().shared, true);
+  assert.equal(store.save({ age: "26" }).shared, true, "the mode is kept on the next save");
+  // A new tab (an empty session) on the same browser sees no profile.
+  assert.equal(createProfileStore({ storage, session: memory() }).getSnapshot().profile, null);
+  // The same tab after a reload reads it back from the session.
+  assert.equal(createProfileStore({ storage, session }).getSnapshot().profile.age, 26);
+  assert.equal(store.save({ age: "26" }, { shared: "yes" }).field, "shared");
+  store.clear();
+  assert.equal(session.map.has(PROFILE_KEY) || storage.map.has(PROFILE_KEY), false);
+  assert.equal(store.getSnapshot().profile, null);
+});

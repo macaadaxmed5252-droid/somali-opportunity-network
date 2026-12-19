@@ -1,5 +1,6 @@
 // The visitor's readiness profile (T18, "Ma u qalantaa?"): a few facts about their studies,
-// work and English, kept ONLY in this browser (localStorage). Nothing is sent to a server:
+// work and English, kept ONLY in this browser: in localStorage (kept until deleted), or, on a
+// shared device, in sessionStorage (forgotten when the tab closes). Nothing is sent to a server:
 // the site has none. The page and the website actions share ONE instance, because both
 // import this module by the same URL, "/core/profile-store.js" (see opportunity-store.js).
 //
@@ -101,17 +102,34 @@ const memoryStorage = () => {
   };
 };
 
-/** Creates a profile store. The page uses `profileStore` below; tests create their own. */
+/**
+ * Creates a profile store. The page uses `profileStore` below; tests create their own.
+ * `storage` keeps the profile until it is deleted; `session` keeps it only for this tab
+ * ("shared device"). A profile lives in one of the two, never both.
+ */
 export function createProfileStore({
   storage = memoryStorage(),
+  session = memoryStorage(),
   now = () => new Date(),
   events = null,
 } = {}) {
   const listeners = new Set();
-  let snapshot = Object.freeze({ version: 0, profile: readProfile(storage) });
+  const inSession = readProfile(session);
+  let snapshot = Object.freeze({
+    version: 0,
+    profile: inSession ?? readProfile(storage),
+    shared: inSession !== null,
+  });
+  const remove = (where) => {
+    try {
+      where.removeItem(PROFILE_KEY);
+    } catch {
+      // blocked storage: nothing was stored there either
+    }
+  };
 
-  function commit(profile) {
-    snapshot = Object.freeze({ version: snapshot.version + 1, profile });
+  function commit(profile, shared = snapshot.shared) {
+    snapshot = Object.freeze({ version: snapshot.version + 1, profile, shared });
     for (const listener of [...listeners]) {
       try {
         listener();
@@ -124,6 +142,7 @@ export function createProfileStore({
   // Another tab changed the profile: adopt it (validated like any stored value).
   function onStorage(event) {
     if (event.key !== PROFILE_KEY && event.key !== null) return;
+    if (snapshot.shared) return; // this tab keeps its own shared-device profile
     const next = readProfile(storage);
     if (JSON.stringify(next) !== JSON.stringify(snapshot.profile)) commit(next);
   }
@@ -148,32 +167,35 @@ export function createProfileStore({
     getState: () => ({
       version: snapshot.version,
       profile: snapshot.profile ? { ...snapshot.profile } : null,
+      shared: snapshot.shared,
     }),
 
-    /** Saves the whole profile (the page's form). An all-empty profile is removed instead. */
-    save(input) {
+    /**
+     * Saves the whole profile (the page's form). An all-empty profile is removed instead.
+     * `shared: true` keeps it only until this tab closes; the default keeps the current mode.
+     */
+    save(input, { shared = snapshot.shared } = {}) {
+      if (typeof shared !== "boolean") return refuse("shared must be true or false.", "shared");
       const checked = validateProfile(input);
       if (!checked.ok) return checked;
       if (!isFilled(checked.profile)) return store.clear();
       const profile = Object.freeze({ ...checked.profile, updatedOn: now().toISOString().slice(0, 10) });
       let persisted = true;
       try {
-        storage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        (shared ? session : storage).setItem(PROFILE_KEY, JSON.stringify(profile));
       } catch {
         persisted = false; // storage full or blocked: the profile still works for this visit
       }
-      commit(profile);
-      return { ok: true, changed: true, persisted, profile: { ...profile } };
+      remove(shared ? storage : session); // never in both places
+      commit(profile, shared);
+      return { ok: true, changed: true, persisted, shared, profile: { ...profile } };
     },
 
-    /** Deletes the profile from this browser. */
+    /** Deletes the profile from this browser (both places). */
     clear() {
       const had = snapshot.profile !== null;
-      try {
-        storage.removeItem(PROFILE_KEY);
-      } catch {
-        // blocked storage: nothing was stored either
-      }
+      remove(storage);
+      remove(session);
       if (had) commit(null);
       return { ok: true, changed: had, profile: null };
     },
@@ -182,15 +204,19 @@ export function createProfileStore({
 }
 
 const inBrowser = typeof window !== "undefined" && typeof window.addEventListener === "function";
-const browserStorage = () => {
+const browserStorage = (name) => {
   try {
-    return window.localStorage ?? memoryStorage();
+    return window[name] ?? memoryStorage();
   } catch {
-    return memoryStorage();
+    return memoryStorage(); // storage blocked (privacy settings): keep it for this visit
   }
 };
 
 /** The page's single profile store. */
 export const profileStore = inBrowser
-  ? createProfileStore({ storage: browserStorage(), events: window })
+  ? createProfileStore({
+      storage: browserStorage("localStorage"),
+      session: browserStorage("sessionStorage"),
+      events: window,
+    })
   : createProfileStore();

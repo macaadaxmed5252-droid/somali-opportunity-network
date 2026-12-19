@@ -2,7 +2,13 @@ import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { RotateCcw, SearchX } from "lucide-react";
 import { Alert, Button, EmptyState, SelectField, Spinner } from "../components/ui";
-import { DemoNotice, OpportunityCard, OpportunityCardSkeleton, SearchForm } from "../components/opportunity";
+import {
+  DemoNotice,
+  OpportunityCard,
+  OpportunityCardSkeleton,
+  RecentlyViewed,
+  SearchForm,
+} from "../components/opportunity";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { CATEGORIES, COST_FILTERS, ELIGIBILITY_FILTERS, SORT_OPTIONS } from "../config/opportunities.js";
@@ -207,6 +213,7 @@ export default function OpportunitiesPage() {
             </div>
           )}
         </section>
+        {records?.status === "ready" && <RecentlyViewed records={records.items} className="mb-10" />}
         <section aria-label="Results" aria-busy={state.status === "loading"}>
           <Results state={state} filters={filters} onClear={clear} />
         </section>
