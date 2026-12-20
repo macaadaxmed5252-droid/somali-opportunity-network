@@ -54,6 +54,8 @@ function setup({ claims = {}, tokenStatus = 200 } = {}) {
       nonce,
       ...claims,
     });
+    if (tokenStatus !== 200)
+      return new Response(JSON.stringify({ error: "invalid_client" }), { status: tokenStatus });
     return new Response(JSON.stringify({ id_token: token }), { status: tokenStatus });
   };
   const api = (
@@ -85,6 +87,15 @@ function setup({ claims = {}, tokenStatus = 200 } = {}) {
   };
   return { env, api, signIn, calls };
 }
+
+test("settings pasted with spaces or line breaks still work", async () => {
+  const { env, signIn } = setup();
+  env.GOOGLE_CLIENT_ID = " client-1\n";
+  env.GOOGLE_CLIENT_SECRET = "secret-1 ";
+  const { google, cookie } = await signIn();
+  assert.equal(google.searchParams.get("client_id"), "client-1");
+  assert.ok(cookie, "signed in");
+});
 
 test("without the database and Google settings, accounts report unavailable and do nothing", async () => {
   const res = await handleApi(new Request(`${ORIGIN}/api/me`), {});
@@ -142,17 +153,17 @@ test("signing in again on another device finds the same account", async () => {
 
 test("a forged or mismatched Google answer never signs anyone in", async (t) => {
   const cases = {
-    "wrong audience": { aud: "someone-else" },
-    "wrong issuer": { iss: "https://evil.example" },
+    audience: { aud: "someone-else" },
+    issuer: { iss: "https://evil.example" },
     expired: { exp: NOW / 1000 - 1 },
-    "wrong nonce": { nonce: "x" },
-    "missing sub": { sub: undefined },
+    nonce: { nonce: "x" },
+    subject: { sub: undefined },
   };
   for (const [name, claims] of Object.entries(cases)) {
     await t.test(name, async () => {
       const { signIn, env } = setup({ claims });
       const { done, cookie } = await signIn();
-      assert.equal(done.headers.get("Location"), "/profile?account=failed");
+      assert.equal(done.headers.get("Location"), `/profile?account=failed&reason=id-token-${name}`);
       assert.equal(cookie, undefined);
       assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM sessions").get().n, 0);
     });
@@ -165,16 +176,19 @@ test("a forged or mismatched Google answer never signs anyone in", async (t) => 
       cookie: oauth,
       origin: null,
     });
-    assert.equal(res.headers.get("Location"), "/profile?account=failed");
+    assert.equal(res.headers.get("Location"), "/profile?account=failed&reason=state");
   });
   await t.test("no oauth cookie", async () => {
     const { api } = setup();
     const res = await api("GET", "/api/auth/callback?code=abc&state=s", { origin: null });
-    assert.equal(res.headers.get("Location"), "/profile?account=failed");
+    assert.equal(res.headers.get("Location"), "/profile?account=failed&reason=no-sign-in-cookie");
   });
   await t.test("Google refuses the code", async () => {
     const { signIn } = setup({ tokenStatus: 400 });
-    assert.equal((await signIn()).done.headers.get("Location"), "/profile?account=failed");
+    assert.equal(
+      (await signIn()).done.headers.get("Location"),
+      "/profile?account=failed&reason=token-invalid_client",
+    );
   });
   await t.test("visitor cancels at Google", async () => {
     const { api } = setup();

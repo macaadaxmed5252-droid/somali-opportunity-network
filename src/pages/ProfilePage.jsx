@@ -248,7 +248,16 @@ function AccountCard() {
         Use it on every device
       </h2>
       <div aria-live="polite" className="flex flex-col gap-3">
-        {returned && <Alert tone="error">{returned}</Alert>}
+        {returned && (
+          <Alert tone="error">
+            {returned}
+            {/^[a-z_-]{1,60}$/.test(params.get("reason") ?? "") && (
+              <span className="mt-1 block text-xs" data-testid="account-reason">
+                Code: {params.get("reason")}
+              </span>
+            )}
+          </Alert>
+        )}
         {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
       </div>
       {account.status === "loading" && <Spinner size="sm" label="Checking your account" />}

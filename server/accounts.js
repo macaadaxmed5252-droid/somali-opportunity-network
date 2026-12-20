@@ -249,11 +249,14 @@ function decodeIdToken(idToken) {
 async function finishSignIn(request, env, nowMs, fetchImpl) {
   const url = new URL(request.url);
   const [state, verifier, nonce, back] = (readCookie(request, OAUTH_COOKIE) ?? "").split(".");
-  const fail = (why) => redirect(`/profile?account=${why}`, [clearCookie(OAUTH_COOKIE)]);
+  // A failed sign-in says which step failed with a short code (never a secret or a value),
+  // so the owner can tell a wrong setting from a stale link.
+  const fail = (why, reason) =>
+    redirect(`/profile?account=${why}${reason ? `&reason=${reason}` : ""}`, [clearCookie(OAUTH_COOKIE)]);
   if (url.searchParams.has("error")) return fail("cancelled");
   const code = url.searchParams.get("code");
-  if (!state || !verifier || !nonce || !code || !sameText(url.searchParams.get("state") ?? "", state))
-    return fail("failed");
+  if (!state || !verifier || !nonce) return fail("failed", "no-sign-in-cookie");
+  if (!code || !sameText(url.searchParams.get("state") ?? "", state)) return fail("failed", "state");
 
   const response = await fetchImpl(GOOGLE_TOKEN, {
     method: "POST",
@@ -267,18 +270,28 @@ async function finishSignIn(request, env, nowMs, fetchImpl) {
       code_verifier: verifier,
     }).toString(),
   });
-  if (!response.ok) return fail("failed");
-  const claims = decodeIdToken((await response.json().catch(() => ({}))).id_token);
-  const valid =
-    claims &&
-    GOOGLE_ISSUERS.has(claims.iss) &&
-    claims.aud === env.GOOGLE_CLIENT_ID &&
-    typeof claims.exp === "number" &&
-    claims.exp * 1000 > nowMs &&
-    sameText(claims.nonce ?? "", nonce) &&
-    typeof claims.sub === "string" &&
-    /^[0-9A-Za-z_-]{1,255}$/.test(claims.sub);
-  if (!valid) return fail("failed");
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    // Google's error code, such as invalid_client (wrong secret) or invalid_grant.
+    const kind =
+      typeof answer.error === "string" && /^[a-z_]{1,40}$/.test(answer.error) ? answer.error : "unknown";
+    return fail("failed", `token-${kind}`);
+  }
+  const claims = decodeIdToken(answer.id_token);
+  const problem = !claims
+    ? "no-id-token"
+    : !GOOGLE_ISSUERS.has(claims.iss)
+      ? "issuer"
+      : claims.aud !== env.GOOGLE_CLIENT_ID
+        ? "audience"
+        : !(typeof claims.exp === "number" && claims.exp * 1000 > nowMs)
+          ? "expired"
+          : !sameText(claims.nonce ?? "", nonce)
+            ? "nonce"
+            : !(typeof claims.sub === "string" && /^[0-9A-Za-z_-]{1,255}$/.test(claims.sub))
+              ? "subject"
+              : null;
+  if (problem) return fail("failed", `id-token-${problem}`);
 
   const db = env.DB;
   // A first name only, as plain text: control characters and angle brackets are dropped.
@@ -325,6 +338,12 @@ async function readBody(request) {
 export async function handleApi(request, env, { fetchImpl = fetch, now = () => Date.now() } = {}) {
   const { pathname } = new URL(request.url);
   const route = `${request.method} ${pathname}`;
+  // Settings pasted with a stray space or line break still work.
+  env = env && {
+    ...env,
+    GOOGLE_CLIENT_ID: env.GOOGLE_CLIENT_ID?.trim(),
+    GOOGLE_CLIENT_SECRET: env.GOOGLE_CLIENT_SECRET?.trim(),
+  };
   try {
     if (!isConfigured(env)) {
       if (route === "GET /api/me") return json({ ok: true, available: false, signedIn: false });
