@@ -1,8 +1,22 @@
 import { Link } from "react-router";
-import { BadgeCheck, Check, CircleStop, ExternalLink, KeyRound, Lock, ShieldCheck } from "lucide-react";
-import { Alert, Badge, Button, Spinner } from "../components/ui";
-import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
-import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
+import {
+  ArrowDown,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  CircleStop,
+  Database,
+  ExternalLink,
+  KeyRound,
+  Lock,
+  MessageSquareText,
+  Search,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { Alert, Badge, Button, buttonClasses, Spinner } from "../components/ui";
+import { PageBody } from "../components/layout/PageHeader.jsx";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useAssistant } from "../hooks/useAssistant.js";
 import { usePartnerSites } from "../hooks/usePartnerSites.js";
 
@@ -198,19 +212,134 @@ function PartnerSites() {
   );
 }
 
+// The path a question takes, shown beside the title. The lit stage follows the live phase.
+const FLOW = [
+  { icon: MessageSquareText, title: "You ask", text: "In your own words, any language level." },
+  { icon: Sparkles, title: "Opportunity Concierge", text: "Works out what you mean." },
+  { icon: Search, title: "Opportunity Researcher", text: "Searches the verified records only." },
+  { icon: Database, title: "Answer with sources", text: "Every fact links to its official page." },
+];
+
+function flowStage(phase) {
+  if (phase === "running") return 2;
+  if (phase === "done") return 3;
+  if (phase === "ready") return 0;
+  return -1;
+}
+
+// Questions a visitor can start from. Choosing one puts it in the chat box when the chat is
+// ready; otherwise it only takes the visitor to the chat.
+const EXAMPLES = [
+  "Fully funded master's scholarships open to Somalia",
+  "Free online courses in data science",
+  "Coding bootcamps I can join from Mogadishu",
+];
+
+function askExample(text) {
+  const input = document.getElementById("ns-input");
+  document.getElementById("assistant-chat")?.scrollIntoView({ block: "start" });
+  if (!input || input.disabled) return;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  setter?.call(input, text);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.focus({ preventScroll: true });
+}
+
+function AssistantHero({ phase }) {
+  useDocumentTitle("Opportunity assistant");
+  const stage = flowStage(phase);
+  const status = PHASES[phase] ?? PHASES.loading;
+  return (
+    <header className="on-inverse surface-hero">
+      <div className="mx-auto grid max-w-content items-center gap-12 px-4 pt-12 pb-16 md:px-6 md:pt-16 md:pb-20 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <p className="eyebrow glass rise text-ink-inverse-accent" style={{ "--rise-delay": "0ms" }}>
+            Ask, compare, decide
+          </p>
+          <h1 className="rise mt-5 text-4xl md:text-5xl lg:text-[3.75rem]" style={{ "--rise-delay": "60ms" }}>
+            Opportunity <span className="ink-gradient">assistant</span>
+          </h1>
+          <p
+            className="rise mt-5 max-w-xl font-serif text-xl text-ink-inverse md:text-2xl"
+            style={{ "--rise-delay": "120ms" }}
+          >
+            Ask in your own words. Get answers you can check.
+          </p>
+          <p className="rise mt-4 max-w-prose text-ink-inverse-muted" style={{ "--rise-delay": "160ms" }}>
+            Describe what you need: a subject, a level of study, a country or a budget. Two agents search the
+            same verified records you can browse, and every answer links to its official source.
+          </p>
+          <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--rise-delay": "200ms" }}>
+            <a href="#assistant-chat" className={buttonClasses({ variant: "accent", size: "lg" })}>
+              Start asking
+              <ArrowDown aria-hidden="true" className="size-5" />
+            </a>
+            <a href="/how-it-works" className="hero-link">
+              How the agents work
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          </div>
+          <div className="rise mt-9" style={{ "--rise-delay": "240ms" }}>
+            <p className="text-xs font-semibold tracking-wide text-ink-inverse-muted uppercase">Try asking</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {EXAMPLES.map((text) => (
+                <li key={text}>
+                  <button type="button" className="ask-chip" onClick={() => askExample(text)}>
+                    <Sparkles aria-hidden="true" className="size-3.5 shrink-0" />
+                    {text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="rise" style={{ "--rise-delay": "200ms" }}>
+          <div className="agent-flow">
+            <div className="agent-flow-head">
+              <span className="text-sm font-semibold text-ink-inverse">How your question travels</span>
+              <span className="shrink-0 whitespace-nowrap">
+                <Badge tone={status.tone}>{status.label}</Badge>
+              </span>
+            </div>
+            <ol className="agent-flow-list">
+              {FLOW.map(({ icon: Icon, title, text }, i) => (
+                <li
+                  key={title}
+                  data-state={stage < 0 ? undefined : i < stage ? "done" : i === stage ? "now" : undefined}
+                >
+                  <span aria-hidden="true" className="agent-flow-node">
+                    <Icon className="size-4.5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-ink-inverse">{title}</span>
+                    <span className="block text-sm text-ink-inverse-muted">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <ul className="agent-flow-facts">
+              {ASSISTANT_FACTS.map(({ icon: Icon, text }) => (
+                <li key={text}>
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-inverse-accent" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 export default function AssistantPage() {
   const { ref, state, limits, stop } = useAssistant();
   const unavailable = state.phase === "boot_failed" || state.phase === "load_failed";
 
   return (
     <>
-      <PageHeader
-        eyebrow="Ask, compare, decide"
-        title="Opportunity assistant"
-        lead="Describe what you need in your own words: a subject, a level of study, a country or a budget. The Opportunity Concierge works out what you mean, the Opportunity Researcher searches the same verified records you can browse, and every answer links to its official source."
-        facts={ASSISTANT_FACTS}
-        art={<HeaderArt name="assistant" />}
-      />
+      <AssistantHero phase={state.phase} />
 
       <PageBody>
         <div className="mx-auto flex max-w-[66rem] flex-col gap-8">
@@ -226,7 +355,7 @@ export default function AssistantPage() {
             </Alert>
           )}
 
-          <div className="chat-shell">
+          <div id="assistant-chat" className="chat-shell">
             <StatusBar state={state} stop={stop} />
             <section aria-label="Assistant chat, agents and AI model settings" className="chat-stage">
               <div ref={ref} data-testid="assistant-mount" />

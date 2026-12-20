@@ -87,35 +87,6 @@
     color: var(--color-ink-inverse);
   }
 
-  /* In the light theme the bands stay dark: everything inside them uses the dark values of
-     the semantic tokens, so a card or label in a band reads the same in both themes. */
-  :root[data-theme="light"] .on-inverse {
-    color-scheme: dark;
-    --color-canvas: var(--color-charcoal);
-    --color-surface: var(--color-panel);
-    --color-sunken: var(--color-pill);
-    --color-ink: var(--color-cream);
-    --color-ink-strong: var(--color-cream);
-    --color-ink-muted: var(--color-grey);
-    --color-ink-accent: var(--color-lime);
-    --color-line: var(--color-slate);
-    --color-line-strong: var(--color-steel);
-    --color-action: var(--color-lime);
-    --color-action-hover: var(--color-lime-soft);
-    --color-on-action: var(--color-charcoal);
-    --color-tag: var(--color-lime-soft);
-    --color-success: var(--color-lime-soft);
-    --color-success-tint: var(--color-lime-tint);
-    --color-danger: var(--color-coral);
-    --color-on-danger: var(--color-charcoal);
-    --color-danger-tint: var(--color-coral-tint);
-    --color-danger-hover: var(--color-coral-soft);
-    --color-warning: var(--color-lime-soft);
-    --color-warning-tint: var(--color-gold-tint);
-    --color-info: var(--color-cream);
-    --color-info-tint: var(--color-slate);
-  }
-
   .on-inverse :where(h1, h2, h3, h4) {
     color: var(--color-ink-inverse);
   }

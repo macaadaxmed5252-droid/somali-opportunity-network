@@ -84,6 +84,7 @@
   --color-canvas: var(--color-charcoal); /* page */
   --color-surface: var(--color-panel); /* cards, inputs, dialogs */
   --color-sunken: var(--color-pill); /* wells, skeletons, pills */
+  --color-surface-raised: var(--color-slate); /* raised tiles and the light edge of a card gradient */
   --color-inverse: var(--color-charcoal); /* bands: header, footer, hero (lit by glows) */
   --color-inverse-raised: var(--color-slate); /* raised element on a band */
 
@@ -120,6 +121,8 @@
   --color-info: var(--color-cream);
   --color-info-tint: var(--color-slate);
   --color-icon-gold: var(--color-gold); /* trophy icon */
+  --color-logo: var(--color-lime); /* logo mark path and nodes */
+  --color-logo-dot: var(--color-lime-soft); /* logo destination */
 
   /* 3a. Typography: self-hosted (Fontsource, SIL OFL 1.1) */
   --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -191,20 +194,26 @@
 
 /*
  * Light theme: the visitor's choice (header toggle, stored in this browser). Only the semantic
- * layer changes. The bands (header, page headers, footer, hero scenes) stay charcoal in both
- * themes, so the inverse tokens are not redefined. Contrast for these values is checked by
- * npm run check:contrast as a second pass.
+ * layer, the translucent depth tokens and the shadows change; the brand palette stays as it is.
+ * Everything follows the theme, the bands (header, page headers, footer, hero scenes) included.
+ * Contrast for these values is checked by npm run check:contrast as a second pass.
  */
 :root[data-theme="light"] {
   color-scheme: light;
   --color-canvas: var(--color-cream);
   --color-surface: var(--color-snow);
   --color-sunken: var(--color-mist);
+  --color-surface-raised: var(--color-mist);
+  --color-inverse: var(--color-snow); /* bands: header, footer, hero (lit by a lime wash) */
+  --color-inverse-raised: var(--color-mist);
 
   --color-ink: var(--color-charcoal);
   --color-ink-strong: var(--color-charcoal);
   --color-ink-muted: var(--color-fog-ink);
   --color-ink-accent: var(--color-lime-ink);
+  --color-ink-inverse: var(--color-charcoal);
+  --color-ink-inverse-muted: var(--color-fog-ink);
+  --color-ink-inverse-accent: var(--color-lime-ink);
 
   --color-line: var(--color-rule);
   --color-line-strong: var(--color-steel);
@@ -215,6 +224,7 @@
   --color-tag: var(--color-lime-ink);
 
   --color-focus: var(--color-charcoal);
+  --color-focus-inverse: var(--color-charcoal);
 
   --color-success: var(--color-lime-ink);
   --color-success-tint: var(--color-lime-wash);
@@ -226,4 +236,27 @@
   --color-warning-tint: var(--color-gold-wash);
   --color-info: var(--color-charcoal);
   --color-info-tint: var(--color-frost);
+  --color-logo: var(--color-charcoal);
+  --color-logo-dot: var(--color-lime);
+
+  /* Depth on a light page: charcoal shadows and lines, a stronger lime wash. */
+  --color-lime-glow: rgb(150 214 20 / 0.4);
+  --color-lime-haze: rgb(179 248 30 / 0.2);
+  --color-lime-line: rgb(63 107 0 / 0.35);
+  --color-green-glow: rgb(179 248 30 / 0.3);
+  --color-grey-haze: rgb(17 28 31 / 0.03);
+  --color-hairline: rgb(17 28 31 / 0.1);
+  --color-glass: rgb(255 255 255 / 0.7);
+  --color-glass-light: rgb(252 253 250 / 0.92);
+  --color-cream-sheen: rgb(255 255 255 / 0.9);
+  --color-cream-line: rgb(17 28 31 / 0.035);
+  --color-shade: rgb(17 28 31 / 0.16);
+
+  --shadow-raised: 0 1px 2px 0 rgb(17 28 31 / 0.06), 0 1px 1px 0 rgb(17 28 31 / 0.04);
+  --shadow-overlay: 0 24px 60px -12px rgb(17 28 31 / 0.25), 0 2px 6px 0 rgb(17 28 31 / 0.08);
+  --shadow-card: 0 1px 2px 0 rgb(17 28 31 / 0.05), 0 12px 32px -18px rgb(17 28 31 / 0.18);
+  --shadow-lift:
+    0 2px 4px 0 rgb(17 28 31 / 0.05), 0 28px 56px -22px rgb(17 28 31 / 0.25), 0 0 0 1px rgb(63 107 0 / 0.18);
+  --shadow-float: 0 30px 60px -24px rgb(17 28 31 / 0.25), 0 12px 24px -14px rgb(17 28 31 / 0.12);
+  --shadow-glow: 0 0 0 1px rgb(63 107 0 / 0.35), 0 10px 36px -8px rgb(150 214 20 / 0.45);
 }

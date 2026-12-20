@@ -54,9 +54,6 @@ function ratio(a, b) {
 }
 
 const TEXT = 4.5;
-// Pairs that only occur inside a band (.on-inverse). Bands stay dark in both themes: base.css
-// gives them the dark values of the semantic tokens, so these pairs are measured with those.
-const BAND = "band";
 const LARGE_OR_UI = 3;
 
 // [foreground, background, minimum, where it is used]
@@ -79,10 +76,10 @@ const pairs = [
   ["ink-accent", "surface", TEXT, "accent text in cards"],
   ["action", "canvas", TEXT, "links on page"],
   ["action-hover", "canvas", TEXT, "hovered links"],
-  // Dark bands
+  // Bands (header, footer, hero): charcoal in the dark theme, daylight in the light theme
   ["ink-inverse", "inverse", TEXT, "text on header/footer/hero"],
-  ["ink-inverse-muted", "inverse", TEXT, "secondary text on dark band"],
-  ["ink-inverse-accent", "inverse", TEXT, "accent text on dark band"],
+  ["ink-inverse-muted", "inverse", TEXT, "secondary text on a band"],
+  ["ink-inverse-accent", "inverse", TEXT, "accent text on a band"],
   ["ink-inverse", "inverse-raised", TEXT, "nav hover"],
   ["ink-inverse-accent", "inverse-raised", TEXT, "current nav item on hover"],
   ["ink-inverse-muted", "inverse-raised", TEXT, "hint text in the home search panel"],
@@ -97,7 +94,7 @@ const pairs = [
   ["on-danger", "danger-hover", TEXT, "danger button hover"],
   ["tag", "sunken", TEXT, "tags and badges on pills"],
   ["tag", "surface", TEXT, "tags and badges on cards"],
-  ["ink-accent", "inverse-raised", TEXT, "lime text on slate (search bar, raised items)", BAND],
+  ["ink-accent", "inverse-raised", TEXT, "lime text on slate (search bar, raised items)"],
   ["ink-muted", "sunken", TEXT, "small text on category pills"],
   // Status
   ["success", "success-tint", TEXT, "success badge/alert title"],
@@ -117,9 +114,9 @@ const pairs = [
   ["danger", "surface", LARGE_OR_UI, "invalid input border"],
   ["focus", "canvas", LARGE_OR_UI, "focus ring on page"],
   ["focus", "surface", LARGE_OR_UI, "focus ring in cards/dialogs"],
-  ["focus-inverse", "inverse", LARGE_OR_UI, "focus ring on dark band"],
+  ["focus-inverse", "inverse", LARGE_OR_UI, "focus ring on a band"],
   // The ring has a 2px outline-offset, so around a lime button it sits on the page, not the button.
-  ["focus", "inverse", LARGE_OR_UI, "focus ring around accent button (2px offset, on the band)", BAND],
+  ["focus", "inverse", LARGE_OR_UI, "focus ring around accent button (2px offset, on the band)"],
   ["line-strong", "sunken", LARGE_OR_UI, "control border on a pill"],
 ];
 
@@ -127,8 +124,7 @@ let failed = 0;
 for (const [theme, values] of themes) {
   raw = values;
   console.log(`\n${theme} theme\nratio  min  result  foreground → background  (use)`);
-  for (const [fg, bg, min, use, where] of pairs) {
-    raw = where === BAND ? dark : values;
+  for (const [fg, bg, min, use] of pairs) {
     const r = ratio(resolve(fg), resolve(bg));
     const ok = r >= min;
     if (!ok) failed++;

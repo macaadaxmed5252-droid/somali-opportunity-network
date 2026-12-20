@@ -3,11 +3,12 @@ import { cx } from "../../lib/cx.js";
 /**
  * "Waypoint" mark: a path rising through three connected nodes to a destination.
  * Discovery (the path), connection (the nodes), growth (it rises), opportunity (the point).
- * Brand 3: the whole mark is lime; the destination is soft lime.
+ * Brand 3: lime with a soft lime destination on the dark theme; charcoal with a lime destination
+ * on the light theme (tokens --color-logo and --color-logo-dot).
  * Colours come from tokens through currentColor / CSS variables.
  */
 export function LogoMark({ className, title }) {
-  const ink = "var(--color-lime)";
+  const ink = "var(--color-logo)";
   return (
     <svg
       viewBox="0 0 32 32"
@@ -26,7 +27,7 @@ export function LogoMark({ className, title }) {
       />
       <circle cx="5.5" cy="26.5" r="3.25" fill={ink} />
       <circle cx="16" cy="16" r="2.75" fill={ink} />
-      <circle cx="26.5" cy="5.5" r="4.5" fill="var(--color-lime-soft)" />
+      <circle cx="26.5" cy="5.5" r="4.5" fill="var(--color-logo-dot)" />
     </svg>
   );
 }

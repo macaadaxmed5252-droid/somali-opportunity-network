@@ -248,11 +248,17 @@ A sun/moon button in the header (`components/layout/ThemeToggle.jsx`, a toggle b
 `public/theme-init.js` applies it before the first paint, so there is no dark flash.
 
 - **Dark** (default): the values in `@theme`.
-- **Light**: `:root[data-theme="light"]` in `tokens.css` redefines only the semantic layer
+- **Light**: `:root[data-theme="light"]` in `tokens.css` redefines the semantic layer
   (cream page, snow cards, charcoal text, `lime-ink` `#3F6B00` for accent text, charcoal
-  links and primary buttons; lime stays the call-to-action fill).
-- **Bands stay dark** in both themes: `base.css` gives everything inside `.on-inverse` the
-  dark semantic values, so header, page headers, hero scenes and footer look the same.
+  links and primary buttons; lime stays the call-to-action fill), the translucent depth
+  tokens (hairline, glass, shade, lime haze) and the shadows.
+- **Everything follows the theme**, the bands included: in light the header is frosted snow,
+  page headers and the hero are cream lit by a lime wash with grey circuit lines
+  (`effects.css`), and the footer sits on mist. The logo turns charcoal with a lime
+  destination (`--color-logo`, `--color-logo-dot`); a gradient phrase uses `lime-ink`.
+- Scene styles (`showcase.css`, `effects.css`) use `surface`, `surface-raised`, `sunken` and
+  `ink-accent`, never the brand names `panel`/`slate`/`pill` or lime as a text colour, so
+  cards, tiles and drawings change with the theme. Lime remains a fill only.
 - `npm run check:contrast` checks every pair in both themes; `check:a11y <url> --light`
   runs the browser checks on the light theme.
 
