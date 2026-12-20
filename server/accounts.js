@@ -246,6 +246,22 @@ function decodeIdToken(idToken) {
   }
 }
 
+/** The one request this server sends anywhere: Google's token endpoint. */
+function exchangeCode(env, origin, code, verifier, fetchImpl) {
+  return fetchImpl(GOOGLE_TOKEN, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: `${origin}/api/auth/callback`,
+      grant_type: "authorization_code",
+      code_verifier: verifier,
+    }).toString(),
+  });
+}
+
 async function finishSignIn(request, env, nowMs, fetchImpl) {
   const url = new URL(request.url);
   const [state, verifier, nonce, back] = (readCookie(request, OAUTH_COOKIE) ?? "").split(".");
@@ -258,18 +274,7 @@ async function finishSignIn(request, env, nowMs, fetchImpl) {
   if (!state || !verifier || !nonce) return fail("failed", "no-sign-in-cookie");
   if (!code || !sameText(url.searchParams.get("state") ?? "", state)) return fail("failed", "state");
 
-  const response = await fetchImpl(GOOGLE_TOKEN, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      code,
-      client_id: env.GOOGLE_CLIENT_ID,
-      client_secret: env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: `${url.origin}/api/auth/callback`,
-      grant_type: "authorization_code",
-      code_verifier: verifier,
-    }).toString(),
-  });
+  const response = await exchangeCode(env, url.origin, code, verifier, fetchImpl);
   const answer = await response.json().catch(() => ({}));
   if (!response.ok) {
     // Google's error code, such as invalid_client (wrong secret) or invalid_grant.
@@ -321,6 +326,27 @@ async function finishSignIn(request, env, nowMs, fetchImpl) {
   ]);
 }
 
+/**
+ * Setup check for the owner: does Google accept this site's client id and secret, and does
+ * the database answer? It sends Google a code that cannot work: "invalid_grant" means the id
+ * and secret were accepted, "invalid_client" means they were not. Reveals no setting.
+ */
+async function checkSetup(request, env, nowMs, fetchImpl) {
+  if (!(await withinLimit(env.DB, await clientKey(request, "check"), LIMITS.signIn, nowMs)))
+    return refuse(429, "Too many checks. Try again in a few minutes.");
+  const origin = new URL(request.url).origin;
+  const response = await exchangeCode(env, origin, "setup-check", "setup-check-".repeat(4), fetchImpl);
+  const answer = await response.json().catch(() => ({}));
+  const google =
+    answer.error === "invalid_grant"
+      ? "ok"
+      : typeof answer.error === "string" && /^[a-z_]{1,40}$/.test(answer.error)
+        ? answer.error
+        : "unknown";
+  const users = await env.DB.prepare(`SELECT COUNT(*) AS n FROM users`).first();
+  return json({ ok: true, google, database: "ok", users: users?.n ?? 0 });
+}
+
 async function readBody(request) {
   if (!(request.headers.get("Content-Type") ?? "").startsWith("application/json")) return { error: 415 };
   const text = await request.text();
@@ -357,6 +383,7 @@ export async function handleApi(request, env, { fetchImpl = fetch, now = () => D
     await ensureSchema(db);
 
     if (route === "GET /api/auth/google") return await startSignIn(request, env, nowMs);
+    if (route === "GET /api/auth/check") return await checkSetup(request, env, nowMs, fetchImpl);
     if (route === "GET /api/auth/callback") return await finishSignIn(request, env, nowMs, fetchImpl);
 
     if (request.method !== "GET" && !sameOrigin(request))

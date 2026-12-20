@@ -360,3 +360,16 @@ test("API answers are never cached and carry security headers; errors reveal not
   assert.doesNotMatch(logged.join(), /hunter2/, "the log keeps only the error's kind");
   assert.doesNotMatch(await broken.text(), /hunter2|password/);
 });
+
+test("setup check: tells whether Google accepts the id and secret, reveals no setting", async () => {
+  const run = async (error) => {
+    const env = { DB: fakeD1(), GOOGLE_CLIENT_ID: "client-1", GOOGLE_CLIENT_SECRET: "secret-1" };
+    const fetchImpl = async () => new Response(JSON.stringify({ error }), { status: 400 });
+    const res = await handleApi(new Request(`${ORIGIN}/api/auth/check`), env, { fetchImpl, now: () => NOW });
+    const text = await res.text();
+    assert.doesNotMatch(text, /secret-1|client-1/);
+    return JSON.parse(text);
+  };
+  assert.deepEqual(await run("invalid_grant"), { ok: true, google: "ok", database: "ok", users: 0 });
+  assert.equal((await run("invalid_client")).google, "invalid_client");
+});
