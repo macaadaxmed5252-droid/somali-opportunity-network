@@ -65,6 +65,22 @@ sent to it. Signing out removes the data from that browser; the account keeps it
 4. Redeploy: push any commit, or retry the latest deployment.
 5. Check: `https://somali-opportunity-network.pages.dev/api/me` should answer `"available":true`.
 
+## Status and troubleshooting
+
+Live since 2026-12-20. The Google app is published ("In production") with the home page,
+`/privacy` and `/terms` links, and no logo, so no Google verification is needed for
+`openid profile`.
+
+- `GET /api/auth/check` returns `{ google, database, users }`. `google: "ok"` means Google
+  accepts the client id and secret, and `"invalid_client"` means the secret is wrong. It never
+  shows a setting.
+- When sign-in fails, `/profile` shows a code under the error:
+  - `token-invalid_client`: wrong secret
+  - `state` or `no-sign-in-cookie`: stale tab, try again
+  - `id-token-…`: Google's answer was refused
+- Settings pasted with quotes, spaces or the whole downloaded JSON still work, because the id
+  and the secret are picked out by their shapes.
+
 ## Tests
 
 - `tests/accounts.test.mjs` tests the server against an in-memory SQLite stand-in for D1 and a
