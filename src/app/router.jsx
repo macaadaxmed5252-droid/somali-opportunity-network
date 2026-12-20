@@ -25,6 +25,8 @@ export const routes = [
           { path: "profile", lazy: page(() => import("../pages/ProfilePage.jsx")) },
           { path: "how-it-works", lazy: page(() => import("../pages/HowItWorksPage.jsx")) },
           { path: "about", lazy: page(() => import("../pages/AboutPage.jsx")) },
+          { path: "privacy", lazy: page(() => import("../pages/PrivacyPage.jsx")) },
+          { path: "terms", lazy: page(() => import("../pages/TermsPage.jsx")) },
           { path: "design-system", lazy: page(() => import("../pages/DesignSystemPage.jsx")) },
           // Eager: the error page also renders it, and it must work even when chunks cannot load.
           { path: "*", Component: NotFoundPage, handle: { notFound: true } },

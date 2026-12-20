@@ -69,6 +69,8 @@ const PAGES = [
   "/saved",
   "/how-it-works",
   "/about",
+  "/privacy",
+  "/terms",
 ];
 
 await page.viewport(1280, 900);

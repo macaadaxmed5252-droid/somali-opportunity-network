@@ -48,6 +48,8 @@ const ROUTES = [
   { path: "/saved", h1: "Saved opportunities", title: `Saved opportunities · ${SITE}`, nav: "/saved" },
   { path: "/how-it-works", h1: "How it works", title: `How it works · ${SITE}`, nav: "/how-it-works" },
   { path: "/about", h1: "About", title: `About · ${SITE}`, nav: "/about" },
+  { path: "/privacy", h1: "Privacy policy", title: `Privacy policy · ${SITE}`, nav: null },
+  { path: "/terms", h1: "Terms of service", title: `Terms of service · ${SITE}`, nav: null },
   {
     path: "/design-system",
     h1: "Discover Opportunities. Connect Agents. Unlock Potential.",

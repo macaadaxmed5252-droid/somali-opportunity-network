@@ -149,6 +149,10 @@ export function SiteFooter() {
               <Code2 aria-hidden="true" className="size-3.5" />
               Source code
             </a>
+            <span aria-hidden="true">·</span>
+            <Link to="/privacy">Privacy</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/terms">Terms</Link>
           </p>
           <button type="button" onClick={scrollToTop} className="footer-top">
             <ArrowUp aria-hidden="true" className="size-4" />

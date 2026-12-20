@@ -80,7 +80,7 @@ export default function SavedPage() {
     <>
       <PageHeader
         title="Saved opportunities"
-        lead="Opportunities you save are kept in this browser only. They are not sent anywhere and no account is needed."
+        lead="Opportunities you save are kept in this browser, with no account needed. If you sign in, they also follow you to other devices."
       />
       <PageBody>
         {ids === null ? (

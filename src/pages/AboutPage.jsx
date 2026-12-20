@@ -20,7 +20,7 @@ import { SOURCE_URL } from "../config/site.js";
 const ABOUT_FACTS = [
   { icon: HeartHandshake, text: "Independent" },
   { icon: Code2, text: "Open source, Apache 2.0" },
-  { icon: ShieldCheck, text: "No account, no tracking" },
+  { icon: ShieldCheck, text: "Account optional, no tracking" },
 ];
 
 // The About story, top to bottom: the problem, the people, the scope, the method, the rules,
@@ -125,7 +125,10 @@ const STORY = [
     body: (
       <ul className="flex list-disc flex-col gap-2 pl-5">
         <li>Uncertainty is shown, never hidden: “not stated” means the source does not say.</li>
-        <li>No account and no tracking. Saved opportunities stay in your browser.</li>
+        <li>
+          No tracking, and no account needed: saved opportunities stay in your browser. Signing in with Google
+          is optional (see the <Link to="/privacy">privacy policy</Link>).
+        </li>
         <li>The site never applies, books or submits anything on your behalf.</li>
       </ul>
     ),
