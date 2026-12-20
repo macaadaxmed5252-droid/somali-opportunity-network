@@ -373,3 +373,20 @@ test("setup check: tells whether Google accepts the id and secret, reveals no se
   assert.deepEqual(await run("invalid_grant"), { ok: true, google: "ok", database: "ok", users: 0 });
   assert.equal((await run("invalid_client")).google, "invalid_client");
 });
+
+test("the id and secret are picked out of a pasted JSON file or quoted text", async () => {
+  const sent = [];
+  const env = {
+    DB: fakeD1(),
+    GOOGLE_CLIENT_ID: ' "123-abc.apps.googleusercontent.com" ',
+    GOOGLE_CLIENT_SECRET:
+      '{"web":{"client_id":"123-abc.apps.googleusercontent.com","client_secret":"GOCSPX-Ab_c-1"}}',
+  };
+  const fetchImpl = async (url, init) => {
+    sent.push(new URLSearchParams(init.body));
+    return new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 });
+  };
+  await handleApi(new Request(`${ORIGIN}/api/auth/check`), env, { fetchImpl, now: () => NOW });
+  assert.equal(sent[0].get("client_id"), "123-abc.apps.googleusercontent.com");
+  assert.equal(sent[0].get("client_secret"), "GOCSPX-Ab_c-1");
+});

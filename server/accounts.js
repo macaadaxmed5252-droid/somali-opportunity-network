@@ -106,6 +106,9 @@ function readCookie(request, name) {
 const RETURN_PATH = /^\/(?!\/)[a-z0-9/-]{0,80}$/;
 const safeReturn = (value) => (typeof value === "string" && RETURN_PATH.test(value) ? value : "/profile");
 
+const cleanSetting = (value, shape) =>
+  typeof value === "string" ? (value.match(shape)?.[0] ?? value.trim()) : value;
+
 export const isConfigured = (env) => Boolean(env?.DB && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 
 // ----------------------------------------------------------------------------- database
@@ -364,11 +367,12 @@ async function readBody(request) {
 export async function handleApi(request, env, { fetchImpl = fetch, now = () => Date.now() } = {}) {
   const { pathname } = new URL(request.url);
   const route = `${request.method} ${pathname}`;
-  // Settings pasted with a stray space or line break still work.
+  // Settings pasted with extra text still work: a stray space, quotes, or the whole JSON file
+  // Google offers for download. The id and the secret are picked out by their known shapes.
   env = env && {
     ...env,
-    GOOGLE_CLIENT_ID: env.GOOGLE_CLIENT_ID?.trim(),
-    GOOGLE_CLIENT_SECRET: env.GOOGLE_CLIENT_SECRET?.trim(),
+    GOOGLE_CLIENT_ID: cleanSetting(env.GOOGLE_CLIENT_ID, /[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com/),
+    GOOGLE_CLIENT_SECRET: cleanSetting(env.GOOGLE_CLIENT_SECRET, /GOCSPX-[A-Za-z0-9_-]+/),
   };
   try {
     if (!isConfigured(env)) {
