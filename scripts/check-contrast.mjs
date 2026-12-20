@@ -47,7 +47,7 @@ const LARGE_OR_UI = 3;
 
 // [foreground, background, minimum, where it is used]
 const pairs = [
-  // Body and headings on light surfaces
+  // Body and headings on the page and on panels (Brand 3: the whole site is dark)
   ["ink", "canvas", TEXT, "body text on page"],
   ["ink", "surface", TEXT, "body text in cards/inputs"],
   ["ink", "sunken", TEXT, "text in wells"],
@@ -79,8 +79,12 @@ const pairs = [
   ["on-action", "action-hover", TEXT, "primary button hover"],
   ["on-highlight", "highlight", TEXT, "accent button"],
   ["on-highlight", "highlight-hover", TEXT, "accent button hover"],
-  ["ink-inverse", "danger", TEXT, "danger button"],
-  ["ink-inverse", "danger-hover", TEXT, "danger button hover"],
+  ["on-danger", "danger", TEXT, "danger button"],
+  ["on-danger", "danger-hover", TEXT, "danger button hover"],
+  ["tag", "sunken", TEXT, "tags and badges on pills"],
+  ["tag", "surface", TEXT, "tags and badges on cards"],
+  ["ink-accent", "inverse-raised", TEXT, "lime text on slate (search bar, raised items)"],
+  ["ink-muted", "sunken", TEXT, "small text on category pills"],
   // Status
   ["success", "success-tint", TEXT, "success badge/alert title"],
   ["danger", "danger-tint", TEXT, "error badge/alert title"],
@@ -100,7 +104,9 @@ const pairs = [
   ["focus", "canvas", LARGE_OR_UI, "focus ring on page"],
   ["focus", "surface", LARGE_OR_UI, "focus ring in cards/dialogs"],
   ["focus-inverse", "inverse", LARGE_OR_UI, "focus ring on dark band"],
-  ["focus", "highlight", LARGE_OR_UI, "focus ring around accent button"],
+  // The ring has a 2px outline-offset, so around a lime button it sits on the page, not the button.
+  ["focus", "inverse", LARGE_OR_UI, "focus ring around accent button (2px offset, on the band)"],
+  ["line-strong", "sunken", LARGE_OR_UI, "control border on a pill"],
 ];
 
 let failed = 0;
@@ -116,8 +122,14 @@ for (const [fg, bg, min, use] of pairs) {
 
 // Documented exclusions: pairs the design system must never use for text.
 const forbidden = [
-  ["highlight", "canvas", "amber on ivory: accent fills and marks only, never text"],
-  ["line", "canvas", "sage on ivory: decorative lines only, never text or control borders"],
+  ["on-action", "canvas", "charcoal on charcoal: text on lime fills only"],
+  [
+    "line",
+    "canvas",
+    "slate on charcoal: decorative lines and card edges only, never text or control borders",
+  ],
+  ["glow-green", "canvas", "dark greens: glows and circuit lines only, never text"],
+  ["circuit", "canvas", "dark greens: glows and circuit lines only, never text"],
 ];
 for (const [fg, bg, note] of forbidden) {
   console.log(

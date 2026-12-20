@@ -8,7 +8,7 @@
  * a default class such as `bg-blue-500` or `shadow-lg` generates nothing.
  *
  * Layers:
- *   1. Brand palette (the six approved colours + accessibility supports). Use rarely in
+ *   1. Brand palette (Brand 3: thirteen approved colours + accessibility supports). Use rarely in
  *      components; prefer the semantic layer.
  *   2. Semantic colours (what a colour is FOR). Components use these. A future dark theme
  *      only redefines this layer under [data-theme="dark"].
@@ -28,83 +28,85 @@
   --text-shadow-*: initial;
   --breakpoint-*: initial;
 
-  /* 1. Brand palette: approved */
-  --color-forest: #172f29; /* Deep Forest: primary */
-  --color-pine: #244a3d; /* Pine Green: secondary */
-  --color-amber: #d8a66b; /* Warm Amber: accent, on dark surfaces only for text */
-  --color-ivory: #f5f0e6; /* Warm Ivory: page background */
-  --color-charcoal: #353c38; /* Charcoal: body text */
-  --color-sage: #a9b9a9; /* Sage: decorative lines, text on dark surfaces */
+  /* 1. Brand palette: Brand 3, "Electric Intelligence" (approved 2026-12-20) */
+  --color-charcoal: #111c1f; /* Charcoal: page background */
+  --color-lime: #b3f81e; /* Neon Lime: primary action, logo, links, active nav. Dark text on it, never white */
+  --color-cream: #f4f5f0; /* Cream: headings and body text */
+  --color-panel: #171e23; /* Dark Panel: cards and panels */
+  --color-pill: #141f22; /* Pill Dark: category pills, sunken wells */
+  --color-slate: #232e32; /* Slate Grey: search bar, card borders, raised elements */
+  --color-lime-soft: #c5f467; /* Soft Lime: tags, badges, sparkles; secondary accent */
+  --color-glow-green: #275922; /* Glow Green: centre of the hero glow. Decorative only */
+  --color-deep-green: #12311f; /* Deep Green: edge of the hero glow. Decorative only */
+  --color-circuit: #2b5e1c; /* Circuit Green: circuit lines, agent box border. Decorative only */
+  --color-grey: #bcbfc0; /* Light Grey: small text (provider, deadline, labels) */
+  --color-gold: #ead50c; /* Gold: small icons only (scholarship trophy) */
+  --color-gold-dark: #d9b90f; /* Dark Gold: trophy handles and base; small icons only */
 
   /* 1b. Supporting colours: added for accessibility (see DESIGN_SYSTEM.md §2) */
-  --color-amber-ink: #8a5a1c; /* amber hue dark enough for text on light (5.19:1 on ivory) */
-  --color-sage-ink: #5e6f62; /* muted text on light (4.71:1 on ivory) */
-  --color-sage-strong: #6f7f73; /* control borders, 3:1+ against light surfaces (WCAG 1.4.11) */
-  --color-paper: #fbf8f2; /* raised surface (cards, inputs) */
-  --color-parchment: #ede6d8; /* sunken surface (wells, skeletons) */
-  --color-amber-soft: #e2b781; /* accent hover */
-  --color-brick: #9b2c2c; /* error */
-  --color-brick-deep: #7a2222; /* destructive hover */
-  --color-moss-tint: #e2ebe2; /* success background */
-  --color-brick-tint: #f7e1dc; /* error background */
-  --color-amber-tint: #f5e6cc; /* warning / highlight background */
-  --color-mist: #e4e9e6; /* information background */
-  --color-white: #ffffff;
+  --color-steel: #6b7578; /* control borders, 3:1+ against charcoal and panels (WCAG 1.4.11) */
+  --color-lime-tint: #1e2f1e; /* success / selection background (lime over charcoal) */
+  --color-gold-tint: #2a2a16; /* warning / highlight background (gold over charcoal) */
+  --color-coral: #ff8a80; /* error text and danger fill (7.4:1 on panels) */
+  --color-coral-soft: #ffa39b; /* danger hover */
+  --color-coral-tint: #3a1f22; /* error background */
 
-  /* 1c. Depth and light (T15.5 redesign): the brand colours with transparency, for glows,
-     glass panels and hairlines on dark bands. Decorative only: never a text colour. */
-  --color-amber-glow: rgb(216 166 107 / 0.32);
-  --color-amber-haze: rgb(216 166 107 / 0.12);
-  --color-pine-glow: rgb(36 74 61 / 0.9);
-  --color-sage-haze: rgb(169 185 169 / 0.16);
-  --color-sage-hairline: rgb(169 185 169 / 0.24);
-  --color-glass: rgb(36 74 61 / 0.55);
-  --color-glass-light: rgb(251 248 242 / 0.82);
-  /* Showcase pass (hero console, pipeline, page illustrations, About flowchart). Decorative only. */
-  --color-ivory-sheen: rgb(245 240 230 / 0.16);
-  --color-ivory-line: rgb(245 240 230 / 0.08);
-  --color-amber-line: rgb(216 166 107 / 0.6);
-  --color-forest-shade: rgb(23 47 41 / 0.65);
+  /* 1c. Depth and light: the brand colours with transparency, for glows, glass panels and
+     hairlines. Decorative only: never a text colour. */
+  --color-lime-glow: rgb(179 248 30 / 0.28);
+  --color-lime-haze: rgb(179 248 30 / 0.08);
+  --color-lime-line: rgb(179 248 30 / 0.45);
+  --color-green-glow: rgb(39 89 34 / 0.75);
+  --color-grey-haze: rgb(188 191 192 / 0.06);
+  --color-hairline: rgb(188 191 192 / 0.14);
+  --color-glass: rgb(35 46 50 / 0.55);
+  --color-glass-light: rgb(23 30 35 / 0.82);
+  --color-cream-sheen: rgb(244 245 240 / 0.08);
+  --color-cream-line: rgb(244 245 240 / 0.05);
+  --color-shade: rgb(0 0 0 / 0.55);
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* 2. Semantic colours: use these in components */
-  --color-canvas: var(--color-ivory); /* page */
-  --color-surface: var(--color-paper); /* cards, inputs, dialogs */
-  --color-sunken: var(--color-parchment); /* wells, skeletons */
-  --color-inverse: var(--color-forest); /* dark bands: header, footer, hero */
-  --color-inverse-raised: var(--color-pine); /* raised element on a dark band */
+  /* 2. Semantic colours: use these in components. The whole site is dark. */
+  --color-canvas: var(--color-charcoal); /* page */
+  --color-surface: var(--color-panel); /* cards, inputs, dialogs */
+  --color-sunken: var(--color-pill); /* wells, skeletons, pills */
+  --color-inverse: var(--color-charcoal); /* bands: header, footer, hero (lit by glows) */
+  --color-inverse-raised: var(--color-slate); /* raised element on a band */
 
-  --color-ink: var(--color-charcoal); /* body text */
-  --color-ink-strong: var(--color-forest); /* headings, emphasis */
-  --color-ink-muted: var(--color-sage-ink); /* metadata, hints */
-  --color-ink-accent: var(--color-amber-ink); /* accent text on light */
-  --color-ink-inverse: var(--color-ivory); /* text on dark bands */
-  --color-ink-inverse-muted: var(--color-sage); /* secondary text on dark bands */
-  --color-ink-inverse-accent: var(--color-amber); /* accent text on dark bands */
+  --color-ink: var(--color-cream); /* body text */
+  --color-ink-strong: var(--color-cream); /* headings, emphasis */
+  --color-ink-muted: var(--color-grey); /* metadata, hints */
+  --color-ink-accent: var(--color-lime); /* accent text */
+  --color-ink-inverse: var(--color-cream); /* text on bands */
+  --color-ink-inverse-muted: var(--color-grey); /* secondary text on bands */
+  --color-ink-inverse-accent: var(--color-lime); /* accent text on bands */
 
-  --color-line: var(--color-sage); /* decorative dividers and card edges */
-  --color-line-strong: var(--color-sage-strong); /* control boundaries (inputs, checkboxes) */
+  --color-line: var(--color-slate); /* decorative dividers and card edges */
+  --color-line-strong: var(--color-steel); /* control boundaries (inputs, checkboxes) */
 
-  --color-action: var(--color-forest); /* primary buttons, links */
-  --color-action-hover: var(--color-pine);
-  --color-on-action: var(--color-ivory);
-  --color-highlight: var(--color-amber); /* call-to-action fill, active markers */
-  --color-highlight-hover: var(--color-amber-soft);
-  --color-on-highlight: var(--color-forest);
+  --color-action: var(--color-lime); /* primary buttons, links */
+  --color-action-hover: var(--color-lime-soft);
+  --color-on-action: var(--color-charcoal);
+  --color-highlight: var(--color-lime); /* call-to-action fill, active markers */
+  --color-highlight-hover: var(--color-lime-soft);
+  --color-on-highlight: var(--color-charcoal);
+  --color-tag: var(--color-lime-soft); /* tags and badges */
 
-  --color-focus: var(--color-forest); /* focus ring on light */
-  --color-focus-inverse: var(--color-amber); /* focus ring on dark */
+  --color-focus: var(--color-lime); /* focus ring (2px offset, so it sits on the page) */
+  --color-focus-inverse: var(--color-lime);
 
-  --color-success: var(--color-pine);
-  --color-success-tint: var(--color-moss-tint);
-  --color-danger: var(--color-brick);
-  --color-danger-tint: var(--color-brick-tint);
-  --color-danger-hover: var(--color-brick-deep);
-  --color-warning: var(--color-amber-ink);
-  --color-warning-tint: var(--color-amber-tint);
-  --color-info: var(--color-forest);
-  --color-info-tint: var(--color-mist);
+  --color-success: var(--color-lime-soft);
+  --color-success-tint: var(--color-lime-tint);
+  --color-danger: var(--color-coral);
+  --color-on-danger: var(--color-charcoal);
+  --color-danger-tint: var(--color-coral-tint);
+  --color-danger-hover: var(--color-coral-soft);
+  --color-warning: var(--color-lime-soft);
+  --color-warning-tint: var(--color-gold-tint);
+  --color-info: var(--color-cream);
+  --color-info-tint: var(--color-slate);
+  --color-icon-gold: var(--color-gold); /* trophy icon */
 
   /* 3a. Typography: self-hosted (Fontsource, SIL OFL 1.1) */
   --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -147,14 +149,14 @@
   --radius-2xl: 1.5rem; /* 24: hero panels, feature tiles */
   --radius-full: 9999px; /* avatars, dots, pills */
 
-  /* 3d. Shadows: two levels, tinted with forest, never decorative glow */
-  --shadow-raised: 0 1px 2px 0 rgb(23 47 41 / 0.08), 0 1px 1px 0 rgb(23 47 41 / 0.04);
-  --shadow-overlay: 0 16px 40px -12px rgb(23 47 41 / 0.35), 0 2px 6px 0 rgb(23 47 41 / 0.08);
-  /* Depth for the redesign: soft card, lifted card on hover, floating 3D layer, amber glow. */
-  --shadow-card: 0 1px 2px 0 rgb(23 47 41 / 0.06), 0 8px 24px -12px rgb(23 47 41 / 0.18);
-  --shadow-lift: 0 2px 4px 0 rgb(23 47 41 / 0.06), 0 24px 48px -16px rgb(23 47 41 / 0.32);
-  --shadow-float: 0 30px 60px -20px rgb(0 0 0 / 0.55), 0 12px 24px -12px rgb(0 0 0 / 0.35);
-  --shadow-glow: 0 0 0 1px rgb(216 166 107 / 0.35), 0 12px 32px -8px rgb(216 166 107 / 0.45);
+  /* 3d. Shadows: black on a dark page; the glow is lime */
+  --shadow-raised: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 1px 0 rgb(0 0 0 / 0.2);
+  --shadow-overlay: 0 24px 60px -12px rgb(0 0 0 / 0.7), 0 2px 6px 0 rgb(0 0 0 / 0.3);
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.25), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shadow-lift:
+    0 2px 4px 0 rgb(0 0 0 / 0.3), 0 28px 56px -18px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(179 248 30 / 0.18);
+  --shadow-float: 0 30px 60px -20px rgb(0 0 0 / 0.7), 0 12px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-glow: 0 0 0 1px rgb(179 248 30 / 0.4), 0 10px 36px -6px rgb(179 248 30 / 0.45);
 
   /* 3e. Breakpoints (mobile first) */
   --breakpoint-sm: 40rem; /* 640: large phones */

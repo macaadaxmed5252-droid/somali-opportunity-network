@@ -6,7 +6,7 @@ import {
   Bookmark,
   CalendarCheck,
   Code2,
-  GraduationCap,
+  Trophy,
   House,
   Info,
   Laptop,
@@ -26,7 +26,7 @@ import { Logo } from "../brand/Logo.jsx";
 // Icons for the footer links. Category icons match components/opportunity/categoryIcons.js
 // (layout components may not import that layer).
 const CATEGORY_LINK_ICONS = {
-  scholarship: GraduationCap,
+  scholarship: Trophy,
   course: BookOpen,
   tech_program: Laptop,
   resource: Code2,
@@ -100,7 +100,7 @@ export function SiteFooter() {
           ))}
         </ul>
 
-        <div className="grid gap-12 border-t border-sage-hairline py-12 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="grid gap-12 border-t border-hairline py-12 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div className="flex max-w-prose flex-col gap-5">
             <Logo inverse />
             <p className="font-serif text-xl text-ink-inverse">{SITE_TAGLINE}</p>
@@ -138,7 +138,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-sage-hairline">
+      <div className="border-t border-hairline">
         <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-4 px-4 py-5 md:px-6">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-inverse-muted">
             <span>{SITE_NAME}</span>

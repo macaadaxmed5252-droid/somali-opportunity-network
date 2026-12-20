@@ -19,7 +19,7 @@ export function OpportunityCard({ record, headingLevel = 3, today }) {
       <span aria-hidden="true" className="brand-stripe absolute inset-x-0 top-0" />
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge>{categoryLabel(record.category)}</Badge>
+          <Badge tone="tag">{categoryLabel(record.category)}</Badge>
           {isDemo(record) && <DemoBadge />}
           {isStale(record, today) && <StaleBadge />}
         </div>

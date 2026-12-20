@@ -2,6 +2,8 @@ import { cx } from "../../lib/cx.js";
 
 const tones = {
   neutral: "bg-sunken text-ink-strong border-line",
+  // Brand 3: card tags (category) in Soft Lime on a dark pill (13.2:1).
+  tag: "bg-sunken text-tag border-line",
   success: "bg-success-tint text-success border-success",
   warning: "bg-warning-tint text-warning border-warning",
   danger: "bg-danger-tint text-danger border-danger",

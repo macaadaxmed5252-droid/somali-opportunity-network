@@ -22,75 +22,95 @@
 @layer components {
   /* ------------------------------------------------------------------ dark bands */
 
-  /* Hero and page headers: deep forest with a pine light from above and an amber glow. */
+  /* Hero and page headers (Brand 3): charcoal, lit by a green glow (Glow Green at the centre,
+     Deep Green at the edge) and crossed by faint circuit lines. */
   .surface-hero {
     position: relative;
     isolation: isolate;
     overflow: clip;
-    background-color: var(--color-forest);
+    background-color: var(--color-charcoal);
     background-image:
-      radial-gradient(60rem 30rem at 85% -10%, var(--color-pine-glow), transparent 70%),
-      radial-gradient(40rem 24rem at -10% 110%, var(--color-glass), transparent 70%);
+      radial-gradient(56rem 28rem at 78% 8%, var(--color-green-glow), transparent 70%),
+      radial-gradient(40rem 24rem at -10% 110%, var(--color-lime-haze), transparent 70%);
+    border-bottom: 1px solid var(--color-hairline);
   }
 
-  /* A faint measuring grid that fades out towards the edges. */
+  /* Circuit lines: a sparse grid of Circuit Green traces with a node at every crossing,
+     fading out towards the edges. Decorative only. */
   .surface-hero::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background-image:
-      linear-gradient(var(--color-sage-haze) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-sage-haze) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, black 20%, transparent 75%);
+      radial-gradient(circle, var(--color-circuit) 2.5px, transparent 3px),
+      linear-gradient(var(--color-circuit) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-circuit) 1px, transparent 1px);
+    background-size:
+      112px 112px,
+      112px 112px,
+      112px 112px;
+    background-position:
+      -56px -56px,
+      0 0,
+      0 0;
+    opacity: 0.45;
+    mask-image: radial-gradient(ellipse 60% 70% at 75% 25%, black 10%, transparent 70%);
     pointer-events: none;
   }
 
-  /* A slow amber aurora behind the content. */
+  /* The green glow: Glow Green at the centre melting into Deep Green, then the page. */
   .surface-hero::after {
     content: "";
     position: absolute;
     z-index: -1;
-    width: 36rem;
-    height: 36rem;
-    right: -8rem;
-    top: -12rem;
+    width: 44rem;
+    height: 44rem;
+    right: -10rem;
+    top: -16rem;
     border-radius: var(--radius-full);
-    background: radial-gradient(circle, var(--color-amber-glow), transparent 65%);
-    filter: blur(24px);
+    background: radial-gradient(
+      circle,
+      var(--color-glow-green) 0%,
+      var(--color-deep-green) 45%,
+      transparent 70%
+    );
+    opacity: 0.85;
+    filter: blur(28px);
     animation: aurora 18s ease-in-out infinite alternate;
     pointer-events: none;
   }
 
   /* Quiet bands between light sections. */
   .surface-band {
-    background-color: var(--color-surface);
-    background-image: radial-gradient(48rem 20rem at 50% 0%, var(--color-amber-haze), transparent 70%);
+    background-color: var(--color-pill);
+    background-image: radial-gradient(48rem 20rem at 50% 0%, var(--color-lime-haze), transparent 70%);
+    border-block: 1px solid var(--color-hairline);
   }
 
   /* Frosted glass, on a dark band. */
   .glass {
     background-color: var(--color-glass);
-    border: 1px solid var(--color-sage-hairline);
+    border: 1px solid var(--color-hairline);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
   }
 
-  /* The sticky header: solid forest, so its text keeps full contrast whatever scrolls under
-     it, with a soft shadow that separates it from the page. */
+  /* The sticky header: solid charcoal, so its text keeps full contrast whatever scrolls under
+     it, with a hairline and a soft shadow that separate it from the page. */
   .header-veil {
-    background-color: var(--color-forest);
+    background-color: var(--color-charcoal);
+    border-bottom: 1px solid var(--color-hairline);
     box-shadow: var(--shadow-card);
   }
 
-  /* Amber gradient for one phrase of a heading, on dark bands only (7:1 and more on forest). */
+  /* Lime gradient for one phrase of a heading (13:1 and more on charcoal). */
   .ink-gradient {
     background-image: linear-gradient(
       100deg,
-      var(--color-amber) 10%,
-      var(--color-amber-soft) 60%,
-      var(--color-amber) 100%
+      var(--color-lime) 10%,
+      var(--color-lime-soft) 60%,
+      var(--color-lime) 100%
     );
     background-size: 200% 100%;
     -webkit-background-clip: text;
@@ -117,7 +137,7 @@
     height: 0.4rem;
     border-radius: var(--radius-full);
     background-color: var(--color-highlight);
-    box-shadow: 0 0 0 3px var(--color-amber-haze);
+    box-shadow: 0 0 0 3px var(--color-lime-haze);
   }
 
   /* ------------------------------------------------------------------ cards in depth */
@@ -136,19 +156,19 @@
     display: inline-grid;
     place-items: center;
     border-radius: var(--radius-xl);
-    background-image: linear-gradient(145deg, var(--color-pine), var(--color-forest));
-    color: var(--color-amber);
+    background-image: linear-gradient(145deg, var(--color-slate), var(--color-panel));
+    color: var(--color-lime);
     box-shadow:
-      inset 0 1px 0 0 var(--color-sage-hairline),
-      0 10px 20px -10px var(--color-forest),
-      0 2px 0 0 var(--color-pine);
+      inset 0 1px 0 0 var(--color-hairline),
+      0 10px 20px -10px var(--color-panel),
+      0 2px 0 0 var(--color-slate);
     transition: transform var(--duration-slow) var(--ease-out);
   }
 
   /* A thin accent bar along the top of a card. */
   .brand-stripe {
     height: 3px;
-    background-image: linear-gradient(90deg, var(--color-forest), var(--color-pine) 45%, var(--color-amber));
+    background-image: linear-gradient(90deg, var(--color-panel), var(--color-slate) 45%, var(--color-lime));
   }
 
   /* ------------------------------------------------------------------ hero 3D scene */
@@ -162,7 +182,7 @@
   .orbit {
     position: absolute;
     border-radius: var(--radius-full);
-    border: 1px solid var(--color-sage-hairline);
+    border: 1px solid var(--color-hairline);
     transform: rotateX(72deg);
     pointer-events: none;
   }
@@ -174,8 +194,8 @@
     width: 8px;
     height: 8px;
     border-radius: var(--radius-full);
-    background-color: var(--color-amber);
-    box-shadow: 0 0 12px 2px var(--color-amber-glow);
+    background-color: var(--color-lime);
+    box-shadow: 0 0 12px 2px var(--color-lime-glow);
   }
 
   /* Big layered numerals (404) with depth. */
@@ -183,14 +203,14 @@
     font-family: var(--font-serif);
     font-weight: 700;
     line-height: 1;
-    color: var(--color-forest);
+    color: var(--color-charcoal);
     text-shadow:
-      1px 1px 0 var(--color-pine),
-      2px 2px 0 var(--color-pine),
-      3px 3px 0 var(--color-pine),
-      4px 4px 0 var(--color-pine),
-      5px 5px 0 var(--color-amber),
-      14px 18px 28px var(--color-sage-hairline);
+      1px 1px 0 var(--color-slate),
+      2px 2px 0 var(--color-slate),
+      3px 3px 0 var(--color-slate),
+      4px 4px 0 var(--color-slate),
+      5px 5px 0 var(--color-lime),
+      14px 18px 28px var(--color-hairline);
   }
 
   /* ------------------------------------------------------------------ entrances */

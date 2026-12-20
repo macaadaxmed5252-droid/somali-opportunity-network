@@ -23,7 +23,7 @@ function Backdrop({ id }) {
           <stop offset="100%" className="stop-clear" />
         </radialGradient>
         <pattern id={`${id}-dots`} width="18" height="18" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1.2" className="fill-sage" opacity="0.28" />
+          <circle cx="2" cy="2" r="1.2" className="fill-grey" opacity="0.28" />
         </pattern>
         <linearGradient id={`${id}-tile`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" className="stop-pine" />
@@ -46,7 +46,7 @@ function Backdrop({ id }) {
           cy={H / 2}
           rx="200"
           ry="70"
-          className="fill-transparent stroke-sage"
+          className="fill-transparent stroke-grey"
           strokeOpacity="0.3"
           transform={`rotate(-14 ${W / 2} ${H / 2})`}
         />
@@ -56,7 +56,7 @@ function Backdrop({ id }) {
         cy={H / 2 + 10}
         rx="160"
         ry="54"
-        className="fill-transparent stroke-amber"
+        className="fill-transparent stroke-lime"
         strokeOpacity="0.28"
         transform={`rotate(10 ${W / 2} ${H / 2})`}
       />
@@ -64,7 +64,7 @@ function Backdrop({ id }) {
   );
 }
 
-// A small 3D icon block (pine-to-forest with a lit edge), floating.
+// A small 3D icon block (pine-to-panel with a lit edge), floating.
 function Chip({ id, x, y, icon: Icon, size = 56, delay = 0 }) {
   return (
     <g className="art-float" style={{ "--float-delay": `${delay}s` }}>
@@ -74,7 +74,7 @@ function Chip({ id, x, y, icon: Icon, size = 56, delay = 0 }) {
         width={size}
         height={size}
         rx={size * 0.28}
-        className="fill-forest"
+        className="fill-panel"
         opacity="0.6"
       />
       <rect
@@ -84,7 +84,7 @@ function Chip({ id, x, y, icon: Icon, size = 56, delay = 0 }) {
         height={size}
         rx={size * 0.28}
         fill={`url(#${id}-tile)`}
-        className="stroke-sage"
+        className="stroke-grey"
         strokeOpacity="0.35"
       />
       <Icon
@@ -92,14 +92,14 @@ function Chip({ id, x, y, icon: Icon, size = 56, delay = 0 }) {
         y={y + size * 0.25}
         width={size * 0.5}
         height={size * 0.5}
-        className="text-amber"
+        className="text-lime"
         strokeWidth={1.75}
       />
     </g>
   );
 }
 
-function Bar({ x, y, w, h = 8, className = "fill-sage", opacity = 0.5 }) {
+function Bar({ x, y, w, h = 8, className = "fill-grey", opacity = 0.5 }) {
   return <rect x={x} y={y} width={w} height={h} rx={h / 2} className={className} opacity={opacity} />;
 }
 
@@ -118,10 +118,10 @@ function DiscoverArt() {
           height="140"
           rx="20"
           fill={`url(#${id}-tile)`}
-          className="stroke-sage"
+          className="stroke-grey"
           strokeOpacity="0.3"
         />
-        <Bar x={120} y={112} w={110} className="fill-amber" opacity={0.55} />
+        <Bar x={120} y={112} w={110} className="fill-lime" opacity={0.55} />
         <Bar x={120} y={132} w={160} />
         <Bar x={120} y={150} w={130} />
       </g>
@@ -133,7 +133,7 @@ function DiscoverArt() {
           width="248"
           height="164"
           rx="22"
-          className="fill-forest"
+          className="fill-panel"
           opacity="0.55"
           transform="translate(6 12)"
         />
@@ -144,24 +144,24 @@ function DiscoverArt() {
           y={166}
           width={24}
           height={24}
-          className="text-amber"
+          className="text-lime"
           strokeWidth={1.75}
         />
-        <Bar x={204} y={166} w={120} h={10} className="fill-forest" opacity={0.85} />
-        <Bar x={204} y={184} w={84} className="fill-sage" opacity={0.8} />
-        <Bar x={150} y={218} w={200} className="fill-sage" opacity={0.45} />
-        <Bar x={150} y={234} w={160} className="fill-sage" opacity={0.45} />
+        <Bar x={204} y={166} w={120} h={10} className="fill-panel" opacity={0.85} />
+        <Bar x={204} y={184} w={84} className="fill-grey" opacity={0.8} />
+        <Bar x={150} y={218} w={200} className="fill-grey" opacity={0.45} />
+        <Bar x={150} y={234} w={160} className="fill-grey" opacity={0.45} />
         <rect
           x="150"
           y="256"
           width="132"
           height="26"
           rx="13"
-          className="fill-moss-tint stroke-pine"
+          className="fill-lime-tint stroke-slate"
           strokeOpacity="0.5"
         />
-        <CircleCheck x={158} y={262} width={14} height={14} className="text-pine" strokeWidth={2.25} />
-        <Bar x={178} y={265} w={92} h={8} className="fill-pine" opacity={0.7} />
+        <CircleCheck x={158} y={262} width={14} height={14} className="text-slate" strokeWidth={2.25} />
+        <Bar x={178} y={265} w={92} h={8} className="fill-slate" opacity={0.7} />
       </g>
       {/* Magnifier with a confirmed check inside the lens */}
       <g className="art-float" style={{ "--float-delay": "-3s" }}>
@@ -171,20 +171,20 @@ function DiscoverArt() {
           width="20"
           height="86"
           rx="10"
-          className="fill-amber"
+          className="fill-lime"
           transform="rotate(-42 365 221)"
         />
-        <circle cx="336" cy="150" r="54" className="fill-ivory" fillOpacity="0.12" />
-        <circle cx="336" cy="150" r="54" className="fill-transparent stroke-amber" strokeWidth="11" />
+        <circle cx="336" cy="150" r="54" className="fill-cream" fillOpacity="0.12" />
+        <circle cx="336" cy="150" r="54" className="fill-transparent stroke-lime" strokeWidth="11" />
         <circle
           cx="336"
           cy="150"
           r="40"
-          className="fill-transparent stroke-ivory"
+          className="fill-transparent stroke-cream"
           strokeOpacity="0.35"
           strokeWidth="2"
         />
-        <BadgeCheck x={316} y={130} width={40} height={40} className="text-amber" strokeWidth={1.75} />
+        <BadgeCheck x={316} y={130} width={40} height={40} className="text-lime" strokeWidth={1.75} />
       </g>
       {/* The four categories */}
       <Chip id={id} x={34} y={42} icon={CATEGORY_ICONS.scholarship} delay={0} />

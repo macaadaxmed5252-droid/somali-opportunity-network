@@ -18,36 +18,48 @@ import { Logo, LogoMark } from "../components/brand/Logo.jsx";
 // and primitive in one place for review, screenshots and accessibility checks.
 
 const brand = [
-  ["forest", "#172F29", "Deep Forest: primary"],
-  ["pine", "#244A3D", "Pine Green: secondary"],
-  ["amber", "#D8A66B", "Warm Amber: accent"],
-  ["ivory", "#F5F0E6", "Warm Ivory: background"],
-  ["charcoal", "#353C38", "Charcoal: text"],
-  ["sage", "#A9B9A9", "Sage: supporting"],
+  ["charcoal", "#111C1F", "Charcoal: page background"],
+  ["lime", "#B3F81E", "Neon Lime: primary action, logo, links"],
+  ["cream", "#F4F5F0", "Cream: headings and body text"],
+  ["panel", "#171E23", "Dark Panel: cards and panels"],
+  ["pill", "#141F22", "Pill Dark: category pills"],
+  ["slate", "#232E32", "Slate Grey: search bar, card borders"],
+  ["lime-soft", "#C5F467", "Soft Lime: tags, badges, sparkles"],
+  ["glow-green", "#275922", "Glow Green: hero glow centre (decorative)"],
+  ["deep-green", "#12311F", "Deep Green: hero glow edge (decorative)"],
+  ["circuit", "#2B5E1C", "Circuit Green: circuit lines (decorative)"],
+  ["grey", "#BCBFC0", "Light Grey: small text"],
+  ["gold", "#EAD50C", "Gold: trophy icon only"],
+  ["gold-dark", "#D9B90F", "Dark Gold: trophy handles and base"],
 ];
 
 const support = [
-  ["amber-ink", "#8A5A1C", "Accent text on light"],
-  ["sage-ink", "#5E6F62", "Muted text on light"],
-  ["sage-strong", "#6F7F73", "Control borders"],
-  ["paper", "#FBF8F2", "Raised surface"],
-  ["parchment", "#EDE6D8", "Sunken surface"],
-  ["brick", "#9B2C2C", "Error"],
+  ["steel", "#6B7578", "Control borders"],
+  ["lime-tint", "#1E2F1E", "Success background"],
+  ["gold-tint", "#2A2A16", "Warning background"],
+  ["coral", "#FF8A80", "Error"],
+  ["coral-tint", "#3A1F22", "Error background"],
 ];
 
 const swatchClass = {
-  forest: "bg-forest",
-  pine: "bg-pine",
-  amber: "bg-amber",
-  ivory: "bg-ivory",
   charcoal: "bg-charcoal",
-  sage: "bg-sage",
-  "amber-ink": "bg-amber-ink",
-  "sage-ink": "bg-sage-ink",
-  "sage-strong": "bg-sage-strong",
-  paper: "bg-paper",
-  parchment: "bg-parchment",
-  brick: "bg-brick",
+  lime: "bg-lime",
+  cream: "bg-cream",
+  panel: "bg-panel",
+  pill: "bg-pill",
+  slate: "bg-slate",
+  "lime-soft": "bg-lime-soft",
+  "glow-green": "bg-glow-green",
+  "deep-green": "bg-deep-green",
+  circuit: "bg-circuit",
+  grey: "bg-grey",
+  gold: "bg-gold",
+  "gold-dark": "bg-gold-dark",
+  steel: "bg-steel",
+  "lime-tint": "bg-lime-tint",
+  "gold-tint": "bg-gold-tint",
+  coral: "bg-coral",
+  "coral-tint": "bg-coral-tint",
 };
 
 function Section({ id, title, children, lead }) {
@@ -111,7 +123,7 @@ export function DesignSystemPreview() {
         <Section
           id="logo"
           title="Logo: Waypoint"
-          lead="A path rising through connected nodes to an amber destination: discovery, connection and growth."
+          lead="A path rising through connected nodes to a lime destination: discovery, connection and growth."
         >
           <div className="flex flex-wrap items-center gap-6">
             <Card className="flex items-center gap-6">

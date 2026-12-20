@@ -3,6 +3,11 @@
  */
 
 @layer base {
+  /* Brand 3 is a dark site: native controls, scrollbars and autofill follow it. */
+  :root {
+    color-scheme: dark;
+  }
+
   html {
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -53,8 +58,19 @@
   }
 
   ::selection {
-    background-color: var(--color-amber-tint);
+    background-color: var(--color-lime-tint);
     color: var(--color-ink-strong);
+  }
+
+  /* Brand 3: the scholarship trophy is the only gold on the site (small icons only). The
+     cup is gold; its handles and base (paths 3, 4 and 6 in lucide's trophy) are dark gold. */
+  svg.lucide-trophy {
+    color: var(--color-gold);
+  }
+  svg.lucide-trophy > path:nth-of-type(3),
+  svg.lucide-trophy > path:nth-of-type(4),
+  svg.lucide-trophy > path:nth-of-type(6) {
+    color: var(--color-gold-dark);
   }
 
   /* One visible focus style everywhere (WCAG 2.4.7 / 2.4.11). Never remove it. */
@@ -63,7 +79,7 @@
     outline-offset: 2px;
   }
 
-  /* Dark bands (header, footer, hero) switch the focus ring and links to amber. */
+  /* Bands (header, footer, hero) use the inverse focus ring and lime link hover. */
   .on-inverse {
     --color-focus: var(--color-focus-inverse);
     background-color: var(--color-inverse);

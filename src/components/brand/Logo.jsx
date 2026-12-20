@@ -1,12 +1,13 @@
 import { cx } from "../../lib/cx.js";
 
 /**
- * "Waypoint" mark: a path rising through three connected nodes to an amber destination.
- * Discovery (the path), connection (the nodes), growth (it rises), opportunity (amber point).
+ * "Waypoint" mark: a path rising through three connected nodes to a destination.
+ * Discovery (the path), connection (the nodes), growth (it rises), opportunity (the point).
+ * Brand 3: the whole mark is lime; the destination is soft lime.
  * Colours come from tokens through currentColor / CSS variables.
  */
-export function LogoMark({ className, inverse = false, title }) {
-  const ink = inverse ? "var(--color-ink-inverse)" : "var(--color-ink-strong)";
+export function LogoMark({ className, title }) {
+  const ink = "var(--color-lime)";
   return (
     <svg
       viewBox="0 0 32 32"
@@ -25,14 +26,7 @@ export function LogoMark({ className, inverse = false, title }) {
       />
       <circle cx="5.5" cy="26.5" r="3.25" fill={ink} />
       <circle cx="16" cy="16" r="2.75" fill={ink} />
-      <circle
-        cx="26.5"
-        cy="5.5"
-        r="4.5"
-        fill="var(--color-highlight)"
-        stroke={inverse ? "none" : ink}
-        strokeWidth="1.5"
-      />
+      <circle cx="26.5" cy="5.5" r="4.5" fill="var(--color-lime-soft)" />
     </svg>
   );
 }
@@ -41,7 +35,7 @@ export function LogoMark({ className, inverse = false, title }) {
 export function Logo({ inverse = false, compact = false, className }) {
   return (
     <span className={cx("inline-flex items-center gap-2.5", className)}>
-      <LogoMark inverse={inverse} className="size-9" />
+      <LogoMark className="size-9" />
       <span
         className={cx(
           "font-serif leading-none font-semibold tracking-tight",

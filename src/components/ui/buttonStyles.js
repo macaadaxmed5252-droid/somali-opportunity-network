@@ -10,11 +10,11 @@ const base =
   "disabled:translate-y-0 select-none";
 
 const variants = {
-  // Main action on light backgrounds.
+  // Main action: lime fill, charcoal text.
   primary:
     "bg-action text-on-action shadow-card hover:bg-action-hover hover:text-on-action hover:shadow-lift " +
     "disabled:bg-sunken disabled:text-ink-muted",
-  // Call to action, one per view. Amber fill with forest text (6.5:1).
+  // Call to action, one per view. Lime fill with charcoal text (never white on lime).
   accent:
     "bg-highlight text-on-highlight shadow-card hover:bg-highlight-hover hover:text-on-highlight hover:shadow-glow " +
     "disabled:bg-sunken disabled:text-ink-muted",
@@ -26,7 +26,7 @@ const variants = {
   ghost: "text-ink-strong hover:bg-sunken hover:text-ink-strong disabled:text-ink-muted",
   // Destructive (confirmation dialogs only).
   danger:
-    "bg-danger text-ink-inverse hover:bg-danger-hover hover:text-ink-inverse disabled:bg-sunken disabled:text-ink-muted",
+    "bg-danger text-on-danger hover:bg-danger-hover hover:text-on-danger disabled:bg-sunken disabled:text-ink-muted",
 };
 
 const sizes = {

@@ -1,8 +1,9 @@
 # Design system
 
-Somali Opportunity Network should feel calm, trustworthy and editorial, like a good university
-guide. It should not look like an AI dashboard. Forest and ivory carry the brand. Amber marks
-what matters. A serif voice gives the headings authority.
+Somali Opportunity Network should feel clear, trustworthy and modern. Since 2026-12-20 the
+brand is **Brand 3, "Electric Intelligence"**: a dark charcoal site, cream text, and one neon
+lime that marks every action. Green light and faint circuit lines give the bands depth. A serif
+voice still gives the headings authority.
 
 - **Tokens:** `src/styles/tokens.css` (the single source of truth)
 - **Global element styles:** `src/styles/base.css`
@@ -25,45 +26,53 @@ what matters. A serif voice gives the headings authority.
 
 ## 2. Colour
 
-### Approved brand palette
+### Approved brand palette (Brand 3, "Electric Intelligence")
 
-| Token      | Hex       | Role                                                                        |
-| ---------- | --------- | --------------------------------------------------------------------------- |
-| `forest`   | `#172F29` | Primary: dark bands, primary buttons, headings, focus ring                  |
-| `pine`     | `#244A3D` | Secondary: hovers, raised elements on dark bands, success                   |
-| `amber`    | `#D8A66B` | Accent: call to action fill, logo destination, accent text **on dark only** |
-| `ivory`    | `#F5F0E6` | Page background, text on dark                                               |
-| `charcoal` | `#353C38` | Body text                                                                   |
-| `sage`     | `#A9B9A9` | Decorative lines, secondary text **on dark only**                           |
+| Token        | Value     | Use                                                                    |
+| ------------ | --------- | ---------------------------------------------------------------------- |
+| `charcoal`   | `#111C1F` | Page background, bands; text on lime                                   |
+| `lime`       | `#B3F81E` | Primary action (buttons), logo, links, "Network", active nav item      |
+| `cream`      | `#F4F5F0` | Headings and body text                                                 |
+| `panel`      | `#171E23` | Cards and panels                                                       |
+| `pill`       | `#141F22` | Category pills, sunken wells                                           |
+| `slate`      | `#232E32` | Search bar, card borders, raised elements                              |
+| `lime-soft`  | `#C5F467` | Secondary accent: tags, badges, sparkles; button hover                 |
+| `glow-green` | `#275922` | Centre of the hero glow (**decorative only**)                          |
+| `deep-green` | `#12311F` | Edge of the hero glow, melts into the background (**decorative only**) |
+| `circuit`    | `#2B5E1C` | Circuit lines in the bands (**decorative only**)                       |
+| `grey`       | `#BCBFC0` | Small text: provider, deadline, labels                                 |
+| `gold`       | `#EAD50C` | Scholarship trophy icon (**small icons only**)                         |
+| `gold-dark`  | `#D9B90F` | Trophy handles and base (**small icons only**)                         |
+
+Rules from the brand brief:
+
+- Text on lime is charcoal, never white.
+- Lime (`#B3F81E`) is the first action colour (buttons). Soft lime (`#C5F467`) is the second
+  (tags, badges).
+- The dark greens are decoration only: never a text colour.
+- Gold only on small icons (`svg.lucide-trophy` in `base.css`).
 
 ### Supporting tones (added for accessibility)
 
-The approved palette cannot meet WCAG in some places. Amber on ivory is **1.93:1** and sage on
-ivory is **1.81:1**, so neither can be used for text on light backgrounds. Sage is also too faint
-for input borders (WCAG 1.4.11 needs 3:1). These tones fill the gaps. Each one stays in the
-family of a brand colour.
-
-| Token                                           | Hex                                        | Why it exists                                                 |
-| ----------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| `amber-ink`                                     | `#8A5A1C`                                  | Amber hue usable as text on light (5.19:1 on ivory)           |
-| `sage-ink`                                      | `#5E6F62`                                  | Muted text on light (4.71:1 on ivory)                         |
-| `sage-strong`                                   | `#6F7F73`                                  | Input and checkbox borders (3.73:1 on ivory, 3.99:1 on paper) |
-| `paper`                                         | `#FBF8F2`                                  | Raised surfaces: cards, inputs, dialogs                       |
-| `parchment`                                     | `#EDE6D8`                                  | Sunken surfaces: wells, skeletons, disabled                   |
-| `amber-soft`                                    | `#E2B781`                                  | Accent button hover                                           |
-| `brick` / `brick-deep`                          | `#9B2C2C` / `#7A2222`                      | Error and destructive, and its hover                          |
-| `moss-tint`, `brick-tint`, `amber-tint`, `mist` | `#E2EBE2`, `#F7E1DC`, `#F5E6CC`, `#E4E9E6` | Status backgrounds                                            |
+| Token        | Value     | Why                                                                 |
+| ------------ | --------- | ------------------------------------------------------------------- |
+| `steel`      | `#6B7578` | Input and checkbox borders: 3.56:1 on panels (slate is only 1.25:1) |
+| `lime-tint`  | `#1E2F1E` | Success and selection background                                    |
+| `gold-tint`  | `#2A2A16` | Warning background                                                  |
+| `coral`      | `#FF8A80` | Errors and the danger button (charcoal text on it, 7.6:1)           |
+| `coral-soft` | `#FFA39B` | Danger button hover                                                 |
+| `coral-tint` | `#3A1F22` | Error background                                                    |
 
 ### Semantic tokens (use these in components)
 
-| Group    | Tokens                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| Surfaces | `canvas`, `surface`, `sunken`, `inverse`, `inverse-raised`                                                    |
-| Text     | `ink`, `ink-strong`, `ink-muted`, `ink-accent`, `ink-inverse`, `ink-inverse-muted`, `ink-inverse-accent`      |
-| Lines    | `line` (decorative), `line-strong` (controls)                                                                 |
-| Actions  | `action`, `action-hover`, `on-action`, `highlight`, `highlight-hover`, `on-highlight`                         |
-| Focus    | `focus`, `focus-inverse`                                                                                      |
-| Status   | `success`/`success-tint`, `danger`/`danger-tint`/`danger-hover`, `warning`/`warning-tint`, `info`/`info-tint` |
+| Group    | Tokens                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces | `canvas`, `surface`, `sunken`, `inverse`, `inverse-raised`                                                                |
+| Text     | `ink`, `ink-strong`, `ink-muted`, `ink-accent`, `ink-inverse`, `ink-inverse-muted`, `ink-inverse-accent`                  |
+| Lines    | `line` (decorative), `line-strong` (controls)                                                                             |
+| Actions  | `action`, `action-hover`, `on-action`, `highlight`, `highlight-hover`, `on-highlight`, `tag`                              |
+| Focus    | `focus`, `focus-inverse`                                                                                                  |
+| Status   | `success`/`success-tint`, `danger`/`on-danger`/`danger-tint`/`danger-hover`, `warning`/`warning-tint`, `info`/`info-tint` |
 
 Tailwind utilities follow the names: `bg-canvas`, `text-ink-muted`, `border-line-strong`, and
 so on. Tailwind's default palette is reset (`--color-*: initial`), so `bg-blue-500` produces
@@ -71,22 +80,21 @@ nothing. The token check reports it.
 
 ### Contrast (verified by `npm run check:contrast`)
 
-All **42** pairs used by the system pass. Some of them:
+All 54 text and control pairs pass WCAG AA. The main ones:
 
-| Pair                                          | Ratio        | Need |
-| --------------------------------------------- | ------------ | ---- |
-| ink on canvas                                 | 9.97         | 4.5  |
-| ink-muted on canvas / surface                 | 4.71 / 5.05  | 4.5  |
-| ink-accent on canvas                          | 5.19         | 4.5  |
-| ivory on forest (primary button, dark band)   | 12.53        | 4.5  |
-| forest on amber (accent button)               | 6.50         | 4.5  |
-| amber on forest (accent text on dark band)    | 6.50         | 4.5  |
-| sage on forest (secondary text on dark band)  | 6.91         | 4.5  |
-| warning text on warning tint                  | 4.80         | 4.5  |
-| line-strong on surface (input border)         | 3.99         | 3.0  |
-| focus ring: forest on ivory / amber on forest | 12.53 / 6.50 | 3.0  |
+| Pair                                       | Ratio | Min |
+| ------------------------------------------ | ----- | --- |
+| cream on charcoal (body text)              | 15.84 | 4.5 |
+| grey on panel (small text in cards)        | 9.11  | 4.5 |
+| charcoal on lime (primary button)          | 13.53 | 4.5 |
+| lime on charcoal (links, accent text)      | 13.53 | 4.5 |
+| soft lime on pill (tags)                   | 13.22 | 4.5 |
+| coral on panel (field error)               | 7.38  | 4.5 |
+| steel on panel (input border)              | 3.56  | 3.0 |
+| focus ring: lime on charcoal (2 px offset) | 13.53 | 3.0 |
 
-**Never use:** amber for text on light (1.93), or sage for text or control borders on light (1.81).
+**Never use:** slate for text or control borders (1.25:1 on charcoal), or the dark greens for
+text (2.1 to 2.3:1).
 
 ## 3. Typography
 
@@ -113,7 +121,7 @@ Scale (rem, follows the visitor's browser font size):
 | `text-sm`   | 14   | Metadata, labels, hints       |
 | `text-xs`   | 12   | Badges, fine print only       |
 
-Headings (`h1`–`h4`) get serif, forest, weight 600, tight tracking and balanced wrapping
+Headings (`h1`–`h4`) get serif, cream, weight 600, tight tracking and balanced wrapping
 automatically. Keep body text under `max-w-prose` (40 rem) for comfortable reading.
 
 ## 4. Space, size, shape
@@ -126,12 +134,12 @@ automatically. Keep body text under `max-w-prose` (40 rem) for comfortable readi
   `rounded-xl` 16 (cards, alerts, panels), `rounded-2xl` 24 (hero panels, dialogs),
   `rounded-full` (badges, pills, dots).
 - **Borders:** 1 px. Alerts add a 4 px leading edge.
-- **Shadows** (all tinted with forest or amber): `shadow-raised` (inputs, secondary buttons),
+- **Shadows** (black on the dark page; the glow is lime): `shadow-raised` (inputs, secondary buttons),
   `shadow-card` (every card at rest), `shadow-lift` (a card on hover, the filter panel),
-  `shadow-float` (glass panels on dark bands), `shadow-glow` (amber: focused search field,
+  `shadow-float` (glass panels on dark bands), `shadow-glow` (lime: focused search field,
   accent button on hover), `shadow-overlay` (dialogs).
-- **Translucent brand colours** (`amber-glow`, `amber-haze`, `pine-glow`, `sage-haze`,
-  `sage-hairline`, `glass`, `glass-light`): decoration only (glows, glass, hairlines on dark
+- **Translucent brand colours** (`lime-glow`, `lime-haze`, `lime-line`, `green-glow`, `grey-haze`,
+  `hairline`, `glass`, `glass-light`, `cream-sheen`, `cream-line`, `shade`): decoration only (glows, glass, hairlines on dark
   bands), never a text colour, so contrast is always measured on solid tokens.
 
 ## 4a. Depth and motion (redesign before T16)
@@ -139,35 +147,35 @@ automatically. Keep body text under `max-w-prose` (40 rem) for comfortable readi
 All in `src/styles/effects.css`, built from tokens, CSS only (no WebGL library: the first view
 stays small on slow connections).
 
-| Class                         | What it does                                                                                             |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `surface-hero`                | Dark forest band with pine light, a faint grid and a slow amber aurora. Every page header and the footer |
-| `glass`                       | Frosted pine panel with a sage hairline, on dark bands                                                   |
-| `eyebrow`                     | Small uppercase pill with an amber dot                                                                   |
-| `card-3d`                     | Lifts 6 px and tilts 2° towards the visitor on hover or focus, with `shadow-lift`                        |
-| `tile-3d`                     | Pine-to-forest icon block with a lit top edge; turns in 3D when its card is hovered                      |
-| `brand-stripe`                | 3 px forest → pine → amber stripe along a card's top                                                     |
-| `scene-3d`                    | Perspective for a 3D scene (home hero console, call-to-action rings)                                     |
-| `numeral-3d`                  | Layered 404 numerals                                                                                     |
-| `rise`, `rise-fade`, `reveal` | Entrances: on load (`rise`), and as a section scrolls into view (`reveal`, scroll-driven, CSS only)      |
+| Class                         | What it does                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `surface-hero`                | Charcoal band lit by a green glow (glow-green to deep-green), with faint circuit lines. Every page header and the footer |
+| `glass`                       | Frosted slate panel with a grey hairline, on dark bands                                                                  |
+| `eyebrow`                     | Small uppercase pill with a lime dot                                                                                     |
+| `card-3d`                     | Lifts 6 px and tilts 2° towards the visitor on hover or focus, with `shadow-lift`                                        |
+| `tile-3d`                     | Slate-to-panel icon block with a lit top edge; turns in 3D when its card is hovered                                      |
+| `brand-stripe`                | 3 px panel → slate → lime stripe along a card's top                                                                      |
+| `scene-3d`                    | Perspective for a 3D scene (home hero console, call-to-action rings)                                                     |
+| `numeral-3d`                  | Layered 404 numerals                                                                                                     |
+| `rise`, `rise-fade`, `reveal` | Entrances: on load (`rise`), and as a section scrolls into view (`reveal`, scroll-driven, CSS only)                      |
 
 Showcase pieces (`src/styles/showcase.css`, same rules):
 
-| Class                                                                                                                                                     | What it does                                                                                                                                                                                                                                                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `stage`, `float-chip`, `deck-*`, `chat-*`, `flow-*`, `agent-*`, `orbit-*`, `scene-tilt`, `header-fact`                                                    | Hero and header scenes (components/illustrations/ProductScenes.jsx), fed by live records: home record deck that cycles front to back, Assistant conversation, How it works zig-zag flow with flowing amber lines and depth, About category orbit around the mark; drifting chips; key-point pills under page leads |
-| `status-meter`, `status-table`, `part-card`, `part-num`, `part-icon`, `check-flow`, `check-step`, `check-num`, `check-body`, `legend-panel`, `legend-row` | How it works body: status summary and card-row table, four parts on a dark band with outlined numerals, check steps on a rail, eligibility legend on a paper panel                                                                                                                                                 |
-| `use-steps`, `use-mark`, `chat-shell`, `chat-status`, `chat-setup`, `chat-stage`, `know`, `know-grid`, `know-col`, `know-title`, `know-facts`             | Assistant page, chat first: three steps that follow the assistant state (current amber, done green), one card with a quiet status row and the runtime, the privacy line, then "Good to know" in plain columns                                                                                                      |
-| `footer-*`                                                                                                                                                | Site footer: principle pillars with icons, icon links with a sliding arrow, smooth back-to-top button                                                                                                                                                                                                              |
-| `feature-*`                                                                                                                                               | Featured opportunities (`OpportunityFeatureCard`): dark cover with index numeral, labelled facts                                                                                                                                                                                                                   |
-| `pipeline-*`                                                                                                                                              | Home agent steps: a hairline rail with one travelling light; each node lights up as it passes                                                                                                                                                                                                                      |
-| `header-art`, `art-*`, `stop-*`                                                                                                                           | Page-header illustrations (`components/illustrations/HeaderArt.jsx`), SVG in tokens, tilt with the pointer                                                                                                                                                                                                         |
-| `story-*`                                                                                                                                                 | About page: connected vertical flowchart, cards alternating left and right of a central rail                                                                                                                                                                                                                       |
+| Class                                                                                                                                                     | What it does                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage`, `float-chip`, `deck-*`, `chat-*`, `flow-*`, `agent-*`, `orbit-*`, `scene-tilt`, `header-fact`                                                    | Hero and header scenes (components/illustrations/ProductScenes.jsx), fed by live records: home record deck that cycles front to back, Assistant conversation, How it works zig-zag flow with flowing lime lines and depth, About category orbit around the mark; drifting chips; key-point pills under page leads |
+| `status-meter`, `status-table`, `part-card`, `part-num`, `part-icon`, `check-flow`, `check-step`, `check-num`, `check-body`, `legend-panel`, `legend-row` | How it works body: status summary and card-row table, four parts on a dark band with outlined numerals, check steps on a rail, eligibility legend on a paper panel                                                                                                                                                |
+| `use-steps`, `use-mark`, `chat-shell`, `chat-status`, `chat-setup`, `chat-stage`, `know`, `know-grid`, `know-col`, `know-title`, `know-facts`             | Assistant page, chat first: three steps that follow the assistant state (current lime, done soft lime), one card with a quiet status row and the runtime, the privacy line, then "Good to know" in plain columns                                                                                                  |
+| `footer-*`                                                                                                                                                | Site footer: principle pillars with icons, icon links with a sliding arrow, smooth back-to-top button                                                                                                                                                                                                             |
+| `feature-*`                                                                                                                                               | Featured opportunities (`OpportunityFeatureCard`): dark cover with index numeral, labelled facts                                                                                                                                                                                                                  |
+| `pipeline-*`                                                                                                                                              | Home agent steps: a hairline rail with one travelling light; each node lights up as it passes                                                                                                                                                                                                                     |
+| `header-art`, `art-*`, `stop-*`                                                                                                                           | Page-header illustrations (`components/illustrations/HeaderArt.jsx`), SVG in tokens, tilt with the pointer                                                                                                                                                                                                        |
+| `story-*`                                                                                                                                                 | About page: connected vertical flowchart, cards alternating left and right of a central rail                                                                                                                                                                                                                      |
 
 Rules: text never animates its opacity (it is readable in every frame and contrast checks see
 the final colours); only decorative layers fade. Pointer and scroll effects exist only under
 `prefers-reduced-motion: no-preference` and on fine pointers; `base.css` stops the rest for
-visitors who ask for reduced motion. The sticky header is solid forest, so its text keeps full
+visitors who ask for reduced motion. The sticky header is solid charcoal, so its text keeps full
 contrast over whatever scrolls under it. Class names avoid Tailwind colour prefixes (`bg-`,
 `text-`, `accent-`, …) so `check:tokens` does not read them as colours.
 
@@ -201,42 +209,44 @@ contrast over whatever scrolls under it. Class names avoid Tailwind colour prefi
 
 ### States
 
-| State    | How                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------- |
-| Loading  | `Spinner` with a label, and `Skeleton` blocks. `Button loading`                                                      |
-| Empty    | `EmptyState`                                                                                                         |
-| Disabled | Native `disabled`: sunken fill, muted text, not-allowed cursor                                                       |
-| Success  | `Alert tone="success"`, `Badge tone="success"`                                                                       |
-| Error    | `Alert tone="error"` (announced), field `error` prop, `Badge tone="danger"`                                          |
-| Focus    | One global `:focus-visible` style: 2 px forest outline, offset 2. On dark bands (`.on-inverse`) it switches to amber |
+| State    | How                                                                              |
+| -------- | -------------------------------------------------------------------------------- |
+| Loading  | `Spinner` with a label, and `Skeleton` blocks. `Button loading`                  |
+| Empty    | `EmptyState`                                                                     |
+| Disabled | Native `disabled`: sunken fill, muted text, not-allowed cursor                   |
+| Success  | `Alert tone="success"`, `Badge tone="success"`                                   |
+| Error    | `Alert tone="error"` (announced), field `error` prop, `Badge tone="danger"`      |
+| Focus    | One global `:focus-visible` style: 2 px lime outline, offset 2, on every surface |
 
 ## 7. Logo: Waypoint
 
-A path rises from a starting node, through a connecting node, to an amber destination:
+A path rises from a starting node, through a connecting node, to a destination. The mark is lime and the destination soft lime:
 
 - **discovery:** the path
 - **connection:** the linked nodes, a nod to the agent network
 - **growth:** the path climbs
-- **opportunity:** the amber point
+- **opportunity:** the destination point
 
 It is drawn on a 32 px grid with round caps. It uses no flags or national symbols, and copies no
 existing mark.
 
 | Asset                                | Use                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------- |
-| `public/favicon.svg`                 | Browser tab: mark on a forest rounded square                                    |
-| `public/brand/logo-mark.svg`         | Mark for light backgrounds (amber node with forest outline)                     |
-| `public/brand/logo-mark-inverse.svg` | Mark for dark backgrounds                                                       |
+| `public/favicon.svg`                 | Browser tab: lime mark on a charcoal rounded square                             |
+| `public/brand/logo-mark.svg`         | Mark for light backgrounds (charcoal path, lime node)                           |
+| `public/brand/logo-mark-inverse.svg` | Mark for dark backgrounds (lime)                                                |
 | `Logo` component                     | Header and footer: mark + serif wordmark "Somali Opportunity" + "NETWORK" label |
 
 Evidence: `docs/screenshots/t2-logo-sheet.png` (16, 32, 64 and 128 px, light and dark). A
 raster social image is planned for T16.
 
-## 8. Dark mode (prepared, not built)
+## 8. Dark site (Brand 3)
 
-Only the semantic layer changes. A dark theme will redefine `--color-canvas`, `--color-ink`
-and the other semantic tokens under `[data-theme="dark"]`. Components need no change, because
-they use semantic tokens. `@theme static` makes sure every variable is emitted.
+The site is dark by design since Brand 3: the semantic layer points at the dark brand colours,
+and `base.css` sets `color-scheme: dark` so native controls and scrollbars follow. Components
+did not change, because they use semantic tokens. The official runtime's chat ships light
+colours and white text on its primary colour; `src/styles/assistant.css` ("dark runtime")
+overrides them from the page, without editing `public/runtime/`.
 
 ## 9. Extending the system
 

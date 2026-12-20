@@ -329,7 +329,7 @@ export function CoverageScene() {
       <Glow />
       <span className="orbit-line" />
       <span className="orbit-core">
-        <LogoMark inverse className="size-14" />
+        <LogoMark className="size-14" />
       </span>
       {CATEGORIES.map((category, i) => {
         const Icon = CATEGORY_ICONS[category.id];

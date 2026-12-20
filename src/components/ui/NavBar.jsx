@@ -16,7 +16,7 @@ const linkClass =
   "relative block rounded-full px-4 py-2 text-[0.95rem] font-medium no-underline text-ink-inverse " +
   "transition-colors duration-(--duration-base) hover:bg-inverse-raised hover:text-ink-inverse " +
   "aria-[current=page]:bg-inverse-raised aria-[current=page]:text-ink-inverse-accent " +
-  "aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-sage-hairline)]";
+  "aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-hairline)]";
 
 /**
  * Site header on the dark brand band.
@@ -35,7 +35,7 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
   ));
 
   return (
-    <header className="on-inverse header-veil sticky top-0 z-40 border-b border-sage-hairline">
+    <header className="on-inverse header-veil sticky top-0 z-40 border-b border-hairline">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-highlight focus:px-4 focus:py-2 focus:text-on-highlight"
@@ -56,13 +56,13 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
           ),
         })}
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1 rounded-full border border-sage-hairline p-1">{items}</ul>
+          <ul className="flex items-center gap-1 rounded-full border border-hairline p-1">{items}</ul>
         </nav>
         <div className="flex items-center gap-2">
           {action}
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-sage-hairline text-ink-inverse hover:bg-inverse-raised md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-hairline text-ink-inverse hover:bg-inverse-raised md:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             onClick={() => setOpen((v) => !v)}
@@ -79,7 +79,7 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
       <nav
         id={menuId}
         aria-label="Main"
-        className={cx("rise border-t border-sage-hairline px-4 pb-4 md:hidden", !open && "hidden")}
+        className={cx("rise border-t border-hairline px-4 pb-4 md:hidden", !open && "hidden")}
       >
         <ul className="flex flex-col gap-1 pt-3">{items}</ul>
       </nav>

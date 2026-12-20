@@ -1,13 +1,17 @@
 /* The official runtime's assistant (public/runtime/ui.js), styled with the site's tokens.
    Adapted from the agentify-website skill's templates/assistant.css. The runtime reads the
-   --ns-* variables. White or ivory text sits on --ns-primary and --ns-accent, so both stay
-   dark (forest and pine: 13.7:1 and 9.4:1 with ivory). */
+   --ns-* variables. Brand 3: --ns-primary is lime, and the runtime writes white text on it, so
+   every rule below that puts text on the primary switches that text to charcoal (13.5:1). The
+   runtime ships light colours for its own panels; the "dark runtime" block turns them dark. */
 #agent-app {
   --ns-font: var(--font-sans);
   --ns-bg: var(--color-surface);
   --ns-fg: var(--color-ink);
-  --ns-primary: var(--color-forest);
-  --ns-accent: var(--color-pine);
+  --ns-primary: var(--color-lime);
+  --ns-accent: var(--color-slate);
+  --ns-user-bg: var(--color-lime);
+  --ns-user-fg: var(--color-charcoal);
+  --ns-header-fg: var(--color-ink-strong);
   --ns-border: var(--color-line-strong);
   --ns-panelbg: var(--color-surface);
   --ns-msgbg: var(--color-sunken);
@@ -67,9 +71,9 @@
   background: transparent;
 }
 #agent-app .ns-consent {
-  background: var(--color-amber-tint);
+  background: var(--color-lime-tint);
 }
-/* On the amber tint, the muted ink and the runtime's own amber are under 4.5:1 (T14, QA-04). */
+/* On the consent tint, the runtime's own muted grey and amber are under 4.5:1 (T14, QA-04). */
 #agent-app .ns-consent-sub,
 #agent-app .ns-consent-req {
   color: var(--color-ink);
@@ -81,9 +85,9 @@
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status {
   display: none;
 }
-/* The runtime's own amber for its setup warning is under 4.5:1 on the site's ivory. */
+/* The runtime's own amber for its setup warning is replaced by the brand's accent text. */
 #agent-app .ns-hint.warn {
-  color: var(--color-amber-ink);
+  color: var(--color-lime);
 }
 #agent-app .ns-msg {
   overflow-wrap: break-word;
@@ -142,7 +146,9 @@ body > dialog button {
 }
 #agent-app .ns-msg.user {
   border-bottom-right-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--color-pine), var(--color-forest));
+  background: var(--color-lime);
+  color: var(--color-charcoal);
+  font-weight: 500;
 }
 #agent-app .ns-msg.bot {
   border: 1px solid var(--color-line);
@@ -191,7 +197,7 @@ body > dialog button {
   background-color: var(--color-canvas);
 }
 #agent-app .ns-anode:hover {
-  border-color: var(--color-amber-line);
+  border-color: var(--color-lime-line);
 }
 #agent-app [data-ns-slot="settings"] {
   margin-top: 1rem;
@@ -206,4 +212,94 @@ body > dialog button {
   padding: 0.8rem 1rem;
   font-weight: 600;
   color: var(--color-ink-strong);
+}
+
+/* ------------------------------------------------------------------ dark runtime (Brand 3) */
+
+/* Text on the lime primary: charcoal, never the runtime's white. */
+#agent-app
+  :is(
+    .ns-consent-actions button:not(.ghost),
+    .ns-linker-form button,
+    .ns-w-btn,
+    .ns-inputbar button,
+    .ns-node.active,
+    .ns-settings-body button
+  ) {
+  color: var(--color-charcoal);
+  font-weight: 600;
+}
+#agent-app :is(.ns-inputbar button, .ns-w-btn, .ns-settings-body button):hover {
+  background-color: var(--color-lime-soft);
+}
+
+/* Fields the runtime leaves to the browser's white default. */
+#agent-app :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+#agent-app :is(input, textarea)::placeholder {
+  color: var(--color-ink-muted);
+}
+
+/* The runtime's light panels, rows and badges, on dark surfaces. */
+#agent-app :is(.ns-widget, .ns-linker, .ns-tbox, .ns-row pre),
+body .ns-modal-card {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+#agent-app :is(.ns-w-choice, .ns-mact, .ns-row),
+body .ns-modal-card pre,
+body .ns-modal-card .ns-mact {
+  background-color: var(--color-sunken);
+  color: var(--color-ink);
+}
+#agent-app .ns-w-choice:hover:not(:disabled) {
+  background-color: var(--color-surface);
+}
+#agent-app .ns-tbox.active {
+  background-color: var(--color-lime-tint);
+}
+#agent-app :is(.ns-anode .ns-adot, .ns-tbox .ns-tdot) {
+  background-color: var(--color-line-strong);
+}
+#agent-app .ns-anode.done .ns-adot {
+  background-color: var(--color-lime-soft);
+}
+#agent-app .ns-consent {
+  border-color: var(--color-lime-line);
+}
+#agent-app .ns-consent-done {
+  color: var(--color-success);
+}
+#agent-app .ns-node.origin {
+  background-color: var(--color-gold-tint);
+  border-color: var(--color-line-strong);
+}
+#agent-app .ns-devtoggle.on {
+  background-color: var(--color-slate);
+  border-color: var(--color-slate);
+  color: var(--color-ink-strong);
+}
+#agent-app .ns-pill {
+  background-color: var(--color-slate);
+  color: var(--color-ink);
+}
+#agent-app .ns-llmbadge {
+  background-color: var(--color-sunken);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+#agent-app .ns-llmbadge.real {
+  background-color: var(--color-success-tint);
+  color: var(--color-success);
+}
+#agent-app .ns-llmbadge.error {
+  background-color: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+body .ns-modal-close {
+  color: var(--color-ink-muted);
 }
