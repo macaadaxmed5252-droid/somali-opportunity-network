@@ -51,6 +51,19 @@
   --color-coral-soft: #ffa39b; /* danger hover */
   --color-coral-tint: #3a1f22; /* error background */
 
+  /* 1b-light. Supports for the light theme (visitor's choice, [data-theme="light"] below). */
+  --color-snow: #fcfdfa; /* light: raised surface (cards, inputs) */
+  --color-mist: #e8ebe3; /* light: sunken surface, pills */
+  --color-rule: #d5dad2; /* light: decorative dividers and card edges */
+  --color-fog-ink: #4f5a5d; /* light: muted text (5.9:1 on mist) */
+  --color-lime-ink: #3f6b00; /* light: lime hue dark enough for text (5.8:1 on cream) */
+  --color-lime-wash: #ecf6d2; /* light: success / tag background */
+  --color-gold-wash: #f6f0c4; /* light: warning background */
+  --color-ruby: #b3261e; /* light: error text and danger fill */
+  --color-ruby-deep: #8c1d18; /* light: danger hover */
+  --color-ruby-wash: #fbe3e1; /* light: error background */
+  --color-frost: #e3e9ea; /* light: information background */
+
   /* 1c. Depth and light: the brand colours with transparency, for glows, glass panels and
      hairlines. Decorative only: never a text colour. */
   --color-lime-glow: rgb(179 248 30 / 0.28);
@@ -174,4 +187,43 @@
   --duration-base: 200ms;
   --duration-slow: 600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* entrances: fast start, soft landing */
+}
+
+/*
+ * Light theme: the visitor's choice (header toggle, stored in this browser). Only the semantic
+ * layer changes. The bands (header, page headers, footer, hero scenes) stay charcoal in both
+ * themes, so the inverse tokens are not redefined. Contrast for these values is checked by
+ * npm run check:contrast as a second pass.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: var(--color-cream);
+  --color-surface: var(--color-snow);
+  --color-sunken: var(--color-mist);
+
+  --color-ink: var(--color-charcoal);
+  --color-ink-strong: var(--color-charcoal);
+  --color-ink-muted: var(--color-fog-ink);
+  --color-ink-accent: var(--color-lime-ink);
+
+  --color-line: var(--color-rule);
+  --color-line-strong: var(--color-steel);
+
+  --color-action: var(--color-charcoal); /* links and primary buttons: lime text would vanish */
+  --color-action-hover: var(--color-slate);
+  --color-on-action: var(--color-cream);
+  --color-tag: var(--color-lime-ink);
+
+  --color-focus: var(--color-charcoal);
+
+  --color-success: var(--color-lime-ink);
+  --color-success-tint: var(--color-lime-wash);
+  --color-danger: var(--color-ruby);
+  --color-on-danger: var(--color-cream);
+  --color-danger-tint: var(--color-ruby-wash);
+  --color-danger-hover: var(--color-ruby-deep);
+  --color-warning: var(--color-lime-ink);
+  --color-warning-tint: var(--color-gold-wash);
+  --color-info: var(--color-charcoal);
+  --color-info-tint: var(--color-frost);
 }

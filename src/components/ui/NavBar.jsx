@@ -13,7 +13,7 @@ function anchor({ to, className, onClick, children, current }) {
 }
 
 const linkClass =
-  "relative block rounded-full px-4 py-2 text-[0.95rem] font-medium no-underline text-ink-inverse " +
+  "relative block rounded-full px-4 py-2 text-[0.95rem] font-medium no-underline text-ink-inverse whitespace-nowrap " +
   "transition-colors duration-(--duration-base) hover:bg-inverse-raised hover:text-ink-inverse " +
   "aria-[current=page]:bg-inverse-raised aria-[current=page]:text-ink-inverse-accent " +
   "aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-hairline)]";
@@ -23,7 +23,7 @@ const linkClass =
  * - `links`: [{ to, label, end?, current? }]
  * - `renderLink({ to, end, className, onClick, children, current })`: returns the link element.
  *   The app passes router links; the default is a plain <a>.
- * Below md the links collapse behind a disclosure button (aria-expanded / aria-controls); the
+ * Below lg the links collapse behind a disclosure button (aria-expanded / aria-controls); the
  * menu closes after a link is chosen.
  */
 export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }) {
@@ -55,14 +55,14 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
             </>
           ),
         })}
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1 rounded-full border border-hairline p-1">{items}</ul>
         </nav>
         <div className="flex items-center gap-2">
           {action}
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-hairline text-ink-inverse hover:bg-inverse-raised md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-hairline text-ink-inverse hover:bg-inverse-raised lg:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             onClick={() => setOpen((v) => !v)}
@@ -79,7 +79,7 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
       <nav
         id={menuId}
         aria-label="Main"
-        className={cx("rise border-t border-hairline px-4 pb-4 md:hidden", !open && "hidden")}
+        className={cx("rise border-t border-hairline px-4 pb-4 lg:hidden", !open && "hidden")}
       >
         <ul className="flex flex-col gap-1 pt-3">{items}</ul>
       </nav>

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Checks WCAG 2.x contrast for every foreground/background pair the design system uses.
+// Checks WCAG 2.x contrast for every foreground/background pair the design system uses, in
+// both themes: dark (the default, @theme) and light (the :root[data-theme="light"] block, whose
+// values replace the semantic tokens they name).
 // Colours are read from src/styles/tokens.css (aliases such as var(--color-ivory) are
 // resolved), so changing a token re-checks every pair that depends on it.
 //
@@ -15,8 +17,17 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const css = readFileSync(join(ROOT, "src", "styles", "tokens.css"), "utf8");
 
-const raw = {};
-for (const m of css.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)) raw[m[1]] = m[2].trim();
+const LIGHT_BLOCK = /:root\[data-theme="light"\]\s*\{([^}]*)\}/;
+const tokens = (text) =>
+  Object.fromEntries([...text.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const dark = tokens(css.replace(LIGHT_BLOCK, ""));
+const lightBlock = css.match(LIGHT_BLOCK);
+if (!lightBlock) throw new Error('tokens.css has no :root[data-theme="light"] block');
+const themes = [
+  ["dark", dark],
+  ["light", { ...dark, ...tokens(lightBlock[1]) }],
+];
+let raw = dark;
 
 function resolve(name, seen = new Set()) {
   if (seen.has(name)) throw new Error(`Alias cycle at --color-${name}`);
@@ -43,6 +54,9 @@ function ratio(a, b) {
 }
 
 const TEXT = 4.5;
+// Pairs that only occur inside a band (.on-inverse). Bands stay dark in both themes: base.css
+// gives them the dark values of the semantic tokens, so these pairs are measured with those.
+const BAND = "band";
 const LARGE_OR_UI = 3;
 
 // [foreground, background, minimum, where it is used]
@@ -83,7 +97,7 @@ const pairs = [
   ["on-danger", "danger-hover", TEXT, "danger button hover"],
   ["tag", "sunken", TEXT, "tags and badges on pills"],
   ["tag", "surface", TEXT, "tags and badges on cards"],
-  ["ink-accent", "inverse-raised", TEXT, "lime text on slate (search bar, raised items)"],
+  ["ink-accent", "inverse-raised", TEXT, "lime text on slate (search bar, raised items)", BAND],
   ["ink-muted", "sunken", TEXT, "small text on category pills"],
   // Status
   ["success", "success-tint", TEXT, "success badge/alert title"],
@@ -105,22 +119,27 @@ const pairs = [
   ["focus", "surface", LARGE_OR_UI, "focus ring in cards/dialogs"],
   ["focus-inverse", "inverse", LARGE_OR_UI, "focus ring on dark band"],
   // The ring has a 2px outline-offset, so around a lime button it sits on the page, not the button.
-  ["focus", "inverse", LARGE_OR_UI, "focus ring around accent button (2px offset, on the band)"],
+  ["focus", "inverse", LARGE_OR_UI, "focus ring around accent button (2px offset, on the band)", BAND],
   ["line-strong", "sunken", LARGE_OR_UI, "control border on a pill"],
 ];
 
 let failed = 0;
-console.log("ratio  min  result  foreground → background  (use)");
-for (const [fg, bg, min, use] of pairs) {
-  const r = ratio(resolve(fg), resolve(bg));
-  const ok = r >= min;
-  if (!ok) failed++;
-  console.log(
-    `${r.toFixed(2).padStart(5)}  ${min.toFixed(1)}  ${ok ? "pass" : "FAIL"}    ${fg} (${resolve(fg)}) → ${bg} (${resolve(bg)})  (${use})`,
-  );
+for (const [theme, values] of themes) {
+  raw = values;
+  console.log(`\n${theme} theme\nratio  min  result  foreground → background  (use)`);
+  for (const [fg, bg, min, use, where] of pairs) {
+    raw = where === BAND ? dark : values;
+    const r = ratio(resolve(fg), resolve(bg));
+    const ok = r >= min;
+    if (!ok) failed++;
+    console.log(
+      `${r.toFixed(2).padStart(5)}  ${min.toFixed(1)}  ${ok ? "pass" : "FAIL"}    ${fg} (${resolve(fg)}) → ${bg} (${resolve(bg)})  (${use})`,
+    );
+  }
 }
 
-// Documented exclusions: pairs the design system must never use for text.
+// Documented exclusions (dark theme): pairs the design system must never use for text.
+raw = dark;
 const forbidden = [
   ["on-action", "canvas", "charcoal on charcoal: text on lime fills only"],
   [
@@ -137,5 +156,9 @@ for (const [fg, bg, note] of forbidden) {
   );
 }
 
-console.log(failed ? `\nFAILED: ${failed} of ${pairs.length} pairs` : `\nOK: all ${pairs.length} pairs pass`);
+console.log(
+  failed
+    ? `\nFAILED: ${failed} of ${pairs.length * themes.length} pairs`
+    : `\nOK: all ${pairs.length} pairs pass in both themes (${pairs.length * themes.length} checks)`,
+);
 process.exit(failed ? 1 : 0);

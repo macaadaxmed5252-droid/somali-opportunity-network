@@ -81,9 +81,16 @@
     pointer-events: none;
   }
 
-  /* Quiet bands between light sections. */
+  /* Theme toggle: the new icon turns in as the theme changes (decorative; no text moves). */
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle-icon {
+      animation: theme-turn var(--duration-slow) var(--ease-out);
+    }
+  }
+
+  /* Quiet bands between sections. */
   .surface-band {
-    background-color: var(--color-pill);
+    background-color: var(--color-sunken);
     background-image: radial-gradient(48rem 20rem at 50% 0%, var(--color-lime-haze), transparent 70%);
     border-block: 1px solid var(--color-hairline);
   }
@@ -344,5 +351,14 @@ dialog::backdrop {
   }
   to {
     transform: none;
+  }
+}
+
+@keyframes theme-turn {
+  from {
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    transform: rotate(0deg) scale(1);
   }
 }

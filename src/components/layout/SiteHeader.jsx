@@ -1,6 +1,7 @@
 import { NavLink, useMatches } from "react-router";
 import { MAIN_NAV } from "../../config/site.js";
 import { NavBar } from "../ui";
+import { ThemeToggle } from "./ThemeToggle.jsx";
 
 // Connects the design-system NavBar to the router: NavLink sets aria-current="page" on the
 // active link, and navigation happens without a full page reload. On the not-found page no
@@ -18,5 +19,5 @@ export function SiteHeader() {
       {children}
     </NavLink>
   );
-  return <NavBar links={MAIN_NAV} renderLink={renderLink} />;
+  return <NavBar links={MAIN_NAV} renderLink={renderLink} action={<ThemeToggle />} />;
 }

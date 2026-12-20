@@ -240,7 +240,23 @@ existing mark.
 Evidence: `docs/screenshots/t2-logo-sheet.png` (16, 32, 64 and 128 px, light and dark). A
 raster social image is planned for T16.
 
-## 8. Dark site (Brand 3)
+## 8. Themes: dark (default) and light
+
+A sun/moon button in the header (`components/layout/ThemeToggle.jsx`, a toggle button named
+"Light theme" with `aria-pressed`) switches themes. The choice is kept in this browser only
+(`localStorage` key `son:theme:v1`, `src/services/themePreference.js`, synced across tabs);
+`public/theme-init.js` applies it before the first paint, so there is no dark flash.
+
+- **Dark** (default): the values in `@theme`.
+- **Light**: `:root[data-theme="light"]` in `tokens.css` redefines only the semantic layer
+  (cream page, snow cards, charcoal text, `lime-ink` `#3F6B00` for accent text, charcoal
+  links and primary buttons; lime stays the call-to-action fill).
+- **Bands stay dark** in both themes: `base.css` gives everything inside `.on-inverse` the
+  dark semantic values, so header, page headers, hero scenes and footer look the same.
+- `npm run check:contrast` checks every pair in both themes; `check:a11y <url> --light`
+  runs the browser checks on the light theme.
+
+### Dark site details
 
 The site is dark by design since Brand 3: the semantic layer points at the dark brand colours,
 and `base.css` sets `color-scheme: dark` so native controls and scrollbars follow. Components
