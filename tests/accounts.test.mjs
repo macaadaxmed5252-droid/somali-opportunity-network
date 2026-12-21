@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { handleApi, hashToken, LIMITS, OAUTH_COOKIE, SESSION_COOKIE } from "../server/accounts.js";
+import { handleApi, hashToken, LIMITS, MAX_BODY_BYTES, OAUTH_COOKIE, SESSION_COOKIE } from "../server/accounts.js";
 
 const ORIGIN = "https://son.example";
 const NOW = Date.parse("2026-12-19T12:00:00Z");
@@ -252,7 +252,7 @@ test("data writes refuse anything the browser rules would refuse", async () => {
     assert.equal(res.status, 400, JSON.stringify(body));
   }
   assert.equal((await api("PUT", "/api/me/data", { cookie, body: "{nope" })).status, 400);
-  assert.equal((await api("PUT", "/api/me/data", { cookie, body: "x".repeat(17000) })).status, 413);
+  assert.equal((await api("PUT", "/api/me/data", { cookie, body: "x".repeat(MAX_BODY_BYTES + 1) })).status, 413);
   assert.equal((await api("PUT", "/api/me/data", { cookie, body: "{}", type: "text/plain" })).status, 415);
 });
 

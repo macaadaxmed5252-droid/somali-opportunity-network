@@ -37,7 +37,7 @@ export function validateProfile(input) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     return refuse("The profile must be an object.", "profile");
   for (const key of Object.keys(input))
-    if (!PROFILE_FIELDS.includes(key) && key !== "updatedOn")
+    if (!PROFILE_FIELDS.includes(key) && key !== "updatedOn" && key !== "avatar")
       return refuse(`${key} is not a profile field.`, key);
 
   const profile = { education: null, workYears: null, age: null, languageTest: null, languageScore: null };
@@ -73,10 +73,33 @@ export function validateProfile(input) {
       return refuse(`A ${label} score is from ${min} to ${max}, in steps of ${step}.`, "languageScore");
     profile.languageScore = score;
   }
+  if (!empty(input.avatar)) {
+    const avatar = input.avatar;
+    if (
+      typeof avatar !== "string" ||
+      avatar.length > 65536 ||
+      !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)
+    )
+      return refuse("Choose a valid JPEG profile photo.", "avatar");
+    try {
+      const bytes = atob(avatar.slice(23));
+      if (
+        bytes.charCodeAt(0) !== 255 ||
+        bytes.charCodeAt(1) !== 216 ||
+        bytes.charCodeAt(bytes.length - 2) !== 255 ||
+        bytes.charCodeAt(bytes.length - 1) !== 217
+      )
+        return refuse("Choose a valid JPEG profile photo.", "avatar");
+    } catch {
+      return refuse("Choose a valid JPEG profile photo.", "avatar");
+    }
+    profile.avatar = avatar;
+  }
+
   return { ok: true, profile };
 }
 
-const isFilled = (profile) => PROFILE_FIELDS.some((key) => profile[key] !== null);
+const isFilled = (profile) => Boolean(profile.avatar) || PROFILE_FIELDS.some((key) => profile[key] !== null);
 
 /** Reads the stored profile. Anything malformed is ignored, never trusted. */
 export function readProfile(storage) {

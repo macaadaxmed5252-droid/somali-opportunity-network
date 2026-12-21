@@ -82,11 +82,11 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Account card", () => {
-  it("stays hidden where the site has no account server", async () => {
+  it("explains when the account server is unavailable", async () => {
     server.mode = "static";
     await open();
     await screen.findByRole("heading", { level: 1, name: "Your profile" });
-    expect(screen.queryByTestId("account-card")).toBeNull();
+    expect(await screen.findByText(/Google sign-in is currently unavailable/)).toBeTruthy();
   });
 
   it("signed out: offers Sign in with Google, coming back to the profile page", async () => {

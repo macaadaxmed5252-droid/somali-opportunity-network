@@ -2,11 +2,9 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
   ArrowUpRight,
+  Bookmark,
   BriefcaseBusiness,
   CircleCheck,
-  CircleHelp,
-  CircleX,
-  CloudCheck,
   GraduationCap,
   Languages,
   LockKeyhole,
@@ -15,26 +13,19 @@ import {
   MonitorSmartphone,
   RotateCcw,
   Save,
-  ShieldCheck,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import { Alert, Button, buttonClasses, Card, Modal, SelectField, Spinner, TextField } from "../components/ui";
-import { ReadinessSummary } from "../components/opportunity";
-import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
+import { PageBody } from "../components/layout/PageHeader.jsx";
+import { GoogleMark, ProfileIdentity } from "../components/layout/ProfileIdentity.jsx";
+import { ProfileComparison } from "../components/opportunity/ProfileComparison.jsx";
 import { useAccount } from "../hooks/useAccount.js";
-import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useProfile } from "../hooks/useProfile.js";
 import { formatDate } from "../lib/dates.js";
 
 const FIELDS = ["education", "workYears", "age", "languageTest", "languageScore"];
-
-// Key points under the page title, each said in full further down the page.
-const PROFILE_FACTS = [
-  { icon: CircleHelp, text: "Every field is optional" },
-  { icon: LockKeyhole, text: "Kept in this browser" },
-  { icon: ShieldCheck, text: "Only you can change it" },
-];
 const toForm = (profile) => Object.fromEntries(FIELDS.map((key) => [key, String(profile?.[key] ?? "")]));
 
 // One group of the form: a numbered marker, a title and a short reason, then its fields.
@@ -52,74 +43,6 @@ function FormStep({ n, icon: Icon, title, text, children }) {
       </div>
       {children}
     </fieldset>
-  );
-}
-
-// How many of the five answers the saved profile has (the score counts only with a test).
-function answered(profile) {
-  if (!profile) return 0;
-  return FIELDS.filter((key) => profile[key] !== undefined && profile[key] !== null && profile[key] !== "")
-    .length;
-}
-
-// Beside the page title: a ring that fills as the saved profile grows, and where it is kept.
-// Decorative summary: every fact here is also said in words further down the page.
-function ProfileMeter({ profile, shared }) {
-  const done = answered(profile);
-  const pct = Math.round((done / FIELDS.length) * 100);
-  return (
-    <div className="profile-meter" aria-hidden="true">
-      <div className="flex items-center gap-5">
-        <svg viewBox="0 0 120 120" className="meter-ring">
-          <circle cx="60" cy="60" r="50" pathLength="100" className="meter-track" />
-          {pct > 0 && (
-            <circle
-              cx="60"
-              cy="60"
-              r="50"
-              pathLength="100"
-              className="meter-fill"
-              style={{ strokeDasharray: `${pct} 100` }}
-            />
-          )}
-          <text x="60" y="58" textAnchor="middle" className="meter-pct">
-            {pct}%
-          </text>
-          <text x="60" y="78" textAnchor="middle" className="meter-sub">
-            complete
-          </text>
-        </svg>
-        <div className="min-w-0">
-          <p className="font-serif text-xl text-ink-inverse">
-            {done} of {FIELDS.length} answers
-          </p>
-          <p className="mt-1 text-sm text-ink-inverse-muted">
-            {profile
-              ? shared
-                ? "Saved for this tab only."
-                : "Saved in this browser."
-              : "Nothing saved yet. Start below."}
-          </p>
-        </div>
-      </div>
-      <ul className="meter-list">
-        {[
-          [GraduationCap, "Education", profile?.education],
-          [BriefcaseBusiness, "Work and age", profile?.workYears ?? profile?.age],
-          [Languages, "English", profile?.languageTest],
-        ].map(([Icon, label, value]) => (
-          <li key={label} data-done={value !== undefined && value !== null && value !== "" ? "" : undefined}>
-            <Icon className="size-4" />
-            <span>{label}</span>
-            {value !== undefined && value !== null && value !== "" ? (
-              <CircleCheck className="ml-auto size-4" />
-            ) : (
-              <span className="ml-auto text-xs">Not given</span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -141,7 +64,10 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
 
   function submit(event) {
     event.preventDefault();
-    const result = api.profileStore.save(values, { shared });
+    const result = api.profileStore.save(
+      { ...values, ...(profile?.avatar ? { avatar: profile.avatar } : {}) },
+      { shared },
+    );
     if (!result.ok) {
       setError({ field: result.field, reason: result.reason });
       setSaved(false);
@@ -276,71 +202,6 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
   );
 }
 
-function ReadinessList({ api, profile }) {
-  const { store, status, retry } = useOpportunityStore();
-  if (status === "loading") return <Spinner label="Loading opportunities" />;
-  if (status === "error")
-    return (
-      <Alert
-        tone="error"
-        title="Opportunities could not load"
-        action={
-          <Button variant="secondary" icon={RotateCcw} onClick={retry}>
-            Try again
-          </Button>
-        }
-      >
-        Check your internet connection, then try again.
-      </Alert>
-    );
-  const rows = store
-    .search({})
-    .items.map((record) => ({ record, readiness: api.evaluateReadiness(record, profile) }))
-    .filter((row) => row.readiness.verdict !== "none_recorded")
-    .sort((a, b) => api.compareReadiness(a.readiness, b.readiness));
-  const count = (verdict) => rows.filter((row) => row.readiness.verdict === verdict).length;
-  const stats = [
-    {
-      icon: CircleCheck,
-      label: "Meet every listed requirement",
-      value: count("meets_all_listed"),
-      tone: "good",
-    },
-    { icon: CircleHelp, label: "Some to check yourself", value: count("partly_known"), tone: "check" },
-    { icon: CircleX, label: "Miss a listed requirement", value: count("misses_some"), tone: "miss" },
-  ];
-  return (
-    <>
-      <dl className="compare-stats">
-        {stats.map(({ icon: Icon, label, value, tone }) => (
-          <div key={label} className="compare-stat" data-tone={tone}>
-            <dt>
-              <Icon aria-hidden="true" className="size-4" />
-              {label}
-            </dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul className="mt-5 flex flex-col gap-3" data-testid="readiness-list">
-        {rows.map(({ record, readiness }) => (
-          <li key={record.id} className="compare-row">
-            <div className="min-w-0">
-              <Link to={`/opportunities/${record.id}`} className="font-medium">
-                {record.title}
-              </Link>
-              <div className="mt-2">
-                <ReadinessSummary readiness={readiness} />
-              </div>
-            </div>
-            <ArrowUpRight aria-hidden="true" className="compare-arrow" />
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
 const SYNC_TEXT = {
   saving: "Saving to your account…",
   synced: "Saved in your account.",
@@ -361,7 +222,6 @@ function AccountCard() {
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState(null);
   const returned = RETURN_TEXT[params.get("account")];
-  if (account.status === "unavailable" || account.status === "idle") return null;
 
   const signOut = async () => {
     const ok = await account.signOut();
@@ -392,12 +252,12 @@ function AccountCard() {
       as="section"
       raised
       aria-labelledby="account-title"
-      className="flex flex-col gap-3"
+      className="profile-account-card flex flex-col gap-4"
       data-testid="account-card"
     >
       <h2 id="account-title" className="flex items-center gap-2 text-lg">
-        <CloudCheck aria-hidden="true" className="size-5 text-ink-accent" />
-        Use it on every device
+        <GoogleMark />
+        Google account
       </h2>
       <div aria-live="polite" className="flex flex-col gap-3">
         {returned && (
@@ -412,12 +272,19 @@ function AccountCard() {
         )}
         {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
       </div>
-      {account.status === "loading" && <Spinner size="sm" label="Checking your account" />}
+      {(account.status === "loading" || account.status === "idle") && (
+        <Spinner size="sm" label="Checking your account" />
+      )}
+      {account.status === "unavailable" && (
+        <p className="text-sm text-ink-muted">
+          Google sign-in is currently unavailable. Your profile is still available in this browser.
+        </p>
+      )}
       {account.status === "signed_out" && (
         <>
           <p className="text-sm">
-            Optional. Sign in to keep your profile, saved list and recently viewed in your account and see
-            them on any phone or computer.
+            Connect Google to keep your profile, saved opportunities and recently viewed in sync across
+            devices.
           </p>
           <a href={account.signInHref("/profile")} className={buttonClasses({ variant: "primary" })}>
             <LogIn aria-hidden="true" className="size-4.5" />
@@ -431,7 +298,12 @@ function AccountCard() {
       {account.status === "signed_in" && (
         <>
           <p className="text-sm">
-            Signed in as <strong className="text-ink-strong">{account.user?.name || "you"}</strong>.
+            <span className="profile-connected">
+              <CircleCheck aria-hidden="true" className="size-4" /> Connected
+            </span>
+          </p>
+          <p className="text-sm">
+            Account name <strong className="text-ink-strong">{account.user?.name || "you"}</strong>.
           </p>
           <p className="text-sm" data-testid="sync-status">
             {SYNC_TEXT[account.sync] ?? "Connecting to your account…"}
@@ -473,108 +345,111 @@ function AccountCard() {
 }
 
 export default function ProfilePage() {
+  useDocumentTitle("Your profile");
   const { status, profile, shared, api, retry } = useProfile();
   const [confirming, setConfirming] = useState(false);
-  // A new form (empty fields) only after the profile is deleted; saving keeps the same form,
-  // so its "saved" message stays.
   const [formKey, setFormKey] = useState(0);
+  const done = profile
+    ? FIELDS.filter((key) => profile[key] !== null && profile[key] !== undefined && profile[key] !== "")
+        .length
+    : 0;
   return (
     <>
-      <PageHeader
-        eyebrow="Ma u qalantaa?"
-        title="Your profile"
-        lead="Tell us a little about your studies, work and English. Each opportunity's published requirements then show which ones you meet."
-        facts={PROFILE_FACTS}
-        art={<ProfileMeter profile={profile} shared={shared} />}
-      />
-      <PageBody className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-12">
-          {status === "loading" && <Spinner label="Loading your profile" />}
-          {status === "error" && (
-            <Alert
-              tone="error"
-              title="The profile page could not load"
-              action={
-                <Button variant="secondary" icon={RotateCcw} onClick={retry}>
-                  Try again
-                </Button>
-              }
-            >
-              Check your internet connection, then try again.
-            </Alert>
-          )}
-          {api && (
-            <section aria-labelledby="form-title" className="form-panel">
-              <div className="form-panel-head">
-                <span aria-hidden="true" className="tile-3d size-11">
-                  <SlidersHorizontal className="size-5" />
-                </span>
-                <div>
-                  <h2 id="form-title" className="text-2xl">
-                    About you
-                  </h2>
-                  <p className="text-sm text-ink-muted">Three short groups. About a minute.</p>
-                </div>
-              </div>
-              <div className="form-panel-body">
-                <ProfileForm
-                  key={formKey}
-                  api={api}
-                  profile={profile}
-                  shared={shared}
-                  onDelete={() => setConfirming(true)}
-                />
-              </div>
-            </section>
-          )}
-          {api && profile && (
-            <section aria-labelledby="fit-title">
-              <p className="eyebrow glass text-ink-accent">Your matches</p>
-              <h2 id="fit-title" className="mt-3 text-3xl">
-                How you compare
-              </h2>
-              <p className="mt-2 mb-6 max-w-prose text-sm text-ink-muted">
-                Opportunities with published requirements, best fit first. This is not a decision: only the
-                provider decides who is accepted.
-              </p>
-              <ReadinessList api={api} profile={profile} />
-            </section>
-          )}
-        </div>
-        <div className="flex flex-col gap-6 lg:sticky lg:top-24">
-          <AccountCard />
-          <Card as="aside" raised aria-labelledby="privacy-title" className="flex flex-col gap-4">
-            <h2 id="privacy-title" className="flex items-center gap-2 text-lg">
-              <ShieldCheck aria-hidden="true" className="size-5 text-ink-accent" />
-              Your answers stay here
-            </h2>
-            {profile && (
-              <p className="stored-note" data-testid="profile-stored">
-                Saved on{" "}
-                <time dateTime={profile.updatedOn} className="font-medium">
-                  {profile.updatedOn ? formatDate(profile.updatedOn) : "an earlier visit"}
-                </time>
-                . {shared ? "Forgotten when this tab closes." : "Kept until you delete it."}
-              </p>
+      <ProfileIdentity profile={profile} api={api} shared={shared} done={done} total={FIELDS.length} />
+      <PageBody>
+        <div className="profile-workspace">
+          <div className="min-w-0">
+            {status === "loading" && <Spinner label="Loading your profile" />}
+            {status === "error" && (
+              <Alert
+                tone="error"
+                title="The profile page could not load"
+                action={
+                  <Button variant="secondary" icon={RotateCcw} onClick={retry}>
+                    Try again
+                  </Button>
+                }
+              >
+                Check your internet connection, then try again.
+              </Alert>
             )}
-            <ul className="privacy-list">
-              <li>Kept in this browser. Without signing in there is no server copy.</li>
-              <li>
-                Without signing in, another phone or computer starts with an empty profile. On a shared
-                device, tick “shared or public device” or delete your profile when you finish.
-              </li>
-              <li>
-                The assistant can read how you compare (met, not met, check yourself), never your answers.
-              </li>
-              <li>Only you can change or delete your profile.</li>
-            </ul>
-          </Card>
+            {api && (
+              <section
+                aria-labelledby="form-title"
+                className="form-panel profile-form-panel"
+                id="profile-details"
+              >
+                <div className="form-panel-head">
+                  <span aria-hidden="true" className="tile-3d size-11">
+                    <SlidersHorizontal className="size-5" />
+                  </span>
+                  <div>
+                    <p className="profile-kicker">Profile details</p>
+                    <h2 id="form-title" className="text-2xl">
+                      About you
+                    </h2>
+                    <p className="text-sm text-ink-muted">
+                      Update the details used to compare opportunities.
+                    </p>
+                  </div>
+                </div>
+                <div className="form-panel-body">
+                  <ProfileForm
+                    key={formKey}
+                    api={api}
+                    profile={profile}
+                    shared={shared}
+                    onDelete={() => setConfirming(true)}
+                  />
+                </div>
+              </section>
+            )}
+          </div>
+          <aside className="profile-sidebar" aria-label="Account and privacy">
+            <AccountCard />
+            <Card
+              as="section"
+              className="profile-side-card flex flex-col gap-3"
+              aria-labelledby="saved-title"
+            >
+              <h2 id="saved-title" className="flex items-center gap-2 text-lg">
+                <Bookmark aria-hidden="true" className="size-5 text-ink-accent" /> Saved opportunities
+              </h2>
+              <p className="text-sm text-ink-muted">Return to the opportunities you have bookmarked.</p>
+              <Link to="/saved" className="profile-side-link">
+                View saved list <ArrowUpRight aria-hidden="true" className="size-4" />
+              </Link>
+            </Card>
+            <Card
+              as="section"
+              className="profile-side-card flex flex-col gap-3"
+              aria-labelledby="privacy-title"
+            >
+              <h2 id="privacy-title" className="flex items-center gap-2 text-lg">
+                <LockKeyhole aria-hidden="true" className="size-5 text-ink-accent" /> Privacy
+              </h2>
+              {profile && (
+                <p className="stored-note" data-testid="profile-stored">
+                  Saved on{" "}
+                  <time dateTime={profile.updatedOn}>
+                    {profile.updatedOn ? formatDate(profile.updatedOn) : "an earlier visit"}
+                  </time>
+                  . {shared ? "Forgotten when this tab closes." : "Kept until you delete it."}
+                </p>
+              )}
+              <p className="text-sm text-ink-muted">
+                Kept in this browser. Without signing in there is no server copy. When Google is connected, it also syncs to your account.
+                The assistant can read comparison results, never your answers.
+              </p>
+            </Card>
+          </aside>
         </div>
+        {api && <ProfileComparison api={api} profile={profile} hasAnswers={done > 0} />}
         <Modal
           open={confirming}
           onClose={() => setConfirming(false)}
           title="Delete your profile?"
-          description="This removes your answers from this browser. It cannot be undone."
+          description="This removes your profile details and photo. It cannot be undone."
           footer={
             <>
               <Button variant="secondary" onClick={() => setConfirming(false)}>

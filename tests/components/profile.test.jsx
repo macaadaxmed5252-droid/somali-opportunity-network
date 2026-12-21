@@ -38,6 +38,8 @@ describe("Profile page", () => {
     expect(main()).toContain("Profile saved in this browser");
     expect(api.profileStore.getSnapshot().profile).toMatchObject({ education: "bachelor", workYears: 1 });
     const list = await screen.findByTestId("readiness-list");
+    expect(within(list).getAllByRole("listitem").length).toBeLessThanOrEqual(6);
+    fireEvent.click(screen.getByRole("button", { name: /Show all .* results/ }));
     const rows = within(list).getAllByRole("listitem");
     expect(rows.length).toBe(LIVE.records.filter((r) => r.requirements).length);
     expect(rows[0].textContent).toMatch(/Meets every listed requirement/);

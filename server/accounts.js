@@ -26,7 +26,7 @@ export const SESSION_COOKIE = "__Host-son_sid";
 export const OAUTH_COOKIE = "__Host-son_oauth";
 export const SESSION_DAYS = 30;
 export const MAX_RECENT = 6;
-export const MAX_BODY_BYTES = 16 * 1024;
+export const MAX_BODY_BYTES = 96 * 1024;
 const OAUTH_MINUTES = 10;
 const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
@@ -417,7 +417,7 @@ export async function handleApi(request, env, { fetchImpl = fetch, now = () => D
       if (!(await withinLimit(db, `write:${user.id}`, LIMITS.write, nowMs)))
         return refuse(429, "Too many changes. Try again in a few minutes.");
       const { body, error } = await readBody(request);
-      if (error) return refuse(error, "Send JSON, at most 16 KB.");
+      if (error) return refuse(error, "Send JSON, at most 96 KB.");
       const checked = checkData(body);
       if (!checked.ok) return refuse(400, checked.reason);
       const { profile, saved, recent } = checked.data;
