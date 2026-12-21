@@ -1872,3 +1872,86 @@
     gap: 0.6rem;
   }
 }
+
+
+@layer components {
+  .account-trigger[aria-expanded="true"] {
+    background: var(--color-inverse-raised);
+    color: var(--color-ink-inverse-accent);
+  }
+  .account-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.75rem);
+    z-index: 60;
+    width: min(19rem, calc(100vw - 2rem));
+    padding: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: 0 18px 45px -12px var(--color-shade), var(--shadow-lift);
+  }
+  .account-popover-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .account-avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--color-sunken);
+    color: var(--color-ink-accent);
+  }
+  .account-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    border-radius: var(--radius-lg);
+    text-align: left;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+  .account-option:hover, .account-option:focus-visible {
+    background: var(--color-sunken);
+    color: var(--color-ink-accent);
+  }
+  .home-hero {
+    background-image:
+      radial-gradient(ellipse at 78% 35%, var(--color-green-glow), transparent 55%),
+      radial-gradient(ellipse at 0% 100%, var(--color-lime-haze), transparent 55%);
+  }
+  :root[data-theme="light"] .home-hero {
+    background-image: radial-gradient(ellipse at 78% 35%, var(--color-lime-wash), transparent 60%);
+  }
+  .hero-search-panel {
+    background: var(--color-glass-light);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lift);
+    padding: clamp(1rem, 2vw, 1.5rem);
+  }
+  :root[data-theme="light"] .hero-search-panel { background: var(--color-surface); }
+  .hero-topic {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: 999px;
+    color: var(--color-ink-inverse-muted);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  .hero-topic:hover { color: var(--color-ink-inverse-accent); background: var(--color-cream-sheen); }
+}

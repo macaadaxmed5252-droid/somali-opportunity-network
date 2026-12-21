@@ -9,7 +9,6 @@ export const MAIN_NAV = [
   { to: "/opportunities", label: "Opportunities" },
   { to: "/assistant", label: "Assistant" },
   { to: "/saved", label: "Saved" },
-  { to: "/profile", label: "Profile" },
   { to: "/how-it-works", label: "How it works" },
   { to: "/about", label: "About" },
 ];

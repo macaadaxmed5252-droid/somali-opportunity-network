@@ -1,6 +1,7 @@
 import { NavLink, useMatches } from "react-router";
 import { MAIN_NAV } from "../../config/site.js";
 import { NavBar } from "../ui";
+import { AccountMenu } from "./AccountMenu.jsx";
 import { ThemeToggle } from "./ThemeToggle.jsx";
 
 // Connects the design-system NavBar to the router: NavLink sets aria-current="page" on the
@@ -19,5 +20,5 @@ export function SiteHeader() {
       {children}
     </NavLink>
   );
-  return <NavBar links={MAIN_NAV} renderLink={renderLink} action={<ThemeToggle />} />;
+  return <NavBar links={MAIN_NAV} renderLink={renderLink} action={<><ThemeToggle /><AccountMenu /></>} />;
 }

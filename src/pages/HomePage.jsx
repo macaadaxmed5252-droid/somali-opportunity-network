@@ -15,7 +15,7 @@ import { buttonClasses, Spinner } from "../components/ui";
 import { HeroShowcase } from "../components/illustrations/ProductScenes.jsx";
 import { CATEGORY_ICONS, DemoNotice, OpportunityFeatureCard, SearchForm } from "../components/opportunity";
 import { CATEGORIES } from "../config/opportunities.js";
-import { SITE_TAGLINE } from "../config/site.js";
+
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 
@@ -114,7 +114,7 @@ export default function HomePage() {
   const navigate = useNavigate();
   return (
     <>
-      <section className="on-inverse surface-hero" aria-labelledby="home-title">
+      <section className="on-inverse surface-hero home-hero" aria-labelledby="home-title">
         <div className="mx-auto grid max-w-content gap-12 px-4 pt-14 pb-20 md:px-6 md:pt-20 md:pb-28 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div>
             <p className="eyebrow glass rise text-ink-inverse-accent">For Somali students and developers</p>
@@ -123,7 +123,7 @@ export default function HomePage() {
               className="rise mt-5 max-w-3xl text-4xl leading-[1.08] md:text-6xl"
               style={{ "--rise-delay": "80ms" }}
             >
-              {SITE_TAGLINE}
+              <>Discover Opportunities.<br /><span className="text-ink-inverse-accent">Unlock Potential.</span></>
             </h1>
             <p
               className="rise mt-6 max-w-prose text-lg text-ink-inverse-muted"
@@ -134,7 +134,7 @@ export default function HomePage() {
               apply.
             </p>
             <div
-              className="glass rise mt-8 rounded-2xl p-5 shadow-float md:p-6"
+              className="hero-search-panel rise mt-8"
               style={{ "--rise-delay": "240ms" }}
             >
               <SearchForm
@@ -148,6 +148,14 @@ export default function HomePage() {
                   Or <Link to="/assistant">ask the assistant</Link> in your own words.
                 </span>
               </p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Explore categories">
+              <span className="mr-1 text-xs font-medium text-ink-inverse-muted">Explore</span>
+              {CATEGORIES.map((category) => (
+                <Link key={category.id} className="hero-topic" to={`/opportunities?category=${category.id}`}>
+                  {category.plural} <ArrowUpRight aria-hidden="true" className="size-3" />
+                </Link>
+              ))}
             </div>
           </div>
           <div aria-hidden="true" className="rise-fade hidden lg:block" style={{ "--rise-delay": "200ms" }}>
