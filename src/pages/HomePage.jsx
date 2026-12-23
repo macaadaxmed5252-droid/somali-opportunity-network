@@ -123,7 +123,10 @@ export default function HomePage() {
               className="rise mt-5 max-w-3xl text-4xl leading-[1.08] md:text-6xl"
               style={{ "--rise-delay": "80ms" }}
             >
-              <>Discover Opportunities.<br /><span className="text-ink-inverse-accent">Unlock Potential.</span></>
+              <>
+                Discover Opportunities. <br />
+                <span className="text-ink-inverse-accent">Unlock Potential.</span>
+              </>
             </h1>
             <p
               className="rise mt-6 max-w-prose text-lg text-ink-inverse-muted"
@@ -133,10 +136,7 @@ export default function HomePage() {
               checked against its official source, with a clear answer on whether applicants from Somalia can
               apply.
             </p>
-            <div
-              className="hero-search-panel rise mt-8"
-              style={{ "--rise-delay": "240ms" }}
-            >
+            <div className="hero-search-panel rise mt-8" style={{ "--rise-delay": "240ms" }}>
               <SearchForm
                 inverse
                 label="What do you want to study or learn?"

@@ -42,11 +42,11 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
       >
         Skip to main content
       </a>
-      <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 py-2.5 md:px-6">
+      <div className="mx-auto flex max-w-content items-center justify-between gap-2 px-4 py-2.5 sm:gap-4 md:px-6">
         {renderLink({
           to: homeTo,
           end: true,
-          className: "rounded-md no-underline",
+          className: "min-w-0 rounded-md no-underline",
           onClick: close,
           children: (
             <>
@@ -58,7 +58,7 @@ export function NavBar({ links = [], homeTo = "/", action, renderLink = anchor }
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-1 rounded-full border border-hairline p-1">{items}</ul>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {action}
           <button
             type="button"

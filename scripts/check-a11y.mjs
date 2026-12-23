@@ -273,10 +273,13 @@ const overflow = await evaluate(
 console.log(`  horizontal overflow: ${overflow}px`);
 if (overflow > 0) problems.push(`mobile: page is ${overflow}px wider than the viewport`);
 await screenshot(`${slug}-mobile.png`, true);
-await evaluate(`document.querySelector('header button[aria-expanded]').click(); true`);
+// The menu button is the one that controls the header's <nav> (the account menu also has
+// aria-expanded, and comes first).
+const MENU_BUTTON = `[...document.querySelectorAll('header button[aria-expanded]')].find(b => document.getElementById(b.getAttribute('aria-controls'))?.tagName === 'NAV')`;
+await evaluate(`${MENU_BUTTON}.click(); true`);
 await sleep(200);
 const menu = await evaluate(
-  `({ expanded: document.querySelector('header button[aria-expanded]').getAttribute("aria-expanded"), visibleLinks: [...document.querySelectorAll('header nav a')].filter(a => a.checkVisibility()).length })`,
+  `({ expanded: ${MENU_BUTTON}.getAttribute("aria-expanded"), visibleLinks: [...document.querySelectorAll('header nav a')].filter(a => a.checkVisibility()).length })`,
 );
 console.log(`  mobile menu: aria-expanded=${menu.expanded}, visible links=${menu.visibleLinks}`);
 if (menu.expanded !== "true" || menu.visibleLinks === 0) problems.push("mobile menu did not open");

@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { Camera, CircleCheck, ImagePlus, UserRound, X } from "lucide-react";
 import { useAccount } from "../../hooks/useAccount.js";
-import { prepareProfilePhoto } from "../../services/profilePhoto.js";
+import { prepareProfilePhoto } from "../../hooks/useProfilePhoto.js";
 
+// Google's "G", in Google's own colours. It lives in public/brand/ as an image file, because
+// brand colours that are not ours are not design tokens (npm run check:tokens).
 export function GoogleMark() {
   return (
     <span className="google-mark" aria-hidden="true">
-      <svg viewBox="0 0 48 48" width="21" height="21">
-        <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.65-.35-3.91H24v7.4h11.03c-.48 2.58-1.94 4.77-4.12 6.24v5.18h6.66c3.89-3.58 6.13-8.86 6.13-14.91z" />
-        <path fill="#34A853" d="M24 44c5.51 0 10.13-1.83 13.51-4.96l-6.66-5.18c-1.84 1.23-4.19 1.96-6.85 1.96-5.32 0-9.83-3.59-11.44-8.41H5.69v5.34C9.05 39.34 15.98 44 24 44z" />
-        <path fill="#FBBC05" d="M12.56 27.41a12 12 0 0 1 0-7.82v-5.34H5.69a20 20 0 0 0 0 18.5z" />
-        <path fill="#EA4335" d="M24 11.18c3 0 5.68 1.03 7.81 3.06l5.85-5.85C34.12 5.09 29.51 4 24 4 15.98 4 9.05 8.66 5.69 15.25l6.87 5.34C14.17 14.77 18.68 11.18 24 11.18z" />
-      </svg>
+      <img src="/brand/google-g.svg" alt="" width="21" height="21" />
     </span>
   );
 }

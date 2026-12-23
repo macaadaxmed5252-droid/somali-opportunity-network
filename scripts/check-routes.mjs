@@ -31,7 +31,7 @@ const SITE = "Somali Opportunity Network";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ROUTES = [
-  { path: "/", h1: "Discover Opportunities. Connect Agents. Unlock Potential.", title: SITE, nav: null },
+  { path: "/", h1: "Discover Opportunities. Unlock Potential.", title: SITE, nav: null },
   { path: "/opportunities", h1: "Opportunities", title: `Opportunities · ${SITE}`, nav: "/opportunities" },
   {
     path: "/opportunities/example-scholarship",
@@ -244,18 +244,19 @@ await send("Emulation.setDeviceMetricsOverride", {
   mobile: true,
 });
 await load(base + "/");
-await evaluate(`document.querySelector("header button[aria-expanded]").click()`);
+// The menu button is the one that controls the header's <nav> (the account menu also has
+// aria-expanded, and comes first).
+const MENU_BUTTON = `[...document.querySelectorAll("header button[aria-expanded]")].find(b => document.getElementById(b.getAttribute("aria-controls"))?.tagName === "NAV")`;
+await evaluate(`${MENU_BUTTON}.click()`);
 await sleep(150);
-const opened = await evaluate(
-  `document.querySelector("header button[aria-expanded]").getAttribute("aria-expanded")`,
-);
+const opened = await evaluate(`${MENU_BUTTON}.getAttribute("aria-expanded")`);
 await evaluate(
   `[...document.querySelectorAll('header nav a')].find(a => a.getAttribute("href") === "/saved" && a.checkVisibility()).click()`,
 );
 await waitFor(`location.pathname === "/saved"`);
 await sleep(150);
 const afterNav = await evaluate(
-  `({ expanded: document.querySelector("header button[aria-expanded]").getAttribute("aria-expanded"), h1: document.querySelector("main h1")?.textContent.trim() })`,
+  `({ expanded: ${MENU_BUTTON}.getAttribute("aria-expanded"), h1: document.querySelector("main h1")?.textContent.trim() })`,
 );
 check(
   "menu opens, navigates, closes",

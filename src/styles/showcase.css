@@ -1873,7 +1873,6 @@
   }
 }
 
-
 @layer components {
   .account-trigger[aria-expanded="true"] {
     background: var(--color-inverse-raised);
@@ -1890,7 +1889,9 @@
     border-radius: var(--radius-xl);
     background: var(--color-surface);
     color: var(--color-ink);
-    box-shadow: 0 18px 45px -12px var(--color-shade), var(--shadow-lift);
+    box-shadow:
+      0 18px 45px -12px var(--color-shade),
+      var(--shadow-lift);
   }
   .account-popover-heading {
     display: flex;
@@ -1922,7 +1923,8 @@
     text-decoration: none;
     color: var(--color-ink);
   }
-  .account-option:hover, .account-option:focus-visible {
+  .account-option:hover,
+  .account-option:focus-visible {
     background: var(--color-sunken);
     color: var(--color-ink-accent);
   }
@@ -1941,7 +1943,9 @@
     box-shadow: var(--shadow-lift);
     padding: clamp(1rem, 2vw, 1.5rem);
   }
-  :root[data-theme="light"] .hero-search-panel { background: var(--color-surface); }
+  :root[data-theme="light"] .hero-search-panel {
+    background: var(--color-surface);
+  }
   .hero-topic {
     display: inline-flex;
     align-items: center;
@@ -1953,5 +1957,8 @@
     font-size: 0.8rem;
     text-decoration: none;
   }
-  .hero-topic:hover { color: var(--color-ink-inverse-accent); background: var(--color-cream-sheen); }
+  .hero-topic:hover {
+    color: var(--color-ink-inverse-accent);
+    background: var(--color-cream-sheen);
+  }
 }

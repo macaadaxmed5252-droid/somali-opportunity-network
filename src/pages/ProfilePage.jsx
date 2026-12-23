@@ -438,8 +438,8 @@ export default function ProfilePage() {
                 </p>
               )}
               <p className="text-sm text-ink-muted">
-                Kept in this browser. Without signing in there is no server copy. When Google is connected, it also syncs to your account.
-                The assistant can read comparison results, never your answers.
+                Kept in this browser. Without signing in there is no server copy. When Google is connected, it
+                also syncs to your account. The assistant can read comparison results, never your answers.
               </p>
             </Card>
           </aside>

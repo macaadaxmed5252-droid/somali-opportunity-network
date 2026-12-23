@@ -52,7 +52,10 @@ export function AccountMenu() {
         aria-expanded={open}
         aria-controls="account-popover"
         title="Account"
-        onClick={() => { setOpen(!open); setError(""); }}
+        onClick={() => {
+          setOpen(!open);
+          setError("");
+        }}
         className="account-trigger inline-flex size-11 items-center justify-center rounded-full border border-hairline text-ink-inverse transition-colors hover:bg-inverse-raised hover:text-ink-inverse-accent"
       >
         <UserRound aria-hidden="true" className="size-5" />
@@ -60,20 +63,29 @@ export function AccountMenu() {
       {open && (
         <div id="account-popover" className="account-popover" aria-label="Account options">
           <div className="account-popover-heading">
-            <span className="account-avatar"><UserRound aria-hidden="true" className="size-5" /></span>
+            <span className="account-avatar">
+              <UserRound aria-hidden="true" className="size-5" />
+            </span>
             <div className="min-w-0">
-              <p className="font-semibold text-ink-strong">{signedIn ? account.user?.name || "Your account" : "Your account"}</p>
-              <p className="text-xs text-ink-muted">{signedIn ? "Signed in" : "Profile and saved opportunities"}</p>
+              <p className="font-semibold text-ink-strong">
+                {signedIn ? account.user?.name || "Your account" : "Your account"}
+              </p>
+              <p className="text-xs text-ink-muted">
+                {signedIn ? "Signed in" : "Profile and saved opportunities"}
+              </p>
             </div>
           </div>
-          {account.status === "loading" && <p className="px-3 py-2 text-sm text-ink-muted">Checking your account…</p>}
+          {account.status === "loading" && (
+            <p className="px-3 py-2 text-sm text-ink-muted">Checking your account…</p>
+          )}
           {account.status === "signed_out" && (
             <a className="account-option" href={account.signInHref(pathname)}>
               <LogIn aria-hidden="true" className="size-4" /> Sign in with Google
             </a>
           )}
           <Link className="account-option" to="/profile" onClick={() => setOpen(false)}>
-            <UserRoundPen aria-hidden="true" className="size-4" /> {signedIn ? "Manage profile" : "Create or edit profile"}
+            <UserRoundPen aria-hidden="true" className="size-4" />{" "}
+            {signedIn ? "Manage profile" : "Create or edit profile"}
           </Link>
           <Link className="account-option" to="/saved" onClick={() => setOpen(false)}>
             <Bookmark aria-hidden="true" className="size-4" /> Saved opportunities
@@ -83,7 +95,11 @@ export function AccountMenu() {
               <LogOut aria-hidden="true" className="size-4" /> Sign out
             </button>
           )}
-          {error && <p role="alert" className="px-3 py-2 text-sm text-ink-muted">{error}</p>}
+          {error && (
+            <p role="alert" className="px-3 py-2 text-sm text-ink-muted">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>

@@ -47,7 +47,7 @@ export function Logo({ inverse = false, compact = false, className }) {
           <span className="sr-only">Somali Opportunity Network</span>
         ) : (
           <span className="flex flex-col">
-            <span className="text-lg">Somali Opportunity</span>{" "}
+            <span className="text-base min-[22.5rem]:text-lg">Somali Opportunity</span>{" "}
             <span
               className={cx(
                 "font-sans text-xs font-medium tracking-wide uppercase",

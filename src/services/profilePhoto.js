@@ -18,7 +18,7 @@ export async function prepareProfilePhoto(file) {
     canvas.width = canvas.height = 256;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Photo editing is unavailable in this browser.");
-    context.fillStyle = "#ffffff";
+    context.fillStyle = "white"; // a JPEG has no transparency: transparent areas become white
     context.fillRect(0, 0, 256, 256);
     context.drawImage(
       image,

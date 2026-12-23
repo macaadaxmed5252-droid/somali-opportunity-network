@@ -20,5 +20,16 @@ export function SiteHeader() {
       {children}
     </NavLink>
   );
-  return <NavBar links={MAIN_NAV} renderLink={renderLink} action={<><ThemeToggle /><AccountMenu /></>} />;
+  return (
+    <NavBar
+      links={MAIN_NAV}
+      renderLink={renderLink}
+      action={
+        <>
+          <ThemeToggle />
+          <AccountMenu />
+        </>
+      }
+    />
+  );
 }

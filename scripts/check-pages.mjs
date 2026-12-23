@@ -84,7 +84,7 @@ await loadPage("/");
 const home = await evaluate(`({
   sections: [...document.querySelectorAll("main h2")].map(h => h.textContent.trim()),
   search: !!document.querySelector('main [role="search"] input[type="search"]'),
-  categories: [...document.querySelectorAll('main a[href^="/opportunities?category="]')].length,
+  categories: new Set([...document.querySelectorAll('main a[href^="/opportunities?category="]')].map(a => a.getAttribute("href"))).size,
   featured: document.querySelectorAll("main article").length,
   demoBadges: [...document.querySelectorAll("main article")].filter(a => a.textContent.includes("Demonstration")).length,
   demoNotice: document.body.textContent.includes("They are not real opportunities"),
