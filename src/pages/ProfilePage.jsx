@@ -23,22 +23,23 @@ import { ProfileComparison } from "../components/opportunity/ProfileComparison.j
 import { useAccount } from "../hooks/useAccount.js";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useProfile } from "../hooks/useProfile.js";
-import { formatDate } from "../lib/dates.js";
+import { useT } from "../lib/i18n.js";
 
 const FIELDS = ["education", "workYears", "age", "languageTest", "languageScore"];
 const toForm = (profile) => Object.fromEntries(FIELDS.map((key) => [key, String(profile?.[key] ?? "")]));
 
 // One group of the form: a numbered marker, a title and a short reason, then its fields.
 function FormStep({ n, icon: Icon, title, text, children }) {
+  const { t } = useT();
   return (
     <fieldset className="form-step">
-      <legend className="sr-only">{title}</legend>
+      <legend className="sr-only">{t(title)}</legend>
       <div className="form-step-head" aria-hidden="true">
         <span className="form-step-num">{n}</span>
         <Icon className="size-4.5 text-ink-accent" />
         <span>
-          <span className="block font-semibold text-ink-strong">{title}</span>
-          <span className="block text-sm text-ink-muted">{text}</span>
+          <span className="block font-semibold text-ink-strong">{t(title)}</span>
+          <span className="block text-sm text-ink-muted">{t(text)}</span>
         </span>
       </div>
       {children}
@@ -47,6 +48,7 @@ function FormStep({ n, icon: Icon, title, text, children }) {
 }
 
 function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
+  const { t } = useT();
   const [values, setValues] = useState(() => toForm(profile));
   const [shared, setShared] = useState(savedShared);
   const [error, setError] = useState(null); // {field, reason}
@@ -59,7 +61,7 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
       ...(key === "languageTest" && !event.target.value ? { languageScore: "" } : {}),
     }));
   };
-  const errorFor = (field) => (error?.field === field ? error.reason : undefined);
+  const errorFor = (field) => (error?.field === field ? t(error.reason) : undefined);
   const test = api.LANGUAGE_TESTS[values.languageTest];
 
   function submit(event) {
@@ -81,16 +83,17 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-6" aria-describedby="profile-help">
       <p id="profile-help" className="max-w-prose text-sm text-ink-muted">
-        Every field is optional. Leave out what you do not want to give: those requirements are then shown as
-        “Check yourself”.
+        {t(
+          "Every field is optional. Leave out what you do not want to give: those requirements are then shown as “Check yourself”.",
+        )}
       </p>
       <FormStep n="01" icon={GraduationCap} title="Education" text="The highest level you have finished.">
         <SelectField
           id="profile-education"
-          label="Highest education you have completed"
+          label={t("Highest education you have completed")}
           options={[
-            { value: "", label: "Not given" },
-            ...Object.entries(api.EDUCATION_LEVELS).map(([value, label]) => ({ value, label })),
+            { value: "", label: t("Not given") },
+            ...Object.entries(api.EDUCATION_LEVELS).map(([value, label]) => ({ value, label: t(label) })),
           ]}
           value={values.education}
           onChange={set("education")}
@@ -106,8 +109,8 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <TextField
             id="profile-workYears"
-            label="Years of work experience"
-            hint="Whole years, 0 to 50."
+            label={t("Years of work experience")}
+            hint={t("Whole years, 0 to 50.")}
             type="number"
             inputMode="numeric"
             min="0"
@@ -119,8 +122,8 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
           />
           <TextField
             id="profile-age"
-            label="Age"
-            hint="Whole years, 10 to 99."
+            label={t("Age")}
+            hint={t("Whole years, 10 to 99.")}
             type="number"
             inputMode="numeric"
             min="10"
@@ -136,10 +139,10 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <SelectField
             id="profile-languageTest"
-            label="English test"
+            label={t("English test")}
             options={[
-              { value: "", label: "None or not given" },
-              ...Object.entries(api.LANGUAGE_TESTS).map(([value, t]) => ({ value, label: t.label })),
+              { value: "", label: t("None or not given") },
+              ...Object.entries(api.LANGUAGE_TESTS).map(([value, item]) => ({ value, label: item.label })),
             ]}
             value={values.languageTest}
             onChange={set("languageTest")}
@@ -147,8 +150,12 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
           />
           <TextField
             id="profile-languageScore"
-            label="Overall score"
-            hint={test ? `${test.min} to ${test.max}, in steps of ${test.step}.` : "Choose a test first."}
+            label={t("Overall score")}
+            hint={
+              test
+                ? t("{min} to {max}, in steps of {step}.", { min: test.min, max: test.max, step: test.step })
+                : t("Choose a test first.")
+            }
             type="number"
             inputMode="decimal"
             min={test?.min}
@@ -173,28 +180,28 @@ function ProfileForm({ api, profile, shared: savedShared, onDelete }) {
         />
         <MonitorSmartphone aria-hidden="true" className="device-icon" />
         <span className="text-sm">
-          <span className="block font-medium text-ink-strong">This is a shared or public device.</span>
+          <span className="block font-medium text-ink-strong">{t("This is a shared or public device.")}</span>
           <span className="mt-0.5 block text-ink-muted">
-            Forget my profile when I close this tab, so the next person does not see it.
+            {t("Forget my profile when I close this tab, so the next person does not see it.")}
           </span>
         </span>
       </label>
       <div aria-live="polite">
         {saved && (
-          <Alert tone="success" title="Profile saved in this browser">
+          <Alert tone="success" title={t("Profile saved in this browser")}>
             {shared
-              ? "It will be forgotten when you close this tab."
-              : "Each opportunity's requirements now show whether you meet them."}
+              ? t("It will be forgotten when you close this tab.")
+              : t("Each opportunity's requirements now show whether you meet them.")}
           </Alert>
         )}
       </div>
       <div className="form-actions">
         <Button type="submit" icon={Save}>
-          Save profile
+          {t("Save profile")}
         </Button>
         {profile && (
           <Button type="button" variant="secondary" icon={Trash2} onClick={onDelete}>
-            Delete my profile
+            {t("Delete my profile")}
           </Button>
         )}
       </div>
@@ -217,11 +224,12 @@ const RETURN_TEXT = {
  * the visitor to every device. Hidden when the site has no account server.
  */
 function AccountCard() {
+  const { t } = useT();
   const account = useAccount();
   const [params] = useSearchParams();
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState(null);
-  const returned = RETURN_TEXT[params.get("account")];
+  const returned = RETURN_TEXT[params.get("account")] ? t(RETURN_TEXT[params.get("account")]) : null;
 
   const signOut = async () => {
     const ok = await account.signOut();
@@ -229,9 +237,9 @@ function AccountCard() {
       ok
         ? {
             tone: "success",
-            text: "Signed out. Your data was removed from this browser and stays in your account.",
+            text: t("Signed out. Your data was removed from this browser and stays in your account."),
           }
-        : { tone: "error", text: "Signing out did not work. Check your connection and try again." },
+        : { tone: "error", text: t("Signing out did not work. Check your connection and try again.") },
     );
   };
   const remove = async () => {
@@ -241,9 +249,11 @@ function AccountCard() {
       ok
         ? {
             tone: "success",
-            text: "Your account and everything in it were deleted. This browser keeps its copy until you delete it.",
+            text: t(
+              "Your account and everything in it were deleted. This browser keeps its copy until you delete it.",
+            ),
           }
-        : { tone: "error", text: "The account could not be deleted. Try again." },
+        : { tone: "error", text: t("The account could not be deleted. Try again.") },
     );
   };
 
@@ -257,7 +267,7 @@ function AccountCard() {
     >
       <h2 id="account-title" className="flex items-center gap-2 text-lg">
         <GoogleMark />
-        Google account
+        {t("Google account")}
       </h2>
       <div aria-live="polite" className="flex flex-col gap-3">
         {returned && (
@@ -265,7 +275,7 @@ function AccountCard() {
             {returned}
             {/^[a-z_-]{1,60}$/.test(params.get("reason") ?? "") && (
               <span className="mt-1 block text-xs" data-testid="account-reason">
-                Code: {params.get("reason")}
+                {t("Code:")} {params.get("reason")}
               </span>
             )}
           </Alert>
@@ -273,25 +283,26 @@ function AccountCard() {
         {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
       </div>
       {(account.status === "loading" || account.status === "idle") && (
-        <Spinner size="sm" label="Checking your account" />
+        <Spinner size="sm" label={t("Checking your account")} />
       )}
       {account.status === "unavailable" && (
         <p className="text-sm text-ink-muted">
-          Google sign-in is currently unavailable. Your profile is still available in this browser.
+          {t("Google sign-in is currently unavailable. Your profile is still available in this browser.")}
         </p>
       )}
       {account.status === "signed_out" && (
         <>
           <p className="text-sm">
-            Connect Google to keep your profile, saved opportunities and recently viewed in sync across
-            devices.
+            {t(
+              "Connect Google to keep your profile, saved opportunities and recently viewed in sync across devices.",
+            )}
           </p>
           <a href={account.signInHref("/profile")} className={buttonClasses({ variant: "primary" })}>
             <LogIn aria-hidden="true" className="size-4.5" />
-            <span>Sign in with Google</span>
+            <span>{t("Sign in with Google")}</span>
           </a>
           <p className="text-xs">
-            We keep only your first name and Google's account number: no email, no password.
+            {t("We keep only your first name and Google's account number: no email, no password.")}
           </p>
         </>
       )}
@@ -299,18 +310,18 @@ function AccountCard() {
         <>
           <p className="text-sm">
             <span className="profile-connected">
-              <CircleCheck aria-hidden="true" className="size-4" /> Connected
+              <CircleCheck aria-hidden="true" className="size-4" /> {t("Connected")}
             </span>
           </p>
           <p className="text-sm">
-            Account name <strong className="text-ink-strong">{account.user?.name || "you"}</strong>.
+            {t("Account name")} <strong className="text-ink-strong">{account.user?.name || t("you")}</strong>.
           </p>
           <p className="text-sm" data-testid="sync-status">
-            {SYNC_TEXT[account.sync] ?? "Connecting to your account…"}
+            {t(SYNC_TEXT[account.sync] ?? "Connecting to your account…")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" icon={LogOut} loading={account.busy} onClick={signOut}>
-              Sign out
+              {t("Sign out")}
             </Button>
             <Button
               variant="secondary"
@@ -318,24 +329,26 @@ function AccountCard() {
               disabled={account.busy}
               onClick={() => setConfirming(true)}
             >
-              Delete account
+              {t("Delete account")}
             </Button>
           </div>
-          <p className="text-xs">On a shared device, always sign out when you finish.</p>
+          <p className="text-xs">{t("On a shared device, always sign out when you finish.")}</p>
         </>
       )}
       <Modal
         open={confirming}
         onClose={() => setConfirming(false)}
-        title="Delete your account?"
-        description="This deletes your account and the profile, saved list and recently viewed kept in it, on every device. It cannot be undone."
+        title={t("Delete your account?")}
+        description={t(
+          "This deletes your account and the profile, saved list and recently viewed kept in it, on every device. It cannot be undone.",
+        )}
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirming(false)}>
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button variant="danger" onClick={remove}>
-              Delete account
+              {t("Delete account")}
             </Button>
           </>
         }
@@ -345,7 +358,8 @@ function AccountCard() {
 }
 
 export default function ProfilePage() {
-  useDocumentTitle("Your profile");
+  const { t, formatDate } = useT();
+  useDocumentTitle(t("Your profile"));
   const { status, profile, shared, api, retry } = useProfile();
   const [confirming, setConfirming] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -359,18 +373,18 @@ export default function ProfilePage() {
       <PageBody>
         <div className="profile-workspace">
           <div className="min-w-0">
-            {status === "loading" && <Spinner label="Loading your profile" />}
+            {status === "loading" && <Spinner label={t("Loading your profile")} />}
             {status === "error" && (
               <Alert
                 tone="error"
-                title="The profile page could not load"
+                title={t("The profile page could not load")}
                 action={
                   <Button variant="secondary" icon={RotateCcw} onClick={retry}>
-                    Try again
+                    {t("Try again")}
                   </Button>
                 }
               >
-                Check your internet connection, then try again.
+                {t("Check your internet connection, then try again.")}
               </Alert>
             )}
             {api && (
@@ -384,12 +398,12 @@ export default function ProfilePage() {
                     <SlidersHorizontal className="size-5" />
                   </span>
                   <div>
-                    <p className="profile-kicker">Profile details</p>
+                    <p className="profile-kicker">{t("Profile details")}</p>
                     <h2 id="form-title" className="text-2xl">
-                      About you
+                      {t("About you")}
                     </h2>
                     <p className="text-sm text-ink-muted">
-                      Update the details used to compare opportunities.
+                      {t("Update the details used to compare opportunities.")}
                     </p>
                   </div>
                 </div>
@@ -405,7 +419,7 @@ export default function ProfilePage() {
               </section>
             )}
           </div>
-          <aside className="profile-sidebar" aria-label="Account and privacy">
+          <aside className="profile-sidebar" aria-label={t("Account and privacy")}>
             <AccountCard />
             <Card
               as="section"
@@ -413,11 +427,13 @@ export default function ProfilePage() {
               aria-labelledby="saved-title"
             >
               <h2 id="saved-title" className="flex items-center gap-2 text-lg">
-                <Bookmark aria-hidden="true" className="size-5 text-ink-accent" /> Saved opportunities
+                <Bookmark aria-hidden="true" className="size-5 text-ink-accent" /> {t("Saved opportunities")}
               </h2>
-              <p className="text-sm text-ink-muted">Return to the opportunities you have bookmarked.</p>
+              <p className="text-sm text-ink-muted">
+                {t("Return to the opportunities you have bookmarked.")}
+              </p>
               <Link to="/saved" className="profile-side-link">
-                View saved list <ArrowUpRight aria-hidden="true" className="size-4" />
+                {t("View saved list")} <ArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
             </Card>
             <Card
@@ -426,20 +442,21 @@ export default function ProfilePage() {
               aria-labelledby="privacy-title"
             >
               <h2 id="privacy-title" className="flex items-center gap-2 text-lg">
-                <LockKeyhole aria-hidden="true" className="size-5 text-ink-accent" /> Privacy
+                <LockKeyhole aria-hidden="true" className="size-5 text-ink-accent" /> {t("Privacy")}
               </h2>
               {profile && (
                 <p className="stored-note" data-testid="profile-stored">
-                  Saved on{" "}
+                  {t("Saved on")}{" "}
                   <time dateTime={profile.updatedOn}>
-                    {profile.updatedOn ? formatDate(profile.updatedOn) : "an earlier visit"}
+                    {profile.updatedOn ? formatDate(profile.updatedOn) : t("an earlier visit")}
                   </time>
-                  . {shared ? "Forgotten when this tab closes." : "Kept until you delete it."}
+                  . {shared ? t("Forgotten when this tab closes.") : t("Kept until you delete it.")}
                 </p>
               )}
               <p className="text-sm text-ink-muted">
-                Kept in this browser. Without signing in there is no server copy. When Google is connected, it
-                also syncs to your account. The assistant can read comparison results, never your answers.
+                {t(
+                  "Kept in this browser. Without signing in there is no server copy. When Google is connected, it also syncs to your account. The assistant can read comparison results, never your answers.",
+                )}
               </p>
             </Card>
           </aside>
@@ -448,12 +465,12 @@ export default function ProfilePage() {
         <Modal
           open={confirming}
           onClose={() => setConfirming(false)}
-          title="Delete your profile?"
-          description="This removes your profile details and photo. It cannot be undone."
+          title={t("Delete your profile?")}
+          description={t("This removes your profile details and photo. It cannot be undone.")}
           footer={
             <>
               <Button variant="secondary" onClick={() => setConfirming(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 variant="danger"
@@ -464,7 +481,7 @@ export default function ProfilePage() {
                   requestAnimationFrame(() => document.getElementById("profile-education")?.focus());
                 }}
               >
-                Delete my profile
+                {t("Delete my profile")}
               </Button>
             </>
           }

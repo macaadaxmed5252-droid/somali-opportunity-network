@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { Button, Modal } from "../ui";
 import { drawPhoto, MAX_ZOOM, placement, renderPhoto } from "../../hooks/useProfilePhoto.js";
+import { useT } from "../../lib/i18n.js";
 
 // The editing frame, in its own pixels. The canvas is drawn at the screen's pixel density and
 // shown at up to 18rem; pointer moves are scaled from screen pixels to frame pixels.
@@ -24,6 +25,7 @@ const limited = (photo, current, change) => {
  * The caller gives each photo its own `key`, so every photo starts centred.
  */
 export function PhotoEditor({ photo, onCancel, onSave }) {
+  const { t } = useT();
   const canvasRef = useRef(null);
   const drag = useRef(null);
   const [view, setView] = useState(START);
@@ -91,7 +93,7 @@ export function PhotoEditor({ photo, onCancel, onSave }) {
     try {
       onSave(renderPhoto(photo, view, FRAME));
     } catch (problem) {
-      setError(problem.message || "The photo could not be saved.");
+      setError(problem.message ? t(problem.message) : t("The photo could not be saved."));
     }
   }
 
@@ -99,15 +101,15 @@ export function PhotoEditor({ photo, onCancel, onSave }) {
     <Modal
       open={!!photo}
       onClose={onCancel}
-      title="Adjust your photo"
-      description="Drag the photo to move it, and zoom to choose how much of it shows in the circle."
+      title={t("Adjust your photo")}
+      description={t("Drag the photo to move it, and zoom to choose how much of it shows in the circle.")}
       footer={
         <>
           <Button variant="secondary" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button onClick={save} data-testid="photo-save">
-            Save photo
+            {t("Save photo")}
           </Button>
         </>
       }
@@ -119,7 +121,7 @@ export function PhotoEditor({ photo, onCancel, onSave }) {
               ref={canvasRef}
               tabIndex={0}
               role="img"
-              aria-label="Photo position. Drag, or use the arrow keys to move it; plus and minus zoom."
+              aria-label={t("Photo position. Drag, or use the arrow keys to move it; plus and minus zoom.")}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={endDrag}
@@ -131,10 +133,10 @@ export function PhotoEditor({ photo, onCancel, onSave }) {
           <div className="photo-zoom">
             <button type="button" className="photo-zoom-button" onClick={() => zoomBy(-0.2)}>
               <Minus aria-hidden="true" className="size-4" />
-              <span className="sr-only">Zoom out</span>
+              <span className="sr-only">{t("Zoom out")}</span>
             </button>
             <label className="sr-only" htmlFor="photo-zoom">
-              Zoom
+              {t("Zoom")}
             </label>
             <input
               id="photo-zoom"
@@ -148,11 +150,11 @@ export function PhotoEditor({ photo, onCancel, onSave }) {
             />
             <button type="button" className="photo-zoom-button" onClick={() => zoomBy(0.2)}>
               <Plus aria-hidden="true" className="size-4" />
-              <span className="sr-only">Zoom in</span>
+              <span className="sr-only">{t("Zoom in")}</span>
             </button>
             <button type="button" className="photo-zoom-button" onClick={() => setView(START)}>
               <RotateCcw aria-hidden="true" className="size-4" />
-              <span className="sr-only">Reset position and zoom</span>
+              <span className="sr-only">{t("Reset position and zoom")}</span>
             </button>
           </div>
           {error && (

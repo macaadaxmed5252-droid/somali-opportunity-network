@@ -6,6 +6,7 @@ import { DemoBadge } from "./OpportunityMeta.jsx";
 import { ReadinessSummary } from "./ReadinessPanel.jsx";
 import { SaveButton } from "./SaveButton.jsx";
 import { formatDate } from "../../lib/dates.js";
+import { tr, useT } from "../../lib/i18n.js";
 
 const DEADLINE_TONE = { soon: "warning", open: "success", closed: "danger", no_date: "neutral" };
 const NO_DATE_TEXT = {
@@ -18,9 +19,16 @@ const NO_DATE_TEXT = {
 
 function deadlineLabel(deadline) {
   if (deadline.status === "closed")
-    return deadline.date ? `Closed on ${formatDate(deadline.date)}` : "Closed for this round";
-  if (deadline.status === "no_date") return NO_DATE_TEXT[deadline.type] ?? NO_DATE_TEXT.not_stated;
-  const days = deadline.daysLeft === 0 ? "closes today" : `${deadline.daysLeft} days left`;
+    return deadline.date
+      ? tr("Closed on {date}", { date: formatDate(deadline.date) })
+      : tr("Closed for this round");
+  if (deadline.status === "no_date") return tr(NO_DATE_TEXT[deadline.type] ?? NO_DATE_TEXT.not_stated);
+  const days =
+    deadline.daysLeft === 0
+      ? tr("closes today")
+      : deadline.daysLeft === 1
+        ? tr("1 day left")
+        : tr("{n} days left", { n: deadline.daysLeft });
   return `${formatDate(deadline.date)} · ${days}`;
 }
 
@@ -29,6 +37,7 @@ function deadlineLabel(deadline) {
  * provider names (the visitor ticks what is ready) and one next step.
  */
 export function PlanItem({ item, onToggle, disabled = false }) {
+  const { t } = useT();
   const { record, deadline, documents, documentsDone, readiness, nextStep } = item;
   const demo = isDemo(record);
   const docsId = `plan-docs-${record.id}`;
@@ -59,15 +68,15 @@ export function PlanItem({ item, onToggle, disabled = false }) {
       {documents.length > 0 ? (
         <fieldset className="plan-docs" aria-describedby={`${docsId}-count`}>
           <legend className="plan-docs-legend">
-            Documents to prepare
+            {t("Documents to prepare")}
             <span id={`${docsId}-count`} className="plan-docs-count">
-              {documentsDone} of {documents.length} ready
+              {t("{done} of {total} ready", { done: documentsDone, total: documents.length })}
             </span>
           </legend>
           <div
             className="plan-progress"
             role="progressbar"
-            aria-label={`Documents ready for ${record.title}`}
+            aria-label={t("Documents ready for {title}", { title: record.title })}
             aria-valuemin={0}
             aria-valuemax={documents.length}
             aria-valuenow={documentsDone}
@@ -95,21 +104,21 @@ export function PlanItem({ item, onToggle, disabled = false }) {
         </fieldset>
       ) : (
         <p className="text-sm text-ink-muted">
-          No document list is recorded here. The official page lists what to send.
+          {t("No document list is recorded here. The official page lists what to send.")}
         </p>
       )}
 
       <p className="plan-next" data-testid="plan-next" data-kind={nextStep.kind}>
         <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
         <span>
-          <span className="font-semibold text-ink-strong">Next step: </span>
-          {nextStep.text}
+          <span className="font-semibold text-ink-strong">{t("Next step:")} </span>
+          {t(nextStep.text)}
         </span>
       </p>
 
       <div className="plan-item-actions">
         {demo ? (
-          <span className="text-sm text-ink-muted">Example address, not a real page</span>
+          <span className="text-sm text-ink-muted">{t("Example address, not a real page")}</span>
         ) : (
           <a
             href={record.officialUrl}
@@ -117,9 +126,9 @@ export function PlanItem({ item, onToggle, disabled = false }) {
             rel="noopener noreferrer"
             className="text-sm font-medium"
           >
-            Official page
+            {t("Official page")}
             <ExternalLink aria-hidden="true" className="ml-1 inline size-3.5" />
-            <span className="sr-only"> for {record.title} (opens in a new tab)</span>
+            <span className="sr-only"> {t("for {title} (opens in a new tab)", { title: record.title })}</span>
           </a>
         )}
         <SaveButton id={record.id} title={record.title} />

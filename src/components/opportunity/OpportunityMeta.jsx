@@ -2,6 +2,7 @@ import { CalendarClock, CircleCheck, CircleHelp, CircleX, FlaskConical, Globe2, 
 import { Badge } from "../ui";
 import { todayIso } from "../../lib/dates.js";
 import { deadlineInfo, eligibilityInfo } from "./format.js";
+import { useT } from "../../lib/i18n.js";
 
 const GRADE_STYLE = {
   explicit: { tone: "success", icon: CircleCheck },
@@ -12,6 +13,7 @@ const GRADE_STYLE = {
 
 /** Whether applicants from Somalia can apply, in words (never colour alone). */
 export function EligibilityBadge({ grade }) {
+  useT(); // labels follow the page language
   const { tone, icon } = GRADE_STYLE[grade] ?? GRADE_STYLE.not_stated;
   return (
     <Badge tone={tone} icon={icon}>
@@ -22,23 +24,26 @@ export function EligibilityBadge({ grade }) {
 
 /** Marks a record whose last check is old: confirm on the provider's site (V-4). */
 export function StaleBadge() {
+  const { t } = useT();
   return (
     <Badge tone="warning" icon={History}>
-      Needs re-check
+      {t("Needs re-check")}
     </Badge>
   );
 }
 
 /** Marks fictional demonstration content wherever a record appears. */
 export function DemoBadge() {
+  const { t } = useT();
   return (
     <Badge tone="accent" icon={FlaskConical}>
-      Demonstration
+      {t("Demonstration")}
     </Badge>
   );
 }
 
 export function DeadlineText({ deadline, today = todayIso(), className }) {
+  useT();
   const info = deadlineInfo(deadline, today);
   return (
     <span className={className}>

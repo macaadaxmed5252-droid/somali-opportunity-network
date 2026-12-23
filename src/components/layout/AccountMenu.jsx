@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Bookmark, LogIn, LogOut, UserRound, UserRoundPen } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { useAccount } from "../../hooks/useAccount.js";
+import { useT } from "../../lib/i18n.js";
 
 export function AccountMenu() {
+  const { t } = useT();
   const account = useAccount();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -38,7 +40,7 @@ export function AccountMenu() {
       setOpen(false);
       trigger.current?.focus();
     } else {
-      setError("Could not sign out. Please try again.");
+      setError(t("Could not sign out. Please try again."));
     }
   }
 
@@ -48,10 +50,10 @@ export function AccountMenu() {
       <button
         ref={trigger}
         type="button"
-        aria-label="Account menu"
+        aria-label={t("Account menu")}
         aria-expanded={open}
         aria-controls="account-popover"
-        title="Account"
+        title={t("Account")}
         onClick={() => {
           setOpen(!open);
           setError("");
@@ -61,38 +63,38 @@ export function AccountMenu() {
         <UserRound aria-hidden="true" className="size-5" />
       </button>
       {open && (
-        <div id="account-popover" className="account-popover" aria-label="Account options">
+        <div id="account-popover" className="account-popover" aria-label={t("Account options")}>
           <div className="account-popover-heading">
             <span className="account-avatar">
               <UserRound aria-hidden="true" className="size-5" />
             </span>
             <div className="min-w-0">
               <p className="font-semibold text-ink-strong">
-                {signedIn ? account.user?.name || "Your account" : "Your account"}
+                {signedIn ? account.user?.name || t("Your account") : t("Your account")}
               </p>
               <p className="text-xs text-ink-muted">
-                {signedIn ? "Signed in" : "Profile and saved opportunities"}
+                {signedIn ? t("Signed in") : t("Profile and saved opportunities")}
               </p>
             </div>
           </div>
           {account.status === "loading" && (
-            <p className="px-3 py-2 text-sm text-ink-muted">Checking your account…</p>
+            <p className="px-3 py-2 text-sm text-ink-muted">{t("Checking your account…")}</p>
           )}
           {account.status === "signed_out" && (
             <a className="account-option" href={account.signInHref(pathname)}>
-              <LogIn aria-hidden="true" className="size-4" /> Sign in with Google
+              <LogIn aria-hidden="true" className="size-4" /> {t("Sign in with Google")}
             </a>
           )}
           <Link className="account-option" to="/profile" onClick={() => setOpen(false)}>
             <UserRoundPen aria-hidden="true" className="size-4" />{" "}
-            {signedIn ? "Manage profile" : "Create or edit profile"}
+            {signedIn ? t("Manage profile") : t("Create or edit profile")}
           </Link>
           <Link className="account-option" to="/saved" onClick={() => setOpen(false)}>
-            <Bookmark aria-hidden="true" className="size-4" /> Saved opportunities
+            <Bookmark aria-hidden="true" className="size-4" /> {t("Saved opportunities")}
           </Link>
           {signedIn && (
             <button className="account-option" type="button" disabled={account.busy} onClick={signOut}>
-              <LogOut aria-hidden="true" className="size-4" /> Sign out
+              <LogOut aria-hidden="true" className="size-4" /> {t("Sign out")}
             </button>
           )}
           {error && (

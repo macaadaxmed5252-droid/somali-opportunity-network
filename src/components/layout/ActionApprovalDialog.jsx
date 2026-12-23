@@ -1,5 +1,6 @@
 import { Button, Modal } from "../ui";
 import { useActionApproval } from "../../hooks/useActionApproval.js";
+import { useT } from "../../lib/i18n.js";
 
 /**
  * The visitor's approval for a website action that changes something, such as the assistant
@@ -7,6 +8,7 @@ import { useActionApproval } from "../../hooks/useActionApproval.js";
  * button approves; closing the dialog any other way declines.
  */
 export function ActionApprovalDialog() {
+  const { t } = useT();
   const { request, answer } = useActionApproval();
   return (
     <Modal
@@ -18,10 +20,10 @@ export function ActionApprovalDialog() {
         request && (
           <>
             <Button variant="secondary" onClick={() => answer(false)}>
-              {request.declineLabel || "Don't allow"}
+              {request.declineLabel || t("Don't allow")}
             </Button>
             <Button onClick={() => answer(true)} data-testid="approve-action">
-              {request.approveLabel || "Allow"}
+              {request.approveLabel || t("Allow")}
             </Button>
           </>
         )
@@ -38,9 +40,9 @@ export function ActionApprovalDialog() {
             ))}
           </dl>
           <details className="mt-4 text-sm">
-            <summary className="cursor-pointer text-ink-muted">Technical details</summary>
+            <summary className="cursor-pointer text-ink-muted">{t("Technical details")}</summary>
             <p className="mt-2">
-              Action <code className="font-mono">{request.action}</code> on{" "}
+              {t("Action")} <code className="font-mono">{request.action}</code> {t("on")}{" "}
               <span className="font-mono">{request.origin}</span>
             </p>
             <pre className="mt-2 overflow-x-auto rounded-md bg-sunken p-3 font-mono text-xs">

@@ -19,6 +19,7 @@ import { PageBody } from "../components/layout/PageHeader.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useAssistant } from "../hooks/useAssistant.js";
 import { usePartnerSites } from "../hooks/usePartnerSites.js";
+import { useT } from "../lib/i18n.js";
 
 // Key points under the page title, each said in full further down the page.
 const ASSISTANT_FACTS = [
@@ -44,16 +45,17 @@ const PHASES = {
 // One quiet row above the chat: the assistant's state in words, Stop while it works, and the
 // provider setup (never the key itself).
 function StatusBar({ state, stop }) {
+  const { t } = useT();
   const phase = PHASES[state.phase] ?? PHASES.loading;
   const running = state.phase === "running";
   const setup = state.setup;
   return (
     <section aria-labelledby="assistant-status-title" className="chat-status">
       <h2 id="assistant-status-title" className="sr-only">
-        Assistant status
+        {t("Assistant status")}
       </h2>
       <div className="flex flex-wrap items-center gap-3">
-        <Badge tone={phase.tone}>{phase.label}</Badge>
+        <Badge tone={phase.tone}>{t(phase.label)}</Badge>
         {running && <Spinner size="sm" decorative />}
         <p
           id="assistant-status"
@@ -62,31 +64,31 @@ function StatusBar({ state, stop }) {
           data-testid="assistant-status"
           data-phase={state.phase}
         >
-          {statusText(state)}
+          {statusText(state, t)}
         </p>
         {running && (
           <Button variant="secondary" size="sm" icon={CircleStop} onClick={stop} data-testid="assistant-stop">
-            Stop
+            {t("Stop")}
           </Button>
         )}
       </div>
       {setup && (
         <dl className="chat-setup">
           <div>
-            <dt>AI provider</dt>
+            <dt>{t("AI provider")}</dt>
             <dd className="font-mono" data-testid="assistant-router">
-              {setup.router || "none"}
+              {setup.router || t("none")}
             </dd>
           </div>
           <div>
-            <dt>Model</dt>
+            <dt>{t("Model")}</dt>
             <dd className="font-mono" data-testid="assistant-model">
-              {setup.model || "none"}
+              {setup.model || t("none")}
             </dd>
           </div>
           <div>
-            <dt>Your key</dt>
-            <dd>{setup.keySaved ? "Saved in this browser only (never shown)" : "Not set"}</dd>
+            <dt>{t("Your key")}</dt>
+            <dd>{setup.keySaved ? t("Saved in this browser only (never shown)") : t("Not set")}</dd>
           </div>
         </dl>
       )}
@@ -98,10 +100,12 @@ function StatusBar({ state, stop }) {
 const USE_STEPS = [
   {
     title: "Connect an AI provider",
-    text: (
+    // The button names stay in English: they are the official runtime's own labels.
+    text: (t) => (
       <>
-        Open ⚙ AI model settings under the chat. Select <strong>Connect with OpenRouter</strong> or{" "}
-        <strong>Connect with Otari</strong>, or paste a key, then <strong>Save and start</strong>.
+        {t("Open ⚙ AI model settings under the chat. Select")} <strong>Connect with OpenRouter</strong>{" "}
+        {t("or")} <strong>Connect with Otari</strong>, {t("or paste a key, then")}{" "}
+        <strong>Save and start</strong>.
       </>
     ),
   },
@@ -120,11 +124,12 @@ function currentStep(phase) {
 }
 
 function UseSteps({ phase }) {
+  const { t } = useT();
   const current = currentStep(phase);
   return (
     <section aria-labelledby="use-title">
       <h2 id="use-title" className="sr-only">
-        How to use the assistant
+        {t("How to use the assistant")}
       </h2>
       <ol className="use-steps">
         {USE_STEPS.map((step, i) => {
@@ -136,10 +141,12 @@ function UseSteps({ phase }) {
               </span>
               <span className="min-w-0">
                 <span className="block font-semibold text-ink-strong">
-                  {state === "done" && <span className="sr-only">Done: </span>}
-                  {step.title}
+                  {state === "done" && <span className="sr-only">{t("Done:")} </span>}
+                  {t(step.title)}
                 </span>
-                <span className="mt-1 block text-sm text-ink-muted">{step.text}</span>
+                <span className="mt-1 block text-sm text-ink-muted">
+                  {typeof step.text === "function" ? step.text(t) : t(step.text)}
+                </span>
               </span>
             </li>
           );
@@ -149,25 +156,29 @@ function UseSteps({ phase }) {
   );
 }
 
-function statusText(state) {
+function statusText(state, t) {
   switch (state.phase) {
     case "needs_key":
-      return "To start, connect an AI provider in ⚙ AI model settings below. Nothing is sent until you do.";
+      return t(
+        "To start, connect an AI provider in ⚙ AI model settings below. Nothing is sent until you do.",
+      );
     case "ready":
-      return "Ready. Write your question in the chat below.";
+      return t("Ready. Write your question in the chat below.");
     case "running":
-      return `${state.step || "Working"}…`;
+      return `${state.step || t("Working")}…`;
     case "done":
-      return "Answered. Every fact comes from this site's verified records; check the official links before you apply.";
+      return t(
+        "Answered. Every fact comes from this site's verified records; check the official links before you apply.",
+      );
     case "failed":
-      return "The request could not finish. The chat below says why and what to try next.";
+      return t("The request could not finish. The chat below says why and what to try next.");
     case "stopped":
-      return "You stopped the request. Nothing more runs for it. You can ask again.";
+      return t("You stopped the request. Nothing more runs for it. You can ask again.");
     case "boot_failed":
     case "load_failed":
-      return "The assistant could not load. You can still browse and search the opportunities yourself.";
+      return t("The assistant could not load. You can still browse and search the opportunities yourself.");
     default:
-      return "Starting the assistant…";
+      return t("Starting the assistant…");
   }
 }
 
@@ -177,34 +188,36 @@ function statusText(state) {
  * card in the chat, which names the same site and shows the request first.
  */
 function PartnerSites() {
+  const { t } = useT();
   const { partners, failed } = usePartnerSites();
   return (
     <div className="know-col" data-testid="partner-sites">
-      <h3 className="know-title">Partner site</h3>
-      {failed && <p>The partner list could not be loaded.</p>}
+      <h3 className="know-title">{t("Partner site")}</h3>
+      {failed && <p>{t("The partner list could not be loaded.")}</p>}
       {partners?.map((p) => (
         <div key={p.network_url} className="flex flex-col gap-3" data-partner-origin={p.origin}>
           <p>
-            For research calls such as PhD positions, the assistant can ask{" "}
+            {t("For research calls such as PhD positions, the assistant can ask")}{" "}
             <a href={p.page_url} rel="noopener noreferrer" target="_blank">
               {p.name}
               <ExternalLink aria-hidden="true" className="ml-1 inline size-3.5 align-[-0.1em]" />
             </a>
-            . {p.run_by} It asks only after you select <strong>Allow</strong> on a card in the chat.
+            . {t(p.run_by)} {t("It asks only after you select")} <strong>Allow</strong>{" "}
+            {t("on a card in the chat.")}
           </p>
           <dl className="know-facts">
-            <dt>Origin</dt>
+            <dt>{t("Origin")}</dt>
             <dd className="break-all" data-testid="partner-origin">
               {p.origin}
             </dd>
-            <dt>Network</dt>
+            <dt>{t("Network")}</dt>
             <dd className="break-all" data-testid="partner-network">
               {p.network_url}
             </dd>
-            <dt>It gets</dt>
-            <dd>{p.receives}</dd>
-            <dt>It cannot</dt>
-            <dd>{p.cannot}</dd>
+            <dt>{t("It gets")}</dt>
+            <dd>{t(p.receives)}</dd>
+            <dt>{t("It cannot")}</dt>
+            <dd>{t(p.cannot)}</dd>
           </dl>
         </div>
       ))}
@@ -246,7 +259,8 @@ function askExample(text) {
 }
 
 function AssistantHero({ phase }) {
-  useDocumentTitle("Opportunity assistant");
+  const { t } = useT();
+  useDocumentTitle(t("Opportunity assistant"));
   const stage = flowStage(phase);
   const status = PHASES[phase] ?? PHASES.loading;
   return (
@@ -254,39 +268,42 @@ function AssistantHero({ phase }) {
       <div className="mx-auto grid max-w-content items-center gap-12 px-4 pt-12 pb-16 md:px-6 md:pt-16 md:pb-20 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className="eyebrow glass rise text-ink-inverse-accent" style={{ "--rise-delay": "0ms" }}>
-            Ask, compare, decide
+            {t("Ask, compare, decide")}
           </p>
           <h1 className="rise mt-5 text-4xl md:text-5xl lg:text-[3.75rem]" style={{ "--rise-delay": "60ms" }}>
-            Opportunity <span className="ink-gradient">assistant</span>
+            {t("Opportunity")} <span className="ink-gradient">{t("assistant")}</span>
           </h1>
           <p
             className="rise mt-5 max-w-xl font-serif text-xl text-ink-inverse md:text-2xl"
             style={{ "--rise-delay": "120ms" }}
           >
-            Ask in your own words. Get answers you can check.
+            {t("Ask in your own words. Get answers you can check.")}
           </p>
           <p className="rise mt-4 max-w-prose text-ink-inverse-muted" style={{ "--rise-delay": "160ms" }}>
-            Describe what you need: a subject, a level of study, a country or a budget. Two agents search the
-            same verified records you can browse, and every answer links to its official source.
+            {t(
+              "Describe what you need: a subject, a level of study, a country or a budget. Two agents search the same verified records you can browse, and every answer links to its official source.",
+            )}
           </p>
           <div className="rise mt-8 flex flex-wrap items-center gap-3" style={{ "--rise-delay": "200ms" }}>
             <a href="#assistant-chat" className={buttonClasses({ variant: "accent", size: "lg" })}>
-              Start asking
+              {t("Start asking")}
               <ArrowDown aria-hidden="true" className="size-5" />
             </a>
             <a href="/how-it-works" className="hero-link">
-              How the agents work
+              {t("How the agents work")}
               <ArrowRight aria-hidden="true" className="size-4" />
             </a>
           </div>
           <div className="rise mt-9" style={{ "--rise-delay": "240ms" }}>
-            <p className="text-xs font-semibold tracking-wide text-ink-inverse-muted uppercase">Try asking</p>
+            <p className="text-xs font-semibold tracking-wide text-ink-inverse-muted uppercase">
+              {t("Try asking")}
+            </p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {EXAMPLES.map((text) => (
                 <li key={text}>
-                  <button type="button" className="ask-chip" onClick={() => askExample(text)}>
+                  <button type="button" className="ask-chip" onClick={() => askExample(t(text))}>
                     <Sparkles aria-hidden="true" className="size-3.5 shrink-0" />
-                    {text}
+                    {t(text)}
                   </button>
                 </li>
               ))}
@@ -297,9 +314,9 @@ function AssistantHero({ phase }) {
         <div className="rise" style={{ "--rise-delay": "200ms" }}>
           <div className="agent-flow">
             <div className="agent-flow-head">
-              <span className="text-sm font-semibold text-ink-inverse">How your question travels</span>
+              <span className="text-sm font-semibold text-ink-inverse">{t("How your question travels")}</span>
               <span className="shrink-0 whitespace-nowrap">
-                <Badge tone={status.tone}>{status.label}</Badge>
+                <Badge tone={status.tone}>{t(status.label)}</Badge>
               </span>
             </div>
             <ol className="agent-flow-list">
@@ -312,8 +329,8 @@ function AssistantHero({ phase }) {
                     <Icon className="size-4.5" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-semibold text-ink-inverse">{title}</span>
-                    <span className="block text-sm text-ink-inverse-muted">{text}</span>
+                    <span className="block font-semibold text-ink-inverse">{t(title)}</span>
+                    <span className="block text-sm text-ink-inverse-muted">{t(text)}</span>
                   </span>
                 </li>
               ))}
@@ -322,7 +339,7 @@ function AssistantHero({ phase }) {
               {ASSISTANT_FACTS.map(({ icon: Icon, text }) => (
                 <li key={text}>
                   <Icon aria-hidden="true" className="size-4 shrink-0 text-ink-inverse-accent" />
-                  {text}
+                  {t(text)}
                 </li>
               ))}
             </ul>
@@ -334,6 +351,7 @@ function AssistantHero({ phase }) {
 }
 
 export default function AssistantPage() {
+  const { t } = useT();
   const { ref, state, limits, stop } = useAssistant();
   const unavailable = state.phase === "boot_failed" || state.phase === "load_failed";
 
@@ -348,16 +366,18 @@ export default function AssistantPage() {
           {unavailable && (
             <Alert
               tone="error"
-              title="The assistant is unavailable"
-              action={<Link to="/opportunities">Browse opportunities</Link>}
+              title={t("The assistant is unavailable")}
+              action={<Link to="/opportunities">{t("Browse opportunities")}</Link>}
             >
-              <p>The page still works: you can browse, search, filter and save opportunities yourself.</p>
+              <p>
+                {t("The page still works: you can browse, search, filter and save opportunities yourself.")}
+              </p>
             </Alert>
           )}
 
           <div id="assistant-chat" className="chat-shell">
             <StatusBar state={state} stop={stop} />
-            <section aria-label="Assistant chat, agents and AI model settings" className="chat-stage">
+            <section aria-label={t("Assistant chat, agents and AI model settings")} className="chat-stage">
               <div ref={ref} data-testid="assistant-mount" />
             </section>
           </div>
@@ -365,32 +385,40 @@ export default function AssistantPage() {
           <p className="flex gap-3 text-sm text-ink-muted">
             <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-accent" />
             <span>
-              <strong className="text-ink-strong">What is sent, and where.</strong> Your messages, and the
-              opportunity records the assistant reads, go to the AI provider you choose in ⚙ AI model
-              settings. Your key stays in this browser and is sent only to that provider: never to this site,
-              partner sites or anyone else. You approve every save before it happens.
+              <strong className="text-ink-strong">{t("What is sent, and where.")}</strong>{" "}
+              {t(
+                "Your messages, and the opportunity records the assistant reads, go to the AI provider you choose in ⚙ AI model settings. Your key stays in this browser and is sent only to that provider: never to this site, partner sites or anyone else. You approve every save before it happens.",
+              )}
             </span>
           </p>
 
           <section aria-labelledby="know-title" className="know">
             <h2 id="know-title" className="text-2xl">
-              Good to know
+              {t("Good to know")}
             </h2>
             <div className="know-grid">
               <div className="know-col">
-                <h3 className="know-title">Two agents</h3>
+                <h3 className="know-title">{t("Two agents")}</h3>
                 <p>
-                  The <strong>Opportunity Concierge</strong> understands your request and explains the answer.
-                  It hands every search to the <strong>Opportunity Researcher</strong>, which reads this
-                  site's verified records and changes nothing. The Agents panel shows each step.
+                  {t("The")} <strong>Opportunity Concierge</strong>{" "}
+                  {t("understands your request and explains the answer. It hands every search to the")}{" "}
+                  <strong>Opportunity Researcher</strong>
+                  {t(
+                    ", which reads this site's verified records and changes nothing. The Agents panel shows each step.",
+                  )}
                 </p>
               </div>
               <div className="know-col">
-                <h3 className="know-title">Limits</h3>
+                <h3 className="know-title">{t("Limits")}</h3>
                 <p>
                   {limits
-                    ? `Each question stops after ${limits.seconds} seconds, ${limits.agentCalls} agent runs or ${limits.stepsPerAgent} steps per agent. You can press Stop at any time.`
-                    : "Each question has a time limit and a step limit, and you can press Stop at any time."}
+                    ? t(
+                        "Each question stops after {seconds} seconds, {runs} agent runs or {steps} steps per agent. You can press Stop at any time.",
+                        { seconds: limits.seconds, runs: limits.agentCalls, steps: limits.stepsPerAgent },
+                      )
+                    : t(
+                        "Each question has a time limit and a step limit, and you can press Stop at any time.",
+                      )}
                 </p>
               </div>
               <PartnerSites />

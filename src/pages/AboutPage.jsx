@@ -15,6 +15,7 @@ import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { CATEGORY_ICONS } from "../components/opportunity";
 import { CATEGORIES, ELIGIBILITY_GRADES } from "../config/opportunities.js";
 import { SOURCE_URL } from "../config/site.js";
+import { useT } from "../lib/i18n.js";
 
 // Key points under the page title, each told in full in the story below.
 const ABOUT_FACTS = [
@@ -33,17 +34,17 @@ const STORY = [
     kicker: "The problem",
     title: "Why it exists",
     icon: Compass,
-    body: (
+    body: (t) => (
       <>
         <p>
-          Education opportunities are spread across many websites, and it is often unclear whether applicants
-          from Somalia can apply. Lists copied from other lists go out of date, and the important detail, who
-          is eligible, is often missing.
+          {t(
+            "Education opportunities are spread across many websites, and it is often unclear whether applicants from Somalia can apply. Lists copied from other lists go out of date, and the important detail, who is eligible, is often missing.",
+          )}
         </p>
         <p>
-          Somali Opportunity Network brings scholarships, free courses, technology programs and programming
-          resources together, checks each one against its official source, and says plainly what is confirmed
-          and what is not.
+          {t(
+            "Somali Opportunity Network brings scholarships, free courses, technology programs and programming resources together, checks each one against its official source, and says plainly what is confirmed and what is not.",
+          )}
         </p>
       </>
     ),
@@ -53,11 +54,13 @@ const STORY = [
     kicker: "The people",
     title: "Who it is for",
     icon: Users,
-    body: (
+    body: (t) => (
       <ul className="flex list-disc flex-col gap-2 pl-5">
-        <li>Secondary school leavers and university students looking for scholarships.</li>
-        <li>Self-taught learners and developers looking for free, good-quality courses and resources.</li>
-        <li>Teachers, parents and mentors who help others find their next step.</li>
+        <li>{t("Secondary school leavers and university students looking for scholarships.")}</li>
+        <li>
+          {t("Self-taught learners and developers looking for free, good-quality courses and resources.")}
+        </li>
+        <li>{t("Teachers, parents and mentors who help others find their next step.")}</li>
       </ul>
     ),
   },
@@ -66,9 +69,9 @@ const STORY = [
     kicker: "The scope",
     title: "What it covers",
     icon: Layers,
-    body: (
+    body: (t) => (
       <>
-        <p>The site focuses on education, in four categories:</p>
+        <p>{t("The site focuses on education, in four categories:")}</p>
         <ul className="grid gap-2 sm:grid-cols-2">
           {CATEGORIES.map((category) => {
             const Icon = CATEGORY_ICONS[category.id];
@@ -80,9 +83,9 @@ const STORY = [
                     to={`/opportunities?category=${category.id}`}
                     className="font-semibold text-ink-strong"
                   >
-                    {category.plural}
+                    {t(category.plural)}
                   </Link>
-                  <span className="mt-0.5 block text-sm text-ink-muted">{category.description}</span>
+                  <span className="mt-0.5 block text-sm text-ink-muted">{t(category.description)}</span>
                 </span>
               </li>
             );
@@ -96,12 +99,12 @@ const STORY = [
     kicker: "The method",
     title: "How each record is checked",
     icon: BadgeCheck,
-    body: (
+    body: (t) => (
       <>
         <p>
-          Official sources only, with the date of every check. Each record links to the provider’s own page
-          and its sources, and facts the source does not give are shown as unknown. Every record also says how
-          far the source supports applicants from Somalia:
+          {t(
+            "Official sources only, with the date of every check. Each record links to the provider’s own page and its sources, and facts the source does not give are shown as unknown. Every record also says how far the source supports applicants from Somalia:",
+          )}
         </p>
         <dl className="grid gap-2 text-sm">
           {Object.entries(ELIGIBILITY_GRADES).map(([grade, { label, description }]) => (
@@ -109,8 +112,8 @@ const STORY = [
               key={grade}
               className="grid gap-x-3 rounded-xl border border-line/60 p-3 sm:grid-cols-[11rem_1fr]"
             >
-              <dt className="font-semibold text-ink-strong">{label}</dt>
-              <dd className="text-ink-muted">{description}</dd>
+              <dt className="font-semibold text-ink-strong">{t(label)}</dt>
+              <dd className="text-ink-muted">{t(description)}</dd>
             </div>
           ))}
         </dl>
@@ -122,14 +125,16 @@ const STORY = [
     kicker: "The rules",
     title: "Principles",
     icon: Scale,
-    body: (
+    body: (t) => (
       <ul className="flex list-disc flex-col gap-2 pl-5">
-        <li>Uncertainty is shown, never hidden: “not stated” means the source does not say.</li>
+        <li>{t("Uncertainty is shown, never hidden: “not stated” means the source does not say.")}</li>
         <li>
-          No tracking, and no account needed: saved opportunities stay in your browser. Signing in with Google
-          is optional (see the <Link to="/privacy">privacy policy</Link>).
+          {t(
+            "No tracking, and no account needed: saved opportunities stay in your browser. Signing in with Google is optional (see the",
+          )}{" "}
+          <Link to="/privacy">{t("privacy policy")}</Link>).
         </li>
-        <li>The site never applies, books or submits anything on your behalf.</li>
+        <li>{t("The site never applies, books or submits anything on your behalf.")}</li>
       </ul>
     ),
   },
@@ -138,11 +143,12 @@ const STORY = [
     kicker: "The technology",
     title: "The open agentic web",
     icon: Globe2,
-    body: (
+    body: (t) => (
       <p>
-        The project is an entry in the Open Agentic Web Challenge. It publishes its own agent network in an
-        open format, so browsers and other websites can work with the same verified records.{" "}
-        <Link to="/how-it-works">See how it works</Link>.
+        {t(
+          "The project is an entry in the Open Agentic Web Challenge. It publishes its own agent network in an open format, so browsers and other websites can work with the same verified records.",
+        )}{" "}
+        <Link to="/how-it-works">{t("See how it works")}</Link>.
       </p>
     ),
   },
@@ -151,18 +157,19 @@ const STORY = [
     kicker: "The independence",
     title: "Independent and open source",
     icon: HeartHandshake,
-    body: (
+    body: (t) => (
       <>
         <p>
-          Somali Opportunity Network is not affiliated with the providers it lists. Decisions about
-          applications are made only by each provider.
+          {t(
+            "Somali Opportunity Network is not affiliated with the providers it lists. Decisions about applications are made only by each provider.",
+          )}
         </p>
         <p>
-          The code is open source under the Apache License 2.0.{" "}
+          {t("The code is open source under the Apache License 2.0.")}{" "}
           <a href={SOURCE_URL} rel="noopener noreferrer">
-            Read the source code
+            {t("Read the source code")}
           </a>{" "}
-          or report a problem there.
+          {t("or report a problem there.")}
         </p>
       </>
     ),
@@ -170,6 +177,7 @@ const STORY = [
 ];
 
 function StoryStep({ step, index }) {
+  const { t } = useT();
   const { id, kicker, title, icon: Icon, body } = step;
   const number = String(index + 1).padStart(2, "0");
   return (
@@ -184,28 +192,31 @@ function StoryStep({ step, index }) {
           </span>
           <div>
             <p className="story-kicker">
-              <span className="sr-only">Step </span>
-              {number} · {kicker}
+              <span className="sr-only">{t("Step")} </span>
+              {number} · {t(kicker)}
             </p>
             <h2 id={`${id}-title`} className="mt-1 text-2xl">
-              {title}
+              {t(title)}
             </h2>
           </div>
         </div>
-        {body}
+        {body(t)}
       </section>
     </li>
   );
 }
 
 export default function AboutPage() {
+  const { t } = useT();
   return (
     <>
       <PageHeader
-        eyebrow="About the project"
-        title="About"
-        lead="Somali Opportunity Network is an independent, open-source guide to scholarships, free courses, technology programs and programming resources. It is built for students and developers in Somalia, so every record says plainly whether applicants from Somalia can apply, and links to its official source."
-        facts={ABOUT_FACTS}
+        eyebrow={t("About the project")}
+        title={t("About")}
+        lead={t(
+          "Somali Opportunity Network is an independent, open-source guide to scholarships, free courses, technology programs and programming resources. It is built for students and developers in Somalia, so every record says plainly whether applicants from Somalia can apply, and links to its official source.",
+        )}
+        facts={ABOUT_FACTS.map((fact) => ({ ...fact, text: t(fact.text) }))}
         art={<HeaderArt name="journey" />}
       />
       <PageBody>

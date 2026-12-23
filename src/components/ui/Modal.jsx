@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { cx } from "../../lib/cx.js";
+import { useT } from "../../lib/i18n.js";
 
 /**
  * Modal dialog on the native <dialog> element: the browser provides the focus trap, Escape,
@@ -11,6 +12,7 @@ import { cx } from "../../lib/cx.js";
  * Props: open, onClose, title, description, children (body), footer (actions).
  */
 export function Modal({ open, onClose, title, description, footer, children, className }) {
+  const { t } = useT();
   const ref = useRef(null);
   const headingRef = useRef(null);
   const returnFocus = useRef(null);
@@ -71,7 +73,7 @@ export function Modal({ open, onClose, title, description, footer, children, cla
           className="-mt-1 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink-strong hover:bg-sunken"
         >
           <X aria-hidden="true" className="size-5" />
-          <span className="sr-only">Close dialog</span>
+          <span className="sr-only">{t("Close dialog")}</span>
         </button>
       </div>
       {children && <div className="px-6 py-5">{children}</div>}

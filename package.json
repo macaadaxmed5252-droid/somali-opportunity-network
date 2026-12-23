@@ -20,6 +20,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "check:imports": "node scripts/check-imports.mjs",
     "check:routes": "node scripts/check-routes.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",

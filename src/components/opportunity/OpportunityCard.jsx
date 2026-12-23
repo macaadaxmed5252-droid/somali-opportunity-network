@@ -5,6 +5,7 @@ import { categoryLabel, costLabel, isDemo, isStale } from "./format.js";
 import { CATEGORY_ICONS } from "./categoryIcons.js";
 import { DeadlineText, DemoBadge, EligibilityBadge, StaleBadge } from "./OpportunityMeta.jsx";
 import { SaveButton } from "./SaveButton.jsx";
+import { useT } from "../../lib/i18n.js";
 
 /**
  * One opportunity in a list. The title link is the card's main action; the save button is a
@@ -12,6 +13,7 @@ import { SaveButton } from "./SaveButton.jsx";
  * heading order correct wherever the card is used.
  */
 export function OpportunityCard({ record, headingLevel = 3, today }) {
+  const { t } = useT();
   const Heading = `h${headingLevel}`;
   const Icon = CATEGORY_ICONS[record.category] ?? Building2;
   return (
@@ -42,20 +44,20 @@ export function OpportunityCard({ record, headingLevel = 3, today }) {
       <p className="text-sm">{record.summary}</p>
       <dl className="mt-auto grid gap-2 rounded-lg bg-sunken/60 p-3 text-sm">
         <div>
-          <dt className="sr-only">Applicants from Somalia</dt>
+          <dt className="sr-only">{t("Applicants from Somalia")}</dt>
           <dd>
             <EligibilityBadge grade={record.somaliaEligibility?.grade} />
           </dd>
         </div>
         <div>
-          <dt className="sr-only">Cost</dt>
+          <dt className="sr-only">{t("Cost")}</dt>
           <dd>
             <Wallet aria-hidden="true" className="mr-1.5 inline size-4 align-[-0.2em] text-ink-muted" />
             {costLabel(record.cost)}
           </dd>
         </div>
         <div>
-          <dt className="sr-only">Deadline</dt>
+          <dt className="sr-only">{t("Deadline")}</dt>
           <dd>
             <DeadlineText deadline={record.deadline} today={today} />
           </dd>

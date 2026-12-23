@@ -31,7 +31,9 @@
             "Save the Elements of AI course to my list.",
             "Do I meet the requirements for the IsDB master's scholarship?",
             "Can you submit my Chevening application for me?",
-            "Are there PhD positions about internet governance?"
+            "Are there PhD positions about internet governance?",
+            "Ma jiraan koorsooyin Python ah oo bilaash ah oo aan Soomaaliya ka qaadan karo?",
+            "Which documents do I still need for the opportunities I saved?"
         ]
     },
 
@@ -141,7 +143,7 @@ How to work:
 - To save an opportunity, only when the visitor asks, call website_save_opportunity with its ID from the researcher; if you lack it, ask the researcher first.
 - For PhD positions, research calls, master's or exchange places (not listed here), ask opportunity_compass once, another team's site, with only the topic, such as: PhD calls about internet governance.
 - For "do I qualify", their plan or documents, ask the researcher.
-- Reply in the visitor's language (Somali or English). Keep answers short.
+- Reply in the visitor's language; ask agents in English. Keep answers short.
 {partner_rules}
 {cruse_rules}
 """,

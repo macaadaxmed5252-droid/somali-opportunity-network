@@ -1,6 +1,7 @@
 // Calendar reminders (RFC 5545 .ics) for confirmed deadlines only. Each deadline is an all-day
 // event with two alarms, 14 days and 3 days before. The file is made in the browser and saved
 // only when the visitor clicks the button: no agent action can download it.
+import { tr } from "./i18n.js";
 
 export const REMINDER_DAYS = [14, 3];
 const SITE = "somali-opportunity-network.pages.dev";
@@ -61,10 +62,10 @@ export function buildCalendar(items, now = new Date()) {
     "METHOD:PUBLISH",
   ];
   for (const item of dated) {
-    const summary = `Deadline: ${item.title}`;
+    const summary = tr("Deadline: {title}", { title: item.title });
     const description = [
-      `Closing date published by the provider. Check the official page before you apply.`,
-      item.url ? `Official page: ${item.url}` : "",
+      tr("Closing date published by the provider. Check the official page before you apply."),
+      item.url ? tr("Official page: {url}", { url: item.url }) : "",
       item.note ?? "",
     ]
       .filter(Boolean)
@@ -84,7 +85,7 @@ export function buildCalendar(items, now = new Date()) {
       lines.push(
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
-        `DESCRIPTION:${text(`${item.title} closes in ${days} days`)}`,
+        `DESCRIPTION:${text(tr("{title} closes in {n} days", { title: item.title, n: days }))}`,
         `TRIGGER:-P${days}D`,
         "END:VALARM",
       );

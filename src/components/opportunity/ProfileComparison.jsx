@@ -4,6 +4,7 @@ import { ArrowUpRight, CircleCheck, CircleHelp, CircleX, Target } from "lucide-r
 import { useOpportunityStore } from "../../hooks/useOpportunityStore.js";
 import { Alert, Button, Spinner } from "../ui";
 import { ReadinessSummary } from "./ReadinessPanel.jsx";
+import { useT } from "../../lib/i18n.js";
 
 const GROUPS = [
   { key: "meets_all_listed", label: "Meets all", detail: "Every listed requirement met", icon: CircleCheck },
@@ -17,6 +18,7 @@ const GROUPS = [
 ];
 
 export function ProfileComparison({ api, profile, hasAnswers }) {
+  const { t } = useT();
   const { store, status, retry } = useOpportunityStore();
   const [filter, setFilter] = useState("all");
   const [expanded, setExpanded] = useState(false);
@@ -41,12 +43,14 @@ export function ProfileComparison({ api, profile, hasAnswers }) {
           <Target aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <p className="profile-kicker">Opportunity insights</p>
+          <p className="profile-kicker">{t("Opportunity insights")}</p>
           <h2 id="fit-title" className="text-3xl md:text-4xl">
-            How you compare
+            {t("How you compare")}
           </h2>
           <p className="mt-2 max-w-prose text-sm text-ink-muted">
-            See how your saved details match published entry requirements. Providers make the final selection.
+            {t(
+              "See how your saved details match published entry requirements. Providers make the final selection.",
+            )}
           </p>
         </div>
       </div>
@@ -54,28 +58,28 @@ export function ProfileComparison({ api, profile, hasAnswers }) {
         <div className="comparison-empty">
           <CircleHelp aria-hidden="true" className="size-6 text-ink-accent" />
           <div>
-            <h3 className="text-lg">Add your details to see comparisons</h3>
+            <h3 className="text-lg">{t("Add your details to see comparisons")}</h3>
             <p className="mt-1 text-sm text-ink-muted">
-              Save any education, experience or English details to get started.
+              {t("Save any education, experience or English details to get started.")}
             </p>
             <a href="#profile-details" className="profile-side-link mt-3">
-              Edit profile details <ArrowUpRight aria-hidden="true" className="size-4" />
+              {t("Edit profile details")} <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>
           </div>
         </div>
       ) : status === "loading" ? (
-        <Spinner label="Loading comparisons" />
+        <Spinner label={t("Loading comparisons")} />
       ) : status === "error" ? (
         <Alert
           tone="error"
-          title="Comparisons could not load"
+          title={t("Comparisons could not load")}
           action={
             <Button variant="secondary" onClick={retry}>
-              Try again
+              {t("Try again")}
             </Button>
           }
         >
-          Check your connection and try again.
+          {t("Check your connection and try again.")}
         </Alert>
       ) : (
         <>
@@ -95,20 +99,20 @@ export function ProfileComparison({ api, profile, hasAnswers }) {
                   </span>
                   <strong>{rows.filter(({ readiness }) => readiness.verdict === key).length}</strong>
                 </span>
-                <span className="font-semibold text-ink-strong">{label}</span>
-                <span className="text-xs text-ink-muted">{detail}</span>
+                <span className="font-semibold text-ink-strong">{t(label)}</span>
+                <span className="text-xs text-ink-muted">{t(detail)}</span>
               </button>
             ))}
           </div>
           <div className="comparison-list-head">
-            <h3 className="text-xl">Opportunity results</h3>
+            <h3 className="text-xl">{t("Opportunity results")}</h3>
             <button
               type="button"
               className="comparison-reset"
               aria-pressed={filter === "all"}
               onClick={() => changeFilter("all")}
             >
-              All results ({rows.length})
+              {t("All results ({n})", { n: rows.length })}
             </button>
           </div>
           {shown.length ? (
@@ -126,7 +130,7 @@ export function ProfileComparison({ api, profile, hasAnswers }) {
                   </div>
                   <div className="comparison-result-end">
                     <span className="text-xs text-ink-muted">
-                      {readiness.met} of {readiness.total} met
+                      {t("{met} of {total} met", { met: readiness.met, total: readiness.total })}
                     </span>
                     <div className="comparison-progress" aria-hidden="true">
                       <span
@@ -136,7 +140,7 @@ export function ProfileComparison({ api, profile, hasAnswers }) {
                     <Link
                       to={`/opportunities/${record.id}`}
                       className="comparison-open"
-                      aria-label={`View ${record.title}`}
+                      aria-label={t("View {title}", { title: record.title })}
                     >
                       <ArrowUpRight aria-hidden="true" className="size-5" />
                     </Link>
@@ -145,11 +149,11 @@ export function ProfileComparison({ api, profile, hasAnswers }) {
               ))}
             </ul>
           ) : (
-            <p className="comparison-empty text-sm text-ink-muted">No results in this category.</p>
+            <p className="comparison-empty text-sm text-ink-muted">{t("No results in this category.")}</p>
           )}
           {filtered.length > 6 && (
             <Button variant="secondary" className="mt-4" onClick={() => setExpanded(!expanded)}>
-              {expanded ? "Show fewer" : `Show all ${filtered.length} results`}
+              {expanded ? t("Show fewer") : t("Show all {n} results", { n: filtered.length })}
             </Button>
           )}
         </>

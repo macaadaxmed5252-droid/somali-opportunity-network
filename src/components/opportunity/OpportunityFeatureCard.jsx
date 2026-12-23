@@ -4,6 +4,7 @@ import { categoryLabel, costLabel, isDemo } from "./format.js";
 import { CATEGORY_ICONS } from "./categoryIcons.js";
 import { DeadlineText, DemoBadge, EligibilityBadge } from "./OpportunityMeta.jsx";
 import { SaveButton } from "./SaveButton.jsx";
+import { useT } from "../../lib/i18n.js";
 
 /**
  * A featured opportunity on the home page: a dark cover with the category and a large index
@@ -11,6 +12,7 @@ import { SaveButton } from "./SaveButton.jsx";
  * controls as OpportunityCard (title link + save button), only a richer layout.
  */
 export function OpportunityFeatureCard({ record, index, headingLevel = 3, today }) {
+  const { t } = useT();
   const Heading = `h${headingLevel}`;
   const Icon = CATEGORY_ICONS[record.category] ?? Building2;
   return (
@@ -53,7 +55,7 @@ export function OpportunityFeatureCard({ record, index, headingLevel = 3, today 
           <div>
             <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 text-ink-accent" />
             <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-              Applicants from Somalia
+              {t("Applicants from Somalia")}
             </dt>
             <dd className="col-start-2">
               <EligibilityBadge grade={record.somaliaEligibility?.grade} />
@@ -61,12 +63,12 @@ export function OpportunityFeatureCard({ record, index, headingLevel = 3, today 
           </div>
           <div>
             <Wallet aria-hidden="true" className="mt-0.5 size-4 text-ink-accent" />
-            <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">Cost</dt>
+            <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{t("Cost")}</dt>
             <dd className="col-start-2 font-medium text-ink-strong">{costLabel(record.cost)}</dd>
           </div>
           <div>
             <CalendarClock aria-hidden="true" className="mt-0.5 size-4 text-ink-accent" />
-            <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">Deadline</dt>
+            <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">{t("Deadline")}</dt>
             <dd className="col-start-2 [&>span>svg:first-child]:hidden">
               <DeadlineText deadline={record.deadline} today={today} />
             </dd>

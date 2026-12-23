@@ -18,6 +18,7 @@ import { CATEGORIES } from "../config/opportunities.js";
 
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { useT } from "../lib/i18n.js";
 
 const AGENT_STEPS = [
   {
@@ -66,14 +67,15 @@ const TRUST_POINTS = [
 ];
 
 function Featured() {
+  const { t } = useT();
   const { status, snapshot, retry } = useOpportunityStore();
-  if (status === "loading") return <Spinner label="Loading featured opportunities" />;
+  if (status === "loading") return <Spinner label={t("Loading featured opportunities")} />;
   if (status === "error")
     return (
       <p className="text-sm">
-        Featured opportunities could not load.{" "}
+        {t("Featured opportunities could not load.")}{" "}
         <button type="button" onClick={retry} className="font-medium text-action underline">
-          Try again
+          {t("Try again")}
         </button>
       </p>
     );
@@ -110,6 +112,7 @@ function SectionIntro({ id, eyebrow, title, children, inverse = false }) {
 }
 
 export default function HomePage() {
+  const { t } = useT();
   useDocumentTitle(null);
   const navigate = useNavigate();
   return (
@@ -117,43 +120,45 @@ export default function HomePage() {
       <section className="on-inverse surface-hero home-hero" aria-labelledby="home-title">
         <div className="mx-auto grid max-w-content gap-12 px-4 pt-14 pb-20 md:px-6 md:pt-20 md:pb-28 lg:grid-cols-[1.15fr_1fr] lg:items-center">
           <div>
-            <p className="eyebrow glass rise text-ink-inverse-accent">For Somali students and developers</p>
+            <p className="eyebrow glass rise text-ink-inverse-accent">
+              {t("For Somali students and developers")}
+            </p>
             <h1
               id="home-title"
               className="rise mt-5 max-w-3xl text-4xl leading-[1.08] md:text-6xl"
               style={{ "--rise-delay": "80ms" }}
             >
               <>
-                Discover Opportunities. <br />
-                <span className="text-ink-inverse-accent">Unlock Potential.</span>
+                {t("Discover Opportunities.")} <br />
+                <span className="text-ink-inverse-accent">{t("Unlock Potential.")}</span>
               </>
             </h1>
             <p
               className="rise mt-6 max-w-prose text-lg text-ink-inverse-muted"
               style={{ "--rise-delay": "160ms" }}
             >
-              Scholarships, free courses, technology programs and programming resources in one place, each
-              checked against its official source, with a clear answer on whether applicants from Somalia can
-              apply.
+              {t(
+                "Scholarships, free courses, technology programs and programming resources in one place, each checked against its official source, with a clear answer on whether applicants from Somalia can apply.",
+              )}
             </p>
             <div className="hero-search-panel rise mt-8" style={{ "--rise-delay": "240ms" }}>
               <SearchForm
                 inverse
-                label="What do you want to study or learn?"
+                label={t("What do you want to study or learn?")}
                 onSearch={(q) => navigate(q ? `/opportunities?q=${encodeURIComponent(q)}` : "/opportunities")}
               />
               <p className="mt-3 flex items-center gap-2 text-sm text-ink-inverse-muted">
                 <Sparkles aria-hidden="true" className="size-4 text-ink-inverse-accent" />
                 <span>
-                  Or <Link to="/assistant">ask the assistant</Link> in your own words.
+                  {t("Or")} <Link to="/assistant">{t("ask the assistant")}</Link> {t("in your own words.")}
                 </span>
               </p>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Explore categories">
-              <span className="mr-1 text-xs font-medium text-ink-inverse-muted">Explore</span>
+            <div className="mt-5 flex flex-wrap items-center gap-2" aria-label={t("Explore categories")}>
+              <span className="mr-1 text-xs font-medium text-ink-inverse-muted">{t("Explore")}</span>
               {CATEGORIES.map((category) => (
                 <Link key={category.id} className="hero-topic" to={`/opportunities?category=${category.id}`}>
-                  {category.plural} <ArrowUpRight aria-hidden="true" className="size-3" />
+                  {t(category.plural)} <ArrowUpRight aria-hidden="true" className="size-3" />
                 </Link>
               ))}
             </div>
@@ -165,7 +170,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="categories-title" className="mx-auto max-w-content px-4 py-20 md:px-6">
-        <SectionIntro id="categories-title" eyebrow="Explore" title="Browse by category" />
+        <SectionIntro id="categories-title" eyebrow={t("Explore")} title={t("Browse by category")} />
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CATEGORIES.map((category) => {
             const Icon = CATEGORY_ICONS[category.id];
@@ -180,9 +185,9 @@ export default function HomePage() {
                     <Icon className="size-6" />
                   </span>
                   <span className="mt-2 font-serif text-xl font-semibold text-ink-strong group-hover:underline">
-                    {category.plural}
+                    {t(category.plural)}
                   </span>
-                  <span className="text-sm text-ink-muted">{category.description}</span>
+                  <span className="text-sm text-ink-muted">{t(category.description)}</span>
                   <ArrowUpRight aria-hidden="true" className="card-arrow mt-auto size-5 text-ink-accent" />
                 </Link>
               </li>
@@ -194,12 +199,16 @@ export default function HomePage() {
       <section aria-labelledby="featured-title" className="surface-band border-y border-line/60">
         <div className="mx-auto max-w-content px-4 py-20 md:px-6">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <SectionIntro id="featured-title" eyebrow="Hand-picked" title="Featured opportunities" />
+            <SectionIntro
+              id="featured-title"
+              eyebrow={t("Hand-picked")}
+              title={t("Featured opportunities")}
+            />
             <Link
               to="/opportunities"
               className={buttonClasses({ variant: "secondary", className: "shrink-0" })}
             >
-              See all opportunities
+              {t("See all opportunities")}
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
@@ -211,12 +220,13 @@ export default function HomePage() {
         <div className="mx-auto max-w-content px-4 py-20 md:px-6 md:py-24">
           <SectionIntro
             id="agents-title"
-            eyebrow="Agentic"
-            title="An assistant built on the open agentic web"
+            eyebrow={t("Agentic")}
+            title={t("An assistant built on the open agentic web")}
             inverse
           >
-            This website publishes its own agents and actions in an open format, so the assistant on this
-            page, and other compatible websites, can work with the same verified records.
+            {t(
+              "This website publishes its own agents and actions in an open format, so the assistant on this page, and other compatible websites, can work with the same verified records.",
+            )}
           </SectionIntro>
           <div className="pipeline mt-14">
             <div aria-hidden="true" className="pipeline-track">
@@ -238,25 +248,31 @@ export default function HomePage() {
                         <Icon className="size-5" />
                       </span>
                       <span className="font-mono text-xs tracking-wide text-ink-inverse-muted uppercase">
-                        Step {index + 1} of {AGENT_STEPS.length}
+                        {t("Step {n} of {total}", { n: index + 1, total: AGENT_STEPS.length })}
                       </span>
                     </div>
-                    <h3 className="mt-4 text-lg">{title}</h3>
-                    <p className="mt-2 text-sm text-ink-inverse-muted">{text}</p>
+                    <h3 className="mt-4 text-lg">{t(title)}</h3>
+                    <p className="mt-2 text-sm text-ink-inverse-muted">{t(text)}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
           <p className="mt-10 text-sm text-ink-inverse-muted">
-            To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no
-            provider and no account. <Link to="/how-it-works">See what works today</Link>.
+            {t(
+              "To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no provider and no account.",
+            )}{" "}
+            <Link to="/how-it-works">{t("See what works today")}</Link>.
           </p>
         </div>
       </section>
 
       <section aria-labelledby="trust-title" className="mx-auto max-w-content px-4 py-20 md:px-6">
-        <SectionIntro id="trust-title" eyebrow="Trust" title="Why you can trust what you read here" />
+        <SectionIntro
+          id="trust-title"
+          eyebrow={t("Trust")}
+          title={t("Why you can trust what you read here")}
+        />
         <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {TRUST_POINTS.map(({ icon: Icon, title, text }) => (
             <li
@@ -266,8 +282,8 @@ export default function HomePage() {
               <span aria-hidden="true" className="tile-3d size-12">
                 <Icon className="size-6" />
               </span>
-              <h3 className="mt-2 text-lg">{title}</h3>
-              <p className="text-sm text-ink-muted">{text}</p>
+              <h3 className="mt-2 text-lg">{t(title)}</h3>
+              <p className="text-sm text-ink-muted">{t(text)}</p>
             </li>
           ))}
         </ul>
@@ -281,14 +297,14 @@ export default function HomePage() {
             <span className="orbit size-[40rem]" style={{ animationDelay: "-3s" }} />
           </div>
           <p className="relative font-serif text-2xl font-semibold text-ink-inverse md:text-3xl">
-            Your next step is one search away.
+            {t("Your next step is one search away.")}
           </p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/opportunities" className={buttonClasses({ variant: "accent", size: "lg" })}>
-              Browse opportunities
+              {t("Browse opportunities")}
             </Link>
             <Link to="/how-it-works" className="inline-flex min-h-12 items-center px-3 text-lg">
-              How verification works
+              {t("How verification works")}
             </Link>
           </div>
         </div>

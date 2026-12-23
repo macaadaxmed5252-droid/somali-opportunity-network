@@ -17,6 +17,7 @@ import { EligibilityBadge } from "../components/opportunity";
 import { HeaderArt } from "../components/illustrations/HeaderArt.jsx";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { ELIGIBILITY_GRADES } from "../config/opportunities.js";
+import { useT } from "../lib/i18n.js";
 
 // The three parts named in the lead, as pills under the page title.
 const HOW_FACTS = [
@@ -97,47 +98,52 @@ const CHECKS = [
 ];
 
 export default function HowItWorksPage() {
+  const { t } = useT();
   const working = STATUS.filter((row) => row.tone === "success").length;
   return (
     <>
       <PageHeader
-        eyebrow="Open agentic website"
-        title="How it works"
-        lead="Three parts work together: opportunity records checked against official sources, a published network of two cooperating agents, and the browser you already use to run them. Below: what works today, how each record is checked, and what each label means."
-        facts={HOW_FACTS}
+        eyebrow={t("Open agentic website")}
+        title={t("How it works")}
+        lead={t(
+          "Three parts work together: opportunity records checked against official sources, a published network of two cooperating agents, and the browser you already use to run them. Below: what works today, how each record is checked, and what each label means.",
+        )}
+        facts={HOW_FACTS.map((fact) => ({ ...fact, text: t(fact.text) }))}
         art={<HeaderArt name="flow" />}
       />
 
       <PageBody>
         <section aria-labelledby="today-title" className="grid gap-10 lg:grid-cols-[19rem_1fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <p className="eyebrow bg-sunken text-ink-accent">Status</p>
+            <p className="eyebrow bg-sunken text-ink-accent">{t("Status")}</p>
             <h2 id="today-title" className="mt-4 text-3xl md:text-4xl">
-              What works today
+              {t("What works today")}
             </h2>
-            <p className="mt-3 text-ink-muted">This list shows what works now and what each part needs.</p>
+            <p className="mt-3 text-ink-muted">
+              {t("This list shows what works now and what each part needs.")}
+            </p>
             <div className="status-meter reveal mt-8">
               <p className="flex items-baseline gap-2">
                 <span className="font-serif text-5xl font-semibold text-ink-strong">{working}</span>
-                <span className="text-ink-muted">of {STATUS.length} work today</span>
+                <span className="text-ink-muted">{t("of {n} work today", { n: STATUS.length })}</span>
               </p>
               <span aria-hidden="true" className="status-meter-bar">
                 <span style={{ "--fill": `${(working / STATUS.length) * 100}%` }} />
               </span>
               <p className="mt-4 flex items-start gap-2 text-sm text-ink-muted">
                 <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
-                Where a part needs something from you, its note says what.
+                {t("Where a part needs something from you, its note says what.")}
               </p>
             </div>
           </div>
 
           <div className="reveal overflow-x-auto">
             <table className="status-table">
-              <caption className="sr-only">Feature status</caption>
+              <caption className="sr-only">{t("Feature status")}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Feature</th>
-                  <th scope="col">Status</th>
+                  <th scope="col">{t("Feature")}</th>
+                  <th scope="col">{t("Status")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,14 +155,14 @@ export default function HowItWorksPage() {
                           <Icon className="size-5" />
                         </span>
                         <span>
-                          <span className="block font-semibold text-ink-strong">{feature}</span>
-                          {note && <span className="mt-1 block text-ink-muted">{note}</span>}
+                          <span className="block font-semibold text-ink-strong">{t(feature)}</span>
+                          {note && <span className="mt-1 block text-ink-muted">{t(note)}</span>}
                         </span>
                       </span>
                     </th>
                     <td>
                       <Badge tone={tone} icon={CircleCheck}>
-                        {status}
+                        {t(status)}
                       </Badge>
                     </td>
                   </tr>
@@ -170,13 +176,14 @@ export default function HowItWorksPage() {
       <section aria-labelledby="parts-title" className="on-inverse surface-hero">
         <div className="mx-auto max-w-content px-4 py-20 md:px-6 md:py-24">
           <div className="max-w-3xl">
-            <p className="eyebrow glass text-ink-inverse-accent">Architecture</p>
+            <p className="eyebrow glass text-ink-inverse-accent">{t("Architecture")}</p>
             <h2 id="parts-title" className="mt-4 text-3xl md:text-4xl">
-              The four parts
+              {t("The four parts")}
             </h2>
             <p className="mt-4 max-w-prose text-lg text-ink-inverse-muted">
-              Each part does one job. Together they let you, and the agents working for you, use the same
-              verified records.
+              {t(
+                "Each part does one job. Together they let you, and the agents working for you, use the same verified records.",
+              )}
             </p>
           </div>
           <ol className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -188,8 +195,8 @@ export default function HowItWorksPage() {
                 <span aria-hidden="true" className="part-icon">
                   <Icon className="size-6" />
                 </span>
-                <h3 className="mt-6 text-xl">{title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-inverse-muted">{text}</p>
+                <h3 className="mt-6 text-xl">{t(title)}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink-inverse-muted">{t(text)}</p>
               </li>
             ))}
           </ol>
@@ -199,18 +206,20 @@ export default function HowItWorksPage() {
       <PageBody className="flex flex-col gap-20">
         <section aria-labelledby="checks-title" className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
-            <p className="eyebrow bg-sunken text-ink-accent">Method</p>
+            <p className="eyebrow bg-sunken text-ink-accent">{t("Method")}</p>
             <h2 id="checks-title" className="mt-4 text-3xl md:text-4xl">
-              How a record is checked
+              {t("How a record is checked")}
             </h2>
-            <p className="mt-3 max-w-prose text-ink-muted">Five steps behind every record on this site.</p>
+            <p className="mt-3 max-w-prose text-ink-muted">
+              {t("Five steps behind every record on this site.")}
+            </p>
             <ol className="check-flow mt-10">
               {CHECKS.map((step, i) => (
                 <li key={step} className="check-step reveal">
                   <span aria-hidden="true" className="check-num">
                     {i + 1}
                   </span>
-                  <p className="check-body">{step}</p>
+                  <p className="check-body">{t(step)}</p>
                 </li>
               ))}
             </ol>
@@ -221,9 +230,9 @@ export default function HowItWorksPage() {
               <span aria-hidden="true" className="tile-3d size-12">
                 <Globe2 className="size-6" />
               </span>
-              <h2 className="mt-5 text-2xl">What the eligibility labels mean</h2>
+              <h2 className="mt-5 text-2xl">{t("What the eligibility labels mean")}</h2>
               <p className="mt-2 text-sm text-ink-muted">
-                Every record carries one of these labels for applicants from Somalia.
+                {t("Every record carries one of these labels for applicants from Somalia.")}
               </p>
               <dl className="mt-5">
                 {Object.entries(ELIGIBILITY_GRADES).map(([grade, info]) => (
@@ -231,7 +240,7 @@ export default function HowItWorksPage() {
                     <dt>
                       <EligibilityBadge grade={grade} />
                     </dt>
-                    <dd className="text-sm">{info.description}</dd>
+                    <dd className="text-sm">{t(info.description)}</dd>
                   </div>
                 ))}
               </dl>
@@ -244,21 +253,23 @@ export default function HowItWorksPage() {
           className="on-inverse surface-hero rounded-2xl px-6 py-14 text-center shadow-float md:px-12"
         >
           <h2 id="next-title" className="text-3xl md:text-4xl">
-            See it in action
+            {t("See it in action")}
           </h2>
           <p className="mx-auto mt-4 max-w-prose text-lg text-ink-inverse-muted">
-            Browse the verified records, ask the assistant in your own words, or read about the project.
+            {t(
+              "Browse the verified records, ask the assistant in your own words, or read about the project.",
+            )}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link to="/opportunities" className={buttonClasses({ variant: "accent", size: "lg" })}>
-              Start browsing
+              {t("Start browsing")}
               <ArrowRight aria-hidden="true" className="size-5" />
             </Link>
             <Link to="/assistant" className="inline-flex min-h-12 items-center px-3 text-lg">
-              Ask the assistant
+              {t("Ask the assistant")}
             </Link>
             <Link to="/about" className="inline-flex min-h-12 items-center px-3 text-lg">
-              Read about the project
+              {t("Read about the project")}
             </Link>
           </div>
         </section>

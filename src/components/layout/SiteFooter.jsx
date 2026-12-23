@@ -22,6 +22,7 @@ import {
 import { CATEGORIES } from "../../config/opportunities.js";
 import { MAIN_NAV, SITE_NAME, SITE_TAGLINE, SOURCE_URL } from "../../config/site.js";
 import { Logo } from "../brand/Logo.jsx";
+import { useT } from "../../lib/i18n.js";
 
 // Icons for the footer links. Category icons match components/opportunity/categoryIcons.js
 // (layout components may not import that layer).
@@ -81,6 +82,7 @@ function scrollToTop() {
 }
 
 export function SiteFooter() {
+  const { t } = useT();
   return (
     <footer className="on-inverse surface-hero mt-20">
       <div aria-hidden="true" className="brand-stripe" />
@@ -93,8 +95,8 @@ export function SiteFooter() {
                 <Icon className="size-4.5" />
               </span>
               <span>
-                <span className="block text-sm font-semibold text-ink-inverse">{title}</span>
-                <span className="mt-0.5 block text-sm text-ink-inverse-muted">{text}</span>
+                <span className="block text-sm font-semibold text-ink-inverse">{t(title)}</span>
+                <span className="mt-0.5 block text-sm text-ink-inverse-muted">{t(text)}</span>
               </span>
             </li>
           ))}
@@ -103,34 +105,35 @@ export function SiteFooter() {
         <div className="grid gap-12 border-t border-hairline py-12 lg:grid-cols-[1.6fr_1fr_1fr]">
           <div className="flex max-w-prose flex-col gap-5">
             <Logo inverse />
-            <p className="font-serif text-xl text-ink-inverse">{SITE_TAGLINE}</p>
+            <p className="font-serif text-xl text-ink-inverse">{t(SITE_TAGLINE)}</p>
             <p className="flex gap-2.5 text-sm text-ink-inverse-muted">
               <BadgeCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-inverse-accent" />
               <span>
-                Information is checked against official sources and dated. Always confirm details on the
-                provider's website before you apply. Not affiliated with the providers listed.
+                {t(
+                  "Information is checked against official sources and dated. Always confirm details on the provider's website before you apply. Not affiliated with the providers listed.",
+                )}
               </span>
             </p>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:contents">
-            <Column title="Explore">
+          <nav aria-label={t("Footer")} className="grid grid-cols-2 gap-8 sm:contents">
+            <Column title={t("Explore")}>
               {CATEGORIES.map((category) => (
                 <FooterLink
                   key={category.id}
                   to={`/opportunities?category=${category.id}`}
                   icon={CATEGORY_LINK_ICONS[category.id] ?? Search}
                 >
-                  {category.plural}
+                  {t(category.plural)}
                 </FooterLink>
               ))}
             </Column>
-            <Column title="Site">
+            <Column title={t("Site")}>
               <FooterLink to="/" icon={House}>
-                Home
+                {t("Home")}
               </FooterLink>
               {MAIN_NAV.map((item) => (
                 <FooterLink key={item.to} to={item.to} icon={NAV_ICONS[item.to] ?? Info}>
-                  {item.label}
+                  {t(item.label)}
                 </FooterLink>
               ))}
             </Column>
@@ -143,20 +146,20 @@ export function SiteFooter() {
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-inverse-muted">
             <span>{SITE_NAME}</span>
             <span aria-hidden="true">·</span>
-            <span>Open source under the Apache License 2.0</span>
+            <span>{t("Open source under the Apache License 2.0")}</span>
             <span aria-hidden="true">·</span>
             <a href={SOURCE_URL} rel="noopener noreferrer" className="inline-flex items-center gap-1">
               <Code2 aria-hidden="true" className="size-3.5" />
-              Source code
+              {t("Source code")}
             </a>
             <span aria-hidden="true">·</span>
-            <Link to="/privacy">Privacy</Link>
+            <Link to="/privacy">{t("Privacy")}</Link>
             <span aria-hidden="true">·</span>
-            <Link to="/terms">Terms</Link>
+            <Link to="/terms">{t("Terms")}</Link>
           </p>
           <button type="button" onClick={scrollToTop} className="footer-top">
             <ArrowUp aria-hidden="true" className="size-4" />
-            Back to top
+            {t("Back to top")}
           </button>
         </div>
       </div>

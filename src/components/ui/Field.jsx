@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { CircleAlert } from "lucide-react";
 import { cx } from "../../lib/cx.js";
+import { useT } from "../../lib/i18n.js";
 
 const control =
   "block w-full rounded-lg border bg-surface shadow-raised transition-shadow focus-visible:shadow-glow px-3 text-base text-ink placeholder:text-ink-muted " +
@@ -8,6 +9,7 @@ const control =
   "focus-visible:border-action disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted";
 
 function FieldShell({ id, label, hint, error, required, children }) {
+  const { t } = useT();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
@@ -18,7 +20,7 @@ function FieldShell({ id, label, hint, error, required, children }) {
           <span className="text-ink-muted">
             {" "}
             <span aria-hidden="true">*</span>
-            <span className="sr-only">(required)</span>
+            <span className="sr-only">{t("(required)")}</span>
           </span>
         )}
       </label>

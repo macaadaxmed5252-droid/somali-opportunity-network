@@ -17,14 +17,16 @@ import { todayIso } from "../lib/dates.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
 import { useProfile } from "../hooks/useProfile.js";
 import { filtersToParams, hasActiveFilters, readFilters } from "../services/opportunityFilters.js";
+import { useT } from "../lib/i18n.js";
 
 // Category choice as a radio group styled as pills: one choice, arrow keys move between them.
 function CategoryFilter({ value, onChange }) {
+  const { t } = useT();
   const name = useId();
   const options = [{ id: "", plural: "All categories" }, ...CATEGORIES];
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-ink-strong">Category</legend>
+      <legend className="text-sm font-medium text-ink-strong">{t("Category")}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((option) => (
           <label
@@ -46,7 +48,7 @@ function CategoryFilter({ value, onChange }) {
               onChange={() => onChange(option.id)}
               className="sr-only"
             />
-            {option.plural}
+            {t(option.plural)}
           </label>
         ))}
       </div>
@@ -55,11 +57,12 @@ function CategoryFilter({ value, onChange }) {
 }
 
 function Results({ state, filters, onClear }) {
+  const { t } = useT();
   const { status, data, retry } = state;
   if (status === "loading" && !data)
     return (
       <>
-        <Spinner label="Loading opportunities" />
+        <Spinner label={t("Loading opportunities")} />
         <ul className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
           {[0, 1, 2].map((n) => (
             <li key={n}>
@@ -73,14 +76,14 @@ function Results({ state, filters, onClear }) {
     return (
       <Alert
         tone="error"
-        title="Opportunities could not load"
+        title={t("Opportunities could not load")}
         action={
           <Button variant="secondary" icon={RotateCcw} onClick={retry}>
-            Try again
+            {t("Try again")}
           </Button>
         }
       >
-        Check your internet connection, then try again.
+        {t("Check your internet connection, then try again.")}
       </Alert>
     );
   const { items, total, notice } = data;
@@ -88,24 +91,29 @@ function Results({ state, filters, onClear }) {
     <>
       <DemoNotice notice={notice} className="mb-6" />
       <h2 className="mb-6 text-2xl" aria-live="polite">
-        {items.length === total ? `${total} opportunities` : `${items.length} of ${total} opportunities`}
+        {items.length === total
+          ? t("{n} opportunities", { n: total })
+          : t("{shown} of {total} opportunities", { shown: items.length, total })}
         {filters.q && (
-          <span className="font-sans text-base font-normal text-ink-muted"> for “{filters.q}”</span>
+          <span className="font-sans text-base font-normal text-ink-muted">
+            {" "}
+            {t("for “{q}”", { q: filters.q })}
+          </span>
         )}
       </h2>
       {items.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="No opportunities match"
+          title={t("No opportunities match")}
           action={
             hasActiveFilters(filters) && (
               <Button variant="secondary" onClick={onClear}>
-                Clear search and filters
+                {t("Clear search and filters")}
               </Button>
             )
           }
         >
-          Try fewer words, another category, or a broader eligibility filter.
+          {t("Try fewer words, another category, or a broader eligibility filter.")}
         </EmptyState>
       ) : (
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -121,6 +129,8 @@ function Results({ state, filters, onClear }) {
 }
 
 export default function OpportunitiesPage() {
+  const { t } = useT();
+  const translated = (options) => options.map((o) => ({ ...o, label: t(o.label) }));
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const { store, snapshot, status, retry } = useOpportunityStore();
@@ -154,8 +164,10 @@ export default function OpportunitiesPage() {
   return (
     <>
       <PageHeader
-        title="Opportunities"
-        lead="Search education opportunities and see, for each one, whether applicants from Somalia can apply."
+        title={t("Opportunities")}
+        lead={t(
+          "Search education opportunities and see, for each one, whether applicants from Somalia can apply.",
+        )}
         art={<HeaderArt name="discover" />}
       >
         <SearchForm
@@ -171,25 +183,25 @@ export default function OpportunitiesPage() {
           className="relative z-10 -mt-16 mb-10 flex flex-col gap-5 rounded-2xl border border-line/60 bg-surface p-6 shadow-lift md:-mt-24 md:p-7"
         >
           <h2 id="filters-title" className="sr-only">
-            Filter and sort
+            {t("Filter and sort")}
           </h2>
           <CategoryFilter value={filters.category} onChange={(category) => update({ category })} />
           <div className="grid gap-4 sm:grid-cols-3">
             <SelectField
-              label="Applicants from Somalia"
-              options={ELIGIBILITY_FILTERS}
+              label={t("Applicants from Somalia")}
+              options={translated(ELIGIBILITY_FILTERS)}
               value={filters.eligibility}
               onChange={(e) => update({ eligibility: e.target.value })}
             />
             <SelectField
-              label="Cost"
-              options={COST_FILTERS}
+              label={t("Cost")}
+              options={translated(COST_FILTERS)}
               value={filters.cost}
               onChange={(e) => update({ cost: e.target.value })}
             />
             <SelectField
-              label="Sort by"
-              options={SORT_OPTIONS}
+              label={t("Sort by")}
+              options={translated(SORT_OPTIONS)}
               value={filters.sort}
               onChange={(e) => update({ sort: e.target.value })}
             />
@@ -202,19 +214,19 @@ export default function OpportunitiesPage() {
                 onChange={(e) => setHideMissed(e.target.checked)}
                 className="size-5 accent-action"
               />
-              Hide ones where my profile misses a listed requirement
+              {t("Hide ones where my profile misses a listed requirement")}
             </label>
           )}
           {hasActiveFilters(filters) && (
             <div>
               <Button variant="ghost" size="sm" icon={RotateCcw} onClick={clear}>
-                Clear search and filters
+                {t("Clear search and filters")}
               </Button>
             </div>
           )}
         </section>
         {records?.status === "ready" && <RecentlyViewed records={records.items} className="mb-10" />}
-        <section aria-label="Results" aria-busy={state.status === "loading"}>
+        <section aria-label={t("Results")} aria-busy={state.status === "loading"}>
           <Results state={state} filters={filters} onClear={clear} />
         </section>
       </PageBody>

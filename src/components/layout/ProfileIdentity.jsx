@@ -3,6 +3,7 @@ import { Camera, CircleCheck, ImagePlus, Move, UserRound, X } from "lucide-react
 import { useAccount } from "../../hooks/useAccount.js";
 import { openPhoto, openStoredPhoto } from "../../hooks/useProfilePhoto.js";
 import { PhotoEditor } from "./PhotoEditor.jsx";
+import { useT } from "../../lib/i18n.js";
 
 // Google's "G", in Google's own colours. It lives in public/brand/ as an image file, because
 // brand colours that are not ours are not design tokens (npm run check:tokens).
@@ -16,6 +17,7 @@ export function GoogleMark({ small = false }) {
 }
 
 export function ProfileIdentity({ profile, api, shared, done, total }) {
+  const { t } = useT();
   const account = useAccount();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,11 +28,11 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
 
   function keep(avatar, message) {
     const result = api.profileStore.save({ ...(profile ?? {}), avatar }, { shared });
-    if (!result.ok) return setNotice(result.reason);
+    if (!result.ok) return setNotice(t(result.reason));
     setNotice(
       result.persisted === false
-        ? `${message} Browser storage is unavailable, so only for this visit.`
-        : message,
+        ? `${t(message)} ${t("Browser storage is unavailable, so only for this visit.")}`
+        : t(message),
     );
   }
   async function edit(open) {
@@ -40,7 +42,7 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
       const photo = await open();
       setEditing((current) => ({ key: current.key + 1, photo }));
     } catch (error) {
-      setNotice(error.message || "This photo could not be opened.");
+      setNotice(error.message ? t(error.message) : t("This photo could not be opened."));
     } finally {
       setBusy(false);
     }
@@ -64,7 +66,7 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
             <div className="profile-avatar-wrap">
               <div className="profile-avatar">
                 {profile?.avatar ? (
-                  <img src={profile.avatar} alt="Your profile" />
+                  <img src={profile.avatar} alt={t("Your profile")} />
                 ) : (
                   <UserRound aria-hidden="true" />
                 )}
@@ -74,15 +76,15 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
               </span>
             </div>
             <div className="min-w-0">
-              <p className="profile-hero-kicker">Member workspace</p>
-              <h1 className="mt-2 text-4xl md:text-5xl">Your profile</h1>
+              <p className="profile-hero-kicker">{t("Member workspace")}</p>
+              <h1 className="mt-2 text-4xl md:text-5xl">{t("Your profile")}</h1>
               <p className="mt-2 max-w-prose text-ink-inverse-muted">
-                Manage your details, account and opportunity comparisons in one place.
+                {t("Manage your details, account and opportunity comparisons in one place.")}
               </p>
               <div className="profile-hero-actions">
                 <label className={`profile-photo-button ${!api || busy ? "is-disabled" : ""}`}>
                   <ImagePlus aria-hidden="true" className="size-4" />
-                  {busy ? "Opening photo…" : profile?.avatar ? "Change photo" : "Add photo"}
+                  {busy ? t("Opening photo…") : profile?.avatar ? t("Change photo") : t("Add photo")}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -98,7 +100,7 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
                     disabled={!api || busy}
                     onClick={() => edit(() => openStoredPhoto(profile.avatar))}
                   >
-                    <Move aria-hidden="true" className="size-4" /> Adjust
+                    <Move aria-hidden="true" className="size-4" /> {t("Adjust")}
                   </button>
                 )}
                 {googlePhoto && api && profile?.avatar !== googlePhoto && (
@@ -107,7 +109,7 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
                     className="profile-photo-remove"
                     onClick={() => keep(googlePhoto, "Your Google photo is now your profile photo.")}
                   >
-                    <GoogleMark small /> Use Google photo
+                    <GoogleMark small /> {t("Use Google photo")}
                   </button>
                 )}
                 {profile?.avatar && (
@@ -116,14 +118,14 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
                     className="profile-photo-remove"
                     onClick={() => keep(null, "Profile photo removed.")}
                   >
-                    <X aria-hidden="true" className="size-4" /> Remove
+                    <X aria-hidden="true" className="size-4" /> {t("Remove")}
                   </button>
                 )}
                 <span className="profile-status">
                   {signedIn ? <CircleCheck aria-hidden="true" className="size-4" /> : null}
                   {signedIn
-                    ? `Google connected${account.user?.name ? ` · ${account.user.name}` : ""}`
-                    : "Local profile"}
+                    ? `${t("Google connected")}${account.user?.name ? ` · ${account.user.name}` : ""}`
+                    : t("Local profile")}
                 </span>
               </div>
               {notice && (
@@ -134,22 +136,20 @@ export function ProfileIdentity({ profile, api, shared, done, total }) {
             </div>
             <div className="profile-completion">
               <div className="flex items-center justify-between gap-3">
-                <span>Profile completion</span>
+                <span>{t("Profile completion")}</span>
                 <strong>{percent}%</strong>
               </div>
               <div
                 className="profile-progress"
                 role="progressbar"
-                aria-label="Profile completion"
+                aria-label={t("Profile completion")}
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
               >
                 <span style={{ width: `${percent}%` }} />
               </div>
-              <p>
-                {done} of {total} details provided
-              </p>
+              <p>{t("{done} of {total} details provided", { done, total })}</p>
             </div>
           </div>
         </div>

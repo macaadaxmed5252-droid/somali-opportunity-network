@@ -26,6 +26,7 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T17  | Data schema v3: requirements, documents, 16 records | Complete | 2026-12-19 |
 | T18  | "Ma u qalantaa?" readiness profile                  | Complete | 2026-12-19 |
 | T19  | Application planner and calendar reminders          | Complete | 2026-12-23 |
+| T20  | Somali and English interface                        | Complete | 2026-12-23 |
 
 ## T1 evidence
 
@@ -338,6 +339,17 @@ Requested by the owner on 2026-12-19, before T19. Details and setup are in `docs
 | Action `get_my_plan` (read, researcher only); changes nothing; concierge stays within 5,000 characters                             | `tests/siteActions.test.mjs` +2; `check:actions` 25/25       | Passed |
 | Account sync keeps ticks (`user_data.plan`, added to older databases); merging keeps ticks from both sides; bad plans refused      | `tests/accounts.test.mjs` +1; `account.test.jsx`             | Passed |
 | All suites: npm test 152, components 110, pages, state, actions, routes, journeys, assistant, peer 36, public 67, a11y both themes | all passed                                                   | Passed |
+
+## T20 evidence: Somali and English interface
+
+| Change                                                                                                                        | Evidence                                                   | Status |
+| ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------ |
+| `src/lib/i18n.js` + `locales/so.js`: every page, the header, footer, dialogs and the calendar file in Somali                  | `check:i18n` (486 texts, no missing or unused entry)       | Passed |
+| Header button (SO / EN, in the menu below 640 px), `?lang=`, stored choice, `<html lang>` before the first paint              | `tests/components/i18n.test.jsx`; Chrome at 320 to 1280 px | Passed |
+| Readiness reasons and next steps from `public/core` translated through `{name}` entries; Somali month names                   | `i18n.test.jsx` (every reason for four profiles)           | Passed |
+| Somali dictionary loaded only when chosen: first JavaScript stays 114.5 kB gzip                                               | `check:build`                                              | Passed |
+| Agents answer in the visitor's language and ask each other in English; a Somali sample query                                  | `build:network` no warning; `check:network`                | Passed |
+| All suites: npm test 152, components 131, routes, pages, state, actions, assistant, journeys, security, peer, public 67, a11y | a11y dark, light, Somali, Somali light: 0 problems         | Passed |
 
 ## Known issues and notes
 

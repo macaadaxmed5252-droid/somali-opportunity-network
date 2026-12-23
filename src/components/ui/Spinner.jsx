@@ -1,8 +1,10 @@
 import { LoaderCircle } from "lucide-react";
 import { cx } from "../../lib/cx.js";
+import { useT } from "../../lib/i18n.js";
 
 /** Loading indicator. With a label it announces itself (role="status"); decorative otherwise. */
-export function Spinner({ label = "Loading", size = "md", decorative = false, className }) {
+export function Spinner({ label, size = "md", decorative = false, className }) {
+  const { t } = useT();
   const icon = (
     <LoaderCircle
       aria-hidden="true"
@@ -13,7 +15,7 @@ export function Spinner({ label = "Loading", size = "md", decorative = false, cl
   return (
     <span role="status" className="inline-flex items-center gap-2 text-ink-muted">
       {icon}
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{label ?? t("Loading")}</span>
     </span>
   );
 }

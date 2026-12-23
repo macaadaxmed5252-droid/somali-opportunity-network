@@ -14,6 +14,7 @@ import { CATEGORY_ICONS, EligibilityBadge, categoryLabel, costLabel } from "../o
 import { CATEGORIES } from "../../config/opportunities.js";
 import { useOpportunityStore } from "../../hooks/useOpportunityStore.js";
 import { formatDate } from "../../lib/dates.js";
+import { useT } from "../../lib/i18n.js";
 
 /*
  * Pictures for the home hero and the Assistant, How it works and About headers, drawn in HTML
@@ -69,6 +70,7 @@ function FloatChip({ icon: Icon, title, text, className, delay = "0s" }) {
 /* ------------------------------------------------------------------ home hero: a record deck */
 
 function DeckCard({ record, index }) {
+  const { t } = useT();
   const Icon = CATEGORY_ICONS[record.category];
   return (
     <div className="deck-card" style={{ "--i": index }}>
@@ -86,18 +88,18 @@ function DeckCard({ record, index }) {
         <span className="mt-1.5 block truncate text-sm text-ink-muted">{record.provider}</span>
         <span className="deck-facts">
           <span className="col-span-2">
-            <span className="deck-label">Applicants from Somalia</span>
+            <span className="deck-label">{t("Applicants from Somalia")}</span>
             <EligibilityBadge grade={record.somaliaEligibility?.grade} />
           </span>
           <span>
-            <span className="deck-label">Checked</span>
+            <span className="deck-label">{t("Checked")}</span>
             <span className="flex items-center gap-1.5 text-sm font-medium text-ink-strong">
               <CalendarCheck className="size-4 shrink-0 text-ink-accent" />
               {formatDate(record.verifiedOn)}
             </span>
           </span>
           <span className="min-w-0">
-            <span className="deck-label">Official source</span>
+            <span className="deck-label">{t("Official source")}</span>
             <span className="flex items-center gap-1 text-sm font-medium text-ink-strong">
               <span className="truncate">{hostOf(record.officialUrl)}</span>
               <ArrowUpRight className="size-3.5 shrink-0 text-ink-accent" />
@@ -114,6 +116,7 @@ function DeckCard({ record, index }) {
  * few seconds the front card moves to the back and the next one comes forward.
  */
 export function HeroShowcase() {
+  const { t } = useT();
   const records = useRecords();
   const picks = records
     ? ["scholarship", "course", "tech_program"]
@@ -130,14 +133,14 @@ export function HeroShowcase() {
       </div>
       <FloatChip
         icon={ShieldCheck}
-        title={records ? `${records.length} verified records` : "Verified records"}
-        text="Checked on official pages"
+        title={records ? t("{n} verified records", { n: records.length }) : t("Verified records")}
+        text={t("Checked on official pages")}
         className="top-0 -left-12"
       />
       <FloatChip
         icon={Globe2}
-        title="Somalia eligibility"
-        text="Shown on every record"
+        title={t("Somalia eligibility")}
+        text={t("Shown on every record")}
         className="-right-8 bottom-0"
         delay="-3.5s"
       />
@@ -148,6 +151,7 @@ export function HeroShowcase() {
 /* ------------------------------------------------------------------ assistant: a conversation */
 
 export function AssistantScene() {
+  const { t } = useT();
   const records = useRecords();
   const matches =
     records?.filter(
@@ -171,24 +175,26 @@ export function AssistantScene() {
             </span>
           </span>
           <span className="min-w-0 leading-tight">
-            <span className="block text-sm font-semibold text-ink-inverse">Opportunity assistant</span>
-            <span className="block text-xs text-ink-inverse-muted">Two agents, verified records</span>
+            <span className="block text-sm font-semibold text-ink-inverse">{t("Opportunity assistant")}</span>
+            <span className="block text-xs text-ink-inverse-muted">{t("Two agents, verified records")}</span>
           </span>
           <span className="ml-auto flex items-center gap-1.5 text-xs font-medium text-ink-inverse-accent">
             <span className="chat-live" />
-            Ready
+            {t("Ready")}
           </span>
         </div>
 
         <div className="chat-body">
           <span className="chat-bubble rise" data-from="you" style={{ "--rise-delay": "400ms" }}>
-            Fully funded scholarships I can apply for from Somalia?
+            {t("Fully funded scholarships I can apply for from Somalia?")}
           </span>
           <span className="chat-bubble rise" data-from="agent" style={{ "--rise-delay": "900ms" }}>
             {records ? (
               <>
-                I found <strong className="text-ink-strong">{matches.length}</strong> fully funded scholarship
-                {matches.length === 1 ? "" : "s"} whose official pages accept applicants from Somalia.
+                {t("I found")} <strong className="text-ink-strong">{matches.length}</strong>{" "}
+                {matches.length === 1
+                  ? t("fully funded scholarship whose official page accepts applicants from Somalia.")
+                  : t("fully funded scholarships whose official pages accept applicants from Somalia.")}
                 <span className="mt-3 flex flex-col gap-2">
                   {matches.slice(0, 2).map((record) => (
                     <span key={record.id} className="chat-result">
@@ -220,7 +226,7 @@ export function AssistantScene() {
         </div>
 
         <div className="chat-composer">
-          Ask in your own words…
+          {t("Ask in your own words…")}
           <span className="chat-send">
             <ArrowUp className="size-4" />
           </span>
@@ -229,13 +235,13 @@ export function AssistantScene() {
       <FloatChip
         icon={Sparkles}
         title="Concierge"
-        text="Understands your request"
+        text={t("Understands your request")}
         className="top-0 -left-8"
       />
       <FloatChip
         icon={Search}
         title="Researcher"
-        text="Searches verified records"
+        text={t("Searches verified records")}
         className="-right-6 bottom-0"
         delay="-3.5s"
       />
@@ -246,6 +252,7 @@ export function AssistantScene() {
 /* ------------------------------------------------------------------ how it works: three parts */
 
 export function ArchitectureScene() {
+  const { t } = useT();
   const records = useRecords();
   const record = featured(records);
   return (
@@ -262,12 +269,14 @@ export function ArchitectureScene() {
           <FileJson className="size-5" />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-ink-inverse">Verified data</span>
+          <span className="block text-sm font-semibold text-ink-inverse">{t("Verified data")}</span>
           <span className="mt-1 block truncate font-mono text-[0.7rem] text-ink-inverse-muted">
             <span className="text-ink-inverse-accent">"somalia"</span>: "eligible"
           </span>
           <span className="mt-0.5 block text-xs text-ink-inverse-muted">
-            {records ? `${records.length} records from ` : "From "}official sources
+            {records
+              ? t("{n} records from official sources", { n: records.length })
+              : t("From official sources")}
           </span>
         </span>
       </div>
@@ -278,7 +287,7 @@ export function ArchitectureScene() {
           <Workflow className="size-5" />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-ink-strong">Published agent network</span>
+          <span className="block text-sm font-semibold text-ink-strong">{t("Published agent network")}</span>
           <span className="mt-2 flex items-center gap-1.5">
             <span className="agent-chip">
               <Sparkles className="size-3" />
@@ -300,7 +309,7 @@ export function ArchitectureScene() {
             <span className="mock-dot" />
             <span className="mock-dot" />
             <span className="mock-dot" />
-            <span className="ml-2 text-xs font-semibold text-ink-strong">Your browser</span>
+            <span className="ml-2 text-xs font-semibold text-ink-strong">{t("Your browser")}</span>
           </span>
           {record && (
             <span className="mt-3 flex items-center justify-between gap-3">
@@ -323,6 +332,7 @@ export function ArchitectureScene() {
 const ORBIT_SPOTS = ["top-0 left-0", "top-[16%] right-0", "bottom-[16%] left-0", "right-[4%] bottom-0"];
 
 export function CoverageScene() {
+  const { t } = useT();
   const records = useRecords();
   return (
     <div className="stage orbit-stage">
@@ -344,9 +354,9 @@ export function CoverageScene() {
               <Icon className="size-5" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block text-sm font-semibold text-ink-strong">{category.plural}</span>
+              <span className="block text-sm font-semibold text-ink-strong">{t(category.plural)}</span>
               <span className="mt-0.5 block text-xs text-ink-muted">
-                {count != null ? `${count} verified` : "Verified"}
+                {count != null ? t("{n} verified", { n: count }) : t("Verified")}
               </span>
             </span>
           </span>

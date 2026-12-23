@@ -154,6 +154,26 @@ the focus that navigation moved there is not lost when the record arrives.
 Shared state (T5), verified data (T6), website actions with the approval dialog (T7), the
 official runtime and its two agents (T8, T9), and the partner site (T12).
 
+## 7a. Somali and English (T20)
+
+- **Choice:** the header button shows the other language, written in that language (`SO` /
+  `EN`, named "Af-Soomaali" / "English" with `lang=`). Below 640 px it moves into the menu.
+  The choice is kept in this browser (`son:lang:v1`); `?lang=so` or `?lang=en` in an address
+  sets it too. `public/theme-init.js` sets `<html lang>` before the first paint.
+- **How:** `src/lib/i18n.js`. `t("English text")` returns the Somali entry from
+  `src/lib/locales/so.js`, or the English when there is none. The dictionary is its own chunk,
+  downloaded only when Somali is chosen.
+- **Not translated:** the providers' record wording (titles, summaries, quoted requirements),
+  names (the site, the two agents) and the official runtime's chat panel and buttons.
+- **Made elsewhere:** readiness reasons and next steps come from `public/core` in English,
+  because the agents read them too. The page translates them through the dictionary's
+  `{name}` entries ("Needs at least {needed}.").
+- **Dates:** "30 Juun 2027", with Somali month names written out (browsers differ).
+- **Checks:** `npm run check:i18n` fails on any text without Somali, any unused entry and any
+  entry whose placeholders differ; `tests/components/i18n.test.jsx` renders every page in
+  Somali and fails on a missing entry; `check:a11y --somali` checks the longer labels.
+- **The English legal text** (privacy, terms) is the official version; the Somali page says so.
+
 ## 8. Tests
 
 | Command                         | What it covers                                                                                                                                                                                                                                                            |

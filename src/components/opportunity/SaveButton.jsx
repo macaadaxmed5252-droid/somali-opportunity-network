@@ -1,6 +1,7 @@
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { Button } from "../ui";
 import { useOpportunityStore } from "../../hooks/useOpportunityStore.js";
+import { useT } from "../../lib/i18n.js";
 
 /**
  * Toggle button (aria-pressed) bound to the shared store, so a save made by the assistant
@@ -8,6 +9,7 @@ import { useOpportunityStore } from "../../hooks/useOpportunityStore.js";
  * for screen readers so a list of "Save" buttons is still distinguishable.
  */
 export function SaveButton({ id, title, size = "sm", className }) {
+  const { t } = useT();
   const { store, snapshot } = useOpportunityStore();
   const isSaved = Boolean(snapshot?.saved.ids.includes(id));
   return (
@@ -20,7 +22,7 @@ export function SaveButton({ id, title, size = "sm", className }) {
       onClick={() => store.toggle(id)}
       className={className}
     >
-      {isSaved ? "Saved" : "Save"}
+      {isSaved ? t("Saved") : t("Save")}
       <span className="sr-only"> {title}</span>
     </Button>
   );

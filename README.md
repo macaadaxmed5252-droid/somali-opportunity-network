@@ -17,6 +17,9 @@ resources. It publishes an agent network that runs in the visitor's browser on t
 - **Try it:** https://somali-opportunity-network.pages.dev/assistant (the assistant page; the
   rest of the site works without AI). Open **⚙ AI model settings**, then paste your own key
   or use **Connect with Otari**. The key stays in your browser.
+- **Somali or English:** the **SO / EN** button in the header (or `?lang=so`) switches the
+  whole interface. The agents answer in the visitor's language. Opportunity records keep the
+  providers' own English wording.
 - **Official Stage 1 check:** `npm run check:conformance` runs the challenge's
   `conformance/check_site.mjs` on that page. Give it the `/assistant` URL: the home page has
   no chat. Results: [`docs/COMPLIANCE_AUDIT.md`](docs/COMPLIANCE_AUDIT.md) §18.
@@ -40,6 +43,7 @@ npm run verify:runtime # check public/runtime/ is byte-identical to the pinned u
 npm run check:contrast # WCAG contrast of every design-token pair
 npm run check:tokens   # UI code uses design tokens only
 npm run check:imports  # layer boundaries and circular imports
+npm run check:i18n     # every text the page shows has Somali (src/lib/locales/so.js)
 npm test               # unit tests (data schema and live dataset, shared store, query logic)
 npm run validate:data  # release check of public/data/opportunities.json (add -- --online to request every URL)
 
