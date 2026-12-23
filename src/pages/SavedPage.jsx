@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Bookmark, CalendarPlus, RotateCcw, Trash2 } from "lucide-react";
+import { BellRing, Bookmark, RotateCcw, Trash2 } from "lucide-react";
 import { Alert, Button, buttonClasses, EmptyState, Modal, Spinner } from "../components/ui";
 import { DemoNotice, PlanItem } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
@@ -28,7 +28,7 @@ function PlanSummary({ plan, upcoming }) {
     if (!file) return;
     downloadCalendar(file);
     setMessage(
-      `Calendar file made with ${upcoming.length} ${upcoming.length === 1 ? "deadline" : "deadlines"}. Open it to add the reminders.`,
+      `Downloaded with ${upcoming.length} ${upcoming.length === 1 ? "deadline" : "deadlines"}. Open the file (opportunity-deadlines.ics) in your downloads and choose Add or Save in your calendar.`,
     );
   }
   return (
@@ -61,17 +61,17 @@ function PlanSummary({ plan, upcoming }) {
       <div className="plan-calendar">
         <Button
           variant="secondary"
-          icon={CalendarPlus}
+          icon={BellRing}
           onClick={addToCalendar}
           disabled={!upcoming.length}
           data-testid="plan-calendar"
         >
-          Add deadlines to calendar
+          Get deadline reminders
         </Button>
         <p className="text-xs text-ink-muted">
           {upcoming.length
-            ? `An .ics file with reminders ${REMINDER_DAYS.join(" and ")} days before each confirmed date.`
-            : "None of your saved opportunities has a confirmed closing date yet."}
+            ? `Downloads a calendar file. Open it to add each deadline to your phone or computer calendar, with reminders ${REMINDER_DAYS.join(" and ")} days before.`
+            : "Reminders need a confirmed closing date. None of your saved opportunities has one yet."}
         </p>
         {message && (
           <p role="status" className="text-xs text-ink-muted">
