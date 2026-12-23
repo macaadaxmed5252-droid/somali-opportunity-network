@@ -32,6 +32,7 @@ const NAMES = [
   "compare_opportunities",
   "get_partner_sites",
   "check_my_readiness",
+  "get_my_plan",
   "save_opportunity",
 ];
 
@@ -100,25 +101,27 @@ check(
       ["compare_opportunities", "read", "local-only"],
       ["get_partner_sites", "read", "local-only"],
       ["check_my_readiness", "read", "local-only"],
+      ["get_my_plan", "read", "local-only"],
       ["save_opportunity", "write", "local-only"],
     ]) && booted.issues.length === 0,
   J(booted.catalog),
 );
 check(
-  "buildToolTable gives this site's agents website_* tools for all seven",
+  "buildToolTable gives this site's agents website_* tools for all eight",
   J(booted.tools) === J(NAMES.map((n) => `website_${n}`)),
   booted.tools.join(", "),
 );
 check("a partner network gets none of them", booted.partnerTools.length === 0, J(booted.partnerTools));
 const modules = await evaluate(
-  `performance.getEntriesByType("resource").map(e => new URL(e.name)).filter(u => /site-actions\\.js|opportunity-store\\.js|profile-store\\.js|readiness\\.js|action-approval\\.js/.test(u.pathname)).map(u => u.pathname + u.search)`,
+  `performance.getEntriesByType("resource").map(e => new URL(e.name)).filter(u => /site-actions\\.js|opportunity-store\\.js|profile-store\\.js|plan-store\\.js|readiness\\.js|action-approval\\.js/.test(u.pathname)).map(u => u.pathname + u.search)`,
 );
 check(
-  "actions, store, profile and approval modules each load once, without a query",
+  "actions, store, profile, plan and approval modules each load once, without a query",
   J([...modules].sort()) ===
     J([
       "/core/action-approval.js",
       "/core/opportunity-store.js",
+      "/core/plan-store.js",
       "/core/profile-store.js",
       "/core/readiness.js",
       "/site-actions.js",

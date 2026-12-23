@@ -1,12 +1,91 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Bookmark, RotateCcw, Trash2 } from "lucide-react";
+import { Bookmark, CalendarPlus, RotateCcw, Trash2 } from "lucide-react";
 import { Alert, Button, buttonClasses, EmptyState, Modal, Spinner } from "../components/ui";
-import { DemoNotice, OpportunityCard } from "../components/opportunity";
+import { DemoNotice, PlanItem } from "../components/opportunity";
 import { PageBody, PageHeader } from "../components/layout/PageHeader.jsx";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { usePlan } from "../hooks/usePlan.js";
+import { useProfile } from "../hooks/useProfile.js";
+import { buildCalendar, downloadCalendar, REMINDER_DAYS } from "../lib/ics.js";
+import { formatDate, todayIso } from "../lib/dates.js";
+
+/** The plan's top line: what is coming up, what to prepare, and the calendar file. */
+function PlanSummary({ plan, upcoming }) {
+  const [message, setMessage] = useState("");
+  const docsLeft = plan.reduce((n, item) => n + item.documents.length - item.documentsDone, 0);
+  const next = upcoming[0];
+  function addToCalendar() {
+    const file = buildCalendar(
+      upcoming.map((item) => ({
+        id: item.id,
+        title: item.title,
+        date: item.deadline.date,
+        url: item.record.status === "verified" ? item.record.officialUrl : null,
+        note: item.record.deadline?.note,
+      })),
+    );
+    if (!file) return;
+    downloadCalendar(file);
+    setMessage(
+      `Calendar file made with ${upcoming.length} ${upcoming.length === 1 ? "deadline" : "deadlines"}. Open it to add the reminders.`,
+    );
+  }
+  return (
+    <section className="plan-summary" aria-labelledby="plan-title" data-testid="plan-summary">
+      <div className="min-w-0">
+        <h2 id="plan-title" className="text-2xl">
+          Your application plan
+        </h2>
+        <dl className="plan-stats">
+          <div>
+            <dt>Saved</dt>
+            <dd>{plan.length}</dd>
+          </div>
+          <div>
+            <dt>Next deadline</dt>
+            <dd>
+              {next ? (
+                <time dateTime={next.deadline.date}>{formatDate(next.deadline.date)}</time>
+              ) : (
+                "None confirmed"
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Documents to prepare</dt>
+            <dd>{docsLeft}</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="plan-calendar">
+        <Button
+          variant="secondary"
+          icon={CalendarPlus}
+          onClick={addToCalendar}
+          disabled={!upcoming.length}
+          data-testid="plan-calendar"
+        >
+          Add deadlines to calendar
+        </Button>
+        <p className="text-xs text-ink-muted">
+          {upcoming.length
+            ? `An .ics file with reminders ${REMINDER_DAYS.join(" and ")} days before each confirmed date.`
+            : "None of your saved opportunities has a confirmed closing date yet."}
+        </p>
+        {message && (
+          <p role="status" className="text-xs text-ink-muted">
+            {message}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
 
 function SavedList({ store, status, notice, retry, onClear }) {
+  const { profile } = useProfile();
+  const plan = usePlan();
   if (status === "loading") return <Spinner label="Loading saved opportunities" />;
   if (status === "error")
     return (
@@ -24,9 +103,14 @@ function SavedList({ store, status, notice, retry, onClear }) {
     );
   const { items, missingIds } = store.listSaved();
   const missing = missingIds.length;
+  const today = todayIso();
+  const planItems = plan.api ? plan.api.buildPlan(items, profile, plan.done, today) : [];
+  const upcoming = plan.api ? plan.api.upcomingDeadlines(planItems) : [];
+  const toggle = (id, name, done) => plan.api?.planStore.setDone(id, name, done);
   return (
     <>
       <DemoNotice notice={items.some((r) => r.status !== "verified") ? notice : null} className="mb-6" />
+      {plan.api && <PlanSummary plan={planItems} upcoming={upcoming} />}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl">
           {items.length} saved {items.length === 1 ? "opportunity" : "opportunities"}
@@ -51,13 +135,29 @@ function SavedList({ store, status, notice, retry, onClear }) {
           </button>
         </Alert>
       )}
-      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((record) => (
-          <li key={record.id} className="reveal">
-            <OpportunityCard record={record} />
-          </li>
-        ))}
-      </ul>
+      {plan.status === "error" ? (
+        <Alert
+          tone="error"
+          title="Your plan could not load"
+          action={
+            <Button variant="secondary" icon={RotateCcw} onClick={plan.retry}>
+              Try again
+            </Button>
+          }
+        >
+          Your saved list and ticks are still stored in this browser.
+        </Alert>
+      ) : !plan.api ? (
+        <Spinner label="Loading your plan" />
+      ) : (
+        <ul className="grid gap-6 lg:grid-cols-2">
+          {planItems.map((item) => (
+            <li key={item.id} className="reveal">
+              <PlanItem item={item} onToggle={toggle} />
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
@@ -80,7 +180,7 @@ export default function SavedPage() {
     <>
       <PageHeader
         title="Saved opportunities"
-        lead="Opportunities you save are kept in this browser, with no account needed. If you sign in, they also follow you to other devices."
+        lead="Your application plan: deadlines, the documents each provider names, and one next step for every opportunity you save. Kept in this browser; if you sign in, it follows you to other devices."
       />
       <PageBody>
         {ids === null ? (

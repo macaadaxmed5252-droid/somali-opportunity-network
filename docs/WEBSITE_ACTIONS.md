@@ -3,13 +3,13 @@
 The site's real capabilities, exposed to agents through the official agentify-website
 workflow (T7).
 
-| File                                             | Role                                                                                                                               |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `public/agent-manifest.json` → `actions`         | Registration: the module, and the names that become agent tools (`agentTools`)                                                     |
-| `public/site-actions.js`                         | The seven actions (T7, plus `get_partner_sites` in T12 and `check_my_readiness` in T18). Each wraps the shared store the page uses |
-| `public/core/opportunity-store.js`               | The rules: search, filters, record lookup, `checkSave`, `save`                                                                     |
-| `public/core/action-approval.js`                 | The visitor's approval for writes (§4)                                                                                             |
-| `src/components/layout/ActionApprovalDialog.jsx` | The page's approval dialog (mounted on every page)                                                                                 |
+| File                                             | Role                                                                                                                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public/agent-manifest.json` → `actions`         | Registration: the module, and the names that become agent tools (`agentTools`)                                                                           |
+| `public/site-actions.js`                         | The eight actions (T7, plus `get_partner_sites` in T12, `check_my_readiness` in T18 and `get_my_plan` in T19). Each wraps the shared store the page uses |
+| `public/core/opportunity-store.js`               | The rules: search, filters, record lookup, `checkSave`, `save`                                                                                           |
+| `public/core/action-approval.js`                 | The visitor's approval for writes (§4)                                                                                                                   |
+| `src/components/layout/ActionApprovalDialog.jsx` | The page's approval dialog (mounted on every page)                                                                                                       |
 
 ## 1. What the official workflow requires
 
@@ -206,7 +206,22 @@ results}`. Each result has `verdict` (`meets_all_listed`, `partly_known`,
 - **No write:** the assistant has no action that changes the profile. Only the visitor fills
   it in or deletes it on the page.
 
-Not exposed: removing or clearing saved items, and applying. Removal stays on the page.
+### `get_my_plan` (read, T19)
+
+- **Purpose:** the visitor's application plan for the opportunities they saved, the same plan
+  the Saved page shows (`public/core/plan-store.js` `buildPlan`).
+- **Input:** none.
+- **Output:** nothing saved: `{ok, saved_count: 0, saved_page, next_step, note}`. Otherwise
+  `{ok, saved_count, saved_page, profile, next_deadline?, note, items}`; each item has its
+  deadline text and `deadline_status` (`soon` within 14 days, `open`, `no_date`, `closed`),
+  `documents_total`, `documents_ready`, `documents_to_prepare` (names), the readiness verdict
+  and one `next_step`.
+- **Dates:** only a confirmed (`fixed`) deadline counts down. Rolling, varies, not announced
+  and not stated are never turned into a date.
+- **No write:** the visitor ticks documents and downloads the calendar file (`.ics`, alarms 14
+  and 3 days before) themselves on the Saved page. No action ticks, unticks or downloads.
+
+Not exposed: removing or clearing saved items, ticking documents, the calendar file, and applying. Removal stays on the page.
 Applying happens on the provider's site, and the assistant must never claim it happened.
 
 ## 3. Security

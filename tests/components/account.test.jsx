@@ -17,6 +17,11 @@ vi.mock("../../src/services/storeClient.js", () => ({
   peekStore: () => current.store,
   loadStore: async () => current.store,
 }));
+vi.mock("../../src/services/planClient.js", async () => {
+  const module = await import("../../public/core/plan-store.js");
+  const plan = { ...module, planStore: module.createPlanStore() };
+  return { peekPlanModule: () => plan, loadPlanModule: async () => plan };
+});
 vi.mock("../../src/services/profileClient.js", () => ({
   peekProfileModule: () => api,
   loadProfileModule: async () => api,
@@ -167,7 +172,13 @@ describe("mergeAccountData", () => {
       { profile: PROFILE, saved: ["a", "b"], recent: ["x"] },
       { profile: older, saved: ["b", "c"], recent: ["y", "x"] },
     );
-    expect(merged).toEqual({ profile: PROFILE, saved: ["b", "c", "a"], recent: ["x", "y"] });
+    expect(merged).toEqual({ profile: PROFILE, saved: ["b", "c", "a"], recent: ["x", "y"], plan: {} });
+    expect(
+      mergeAccountData(
+        { ...empty, plan: { a: ["Passport"] } },
+        { ...empty, plan: { a: ["Photo"], b: ["CV"] } },
+      ).plan,
+    ).toEqual({ a: ["Photo", "Passport"], b: ["CV"] });
     expect(mergeAccountData(empty, { ...empty, profile: older }).profile).toBe(older);
     expect(mergeAccountData({ ...empty, profile: older }, empty).profile).toBe(older);
   });

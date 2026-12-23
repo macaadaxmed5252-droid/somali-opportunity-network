@@ -67,6 +67,7 @@ test("exactly the manifest's agentTools are registered, local-only, with the rig
     compare_opportunities: ["read", "local-only"],
     check_my_readiness: ["read", "local-only"],
     get_partner_sites: ["read", "local-only"],
+    get_my_plan: ["read", "local-only"],
     save_opportunity: ["write", "local-only"],
   });
   assert.equal(MANIFEST.actions.module, "./site-actions.js");
@@ -487,4 +488,45 @@ test("check_my_readiness: input is validated", async () => {
   schemaRejects("check_my_readiness", { ids: IDS.slice(0, 5) });
   schemaRejects("check_my_readiness", { profile: { age: 20 } });
   assert.equal((await site.checkMyReadiness({ ids: ["exercism", "exercism"] })).field, "ids");
+});
+
+// ------------------------------------------------------------------ get_my_plan (T19)
+const { planStore } = await import("../public/core/plan-store.js");
+
+test("get_my_plan: nothing saved → says so and changes nothing", async () => {
+  store.clearSaved();
+  const r = await result("get_my_plan", {});
+  assert.equal(r.saved_count, 0);
+  assert.equal(r.saved_page, "/saved");
+  assert.match(r.next_step, /saved nothing/);
+});
+
+test("get_my_plan: deadlines, documents ticked on the Saved page, readiness and a next step; read only", async () => {
+  store.clearSaved();
+  profileStore.clear();
+  planStore.clear();
+  store.save("harvard-cs50x");
+  store.save("chevening-scholarships");
+  const docs = LIVE.records.find((r) => r.id === "chevening-scholarships").documents;
+  planStore.setDone("chevening-scholarships", docs[0].name, true);
+  const before = [store.getSnapshot(), planStore.getSnapshot(), profileStore.getSnapshot()];
+  const r = await result("get_my_plan", {});
+  assert.equal(r.saved_count, 2);
+  assert.equal(r.profile, "missing");
+  const chevening = r.items.find((i) => i.id === "chevening-scholarships");
+  assert.equal(chevening.documents_total, docs.length);
+  assert.equal(chevening.documents_ready, 1);
+  assert.deepEqual(
+    chevening.documents_to_prepare,
+    docs.slice(1).map((d) => d.name),
+  );
+  assert.equal(chevening.deadline_status, "closed");
+  assert.match(chevening.next_step, /closed/i);
+  const cs50 = r.items.find((i) => i.id === "harvard-cs50x");
+  assert.equal(cs50.documents_total, 0);
+  assert.match(r.next_deadline, /^CS50x|Harvard|CS50/);
+  assert.ok(["open", "soon"].includes(cs50.deadline_status));
+  assert.deepEqual([store.getSnapshot(), planStore.getSnapshot(), profileStore.getSnapshot()], before);
+  store.clearSaved();
+  planStore.clear();
 });

@@ -20,6 +20,11 @@ vi.mock("../../src/services/storeClient.js", () => ({
 vi.mock("../../src/services/partnerSitesClient.js", () => ({
   loadPartnerSites: async () => (await import("../../public/core/partner-sites.js")).PARTNER_SITES,
 }));
+vi.mock("../../src/services/planClient.js", async () => {
+  const module = await import("../../public/core/plan-store.js");
+  const plan = { ...module, planStore: module.createPlanStore() };
+  return { peekPlanModule: () => plan, loadPlanModule: async () => plan };
+});
 vi.mock("../../src/hooks/useAssistant.js", () => ({ useAssistant: () => assistant }));
 beforeEach(() => {
   current = makeStore(LIVE);
@@ -99,6 +104,27 @@ describe("Saved page", () => {
     expect(screen.getAllByRole("article").length).toBe(1);
     fireEvent.click(screen.getByRole("button", { name: /^Saved\s*Exercism/ }));
     expect(main()).toContain("Nothing saved yet");
+  });
+});
+
+describe("Saved page plan (T19)", () => {
+  it("shows deadlines, ticks documents, and offers the calendar only for confirmed dates", async () => {
+    current = makeStore(LIVE);
+    current.store.load();
+    await waitFor(() => expect(current.store.getSnapshot().records.status).toBe("ready"));
+    current.store.save("chevening-scholarships");
+    renderPage(<SavedPage />, { path: "/saved" });
+    const item = screen.getByTestId("plan-item");
+    expect(item.dataset.deadline).toBe("closed");
+    const boxes = within(item).getAllByRole("checkbox");
+    expect(within(item).getByText(`0 of ${boxes.length} ready`)).toBeTruthy();
+    fireEvent.click(boxes[0]);
+    expect(within(item).getByText(`1 of ${boxes.length} ready`)).toBeTruthy();
+    expect(screen.getByTestId("plan-calendar").disabled).toBe(true);
+    current.store.save("harvard-cs50x");
+    await waitFor(() => expect(screen.getAllByTestId("plan-item")).toHaveLength(2));
+    expect(screen.getByTestId("plan-calendar").disabled).toBe(false);
+    fireEvent.click(boxes[0]);
   });
 });
 

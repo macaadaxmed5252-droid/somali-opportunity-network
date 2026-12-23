@@ -60,6 +60,14 @@ export function withGooglePhoto(profile, picture, offered) {
   return { ...(profile ?? {}), avatar: picture };
 }
 
+// Document ticks from both sides are kept (a tick is never lost by merging).
+function mergePlans(a = {}, b = {}) {
+  const out = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)]))
+    out[id] = [...new Set([...(a[id] ?? []), ...(b[id] ?? [])])];
+  return out;
+}
+
 /** Merges this browser's data with the account's: lists are joined, the newer profile wins. */
 export function mergeAccountData(local, remote) {
   const newer =
@@ -72,6 +80,7 @@ export function mergeAccountData(local, remote) {
     profile: newer,
     saved: [...new Set([...remote.saved, ...local.saved])].slice(0, MAX_SAVED),
     recent: [...new Set([...local.recent, ...remote.recent])].slice(0, MAX_RECENT),
+    plan: mergePlans(remote.plan, local.plan),
   };
 }
 
@@ -81,16 +90,26 @@ const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * Starts syncing. `profileStore` and `store` are the shared public stores; `push` sends data
  * to the account and resolves true when it was kept. Returns a function that stops syncing.
  */
-export function startAccountSync({ remote, picture = null, profileStore, store, push, onStatus = () => {} }) {
+export function startAccountSync({
+  remote,
+  picture = null,
+  profileStore,
+  planStore = null,
+  store,
+  push,
+  onStatus = () => {},
+}) {
   const localData = () => ({
     profile: profileStore.getSnapshot().profile,
     saved: [...store.getSnapshot().saved.ids],
     recent: [...getRecentIds()],
+    plan: planStore ? planStore.getState() : {},
   });
   const apply = (data) => {
     profileStore.replace(data.profile ?? null);
     store.replaceSaved(data.saved);
     replaceRecent(data.recent);
+    planStore?.replace(data.plan ?? {});
   };
 
   const flag = readFlag();
@@ -98,6 +117,7 @@ export function startAccountSync({ remote, picture = null, profileStore, store, 
     profile: remote.profile ?? null,
     saved: remote.saved ?? [],
     recent: remote.recent ?? [],
+    plan: remote.plan ?? {},
   };
   const start = flag?.linked && !flag.pending ? remoteData : mergeAccountData(localData(), remoteData);
   apply(start);
@@ -134,6 +154,7 @@ export function startAccountSync({ remote, picture = null, profileStore, store, 
 
   writeFlag({ linked: true, pending: !sameData(localData(), remoteData) });
   const stops = [profileStore.subscribe(schedule), store.subscribe(schedule), subscribeRecent(schedule)];
+  if (planStore) stops.push(planStore.subscribe(schedule));
   if (sameData(localData(), remoteData)) onStatus("synced");
   else send();
 
@@ -145,8 +166,9 @@ export function startAccountSync({ remote, picture = null, profileStore, store, 
 }
 
 /** After signing out: this browser forgets the account's data. */
-export function forgetAccountData({ profileStore, store }) {
+export function forgetAccountData({ profileStore, store, planStore = null }) {
   profileStore.clear();
+  planStore?.clear();
   store.clearSaved();
   replaceRecent([]);
   writeFlag(null);

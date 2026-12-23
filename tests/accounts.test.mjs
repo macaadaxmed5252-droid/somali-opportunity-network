@@ -153,7 +153,7 @@ test("sign-in creates a session; the database keeps only the token's hash", asyn
   assert.equal(user.name, "Hodan");
   const me = await (await api("GET", "/api/me", { cookie })).json();
   assert.deepEqual(me.user, { name: "Hodan", picture: null });
-  assert.deepEqual(me.data, { profile: null, saved: [], recent: [], updatedAt: null });
+  assert.deepEqual(me.data, { profile: null, saved: [], recent: [], plan: {}, updatedAt: null });
 });
 
 test("signing in again on another device finds the same account", async () => {
@@ -482,4 +482,21 @@ test("Google photo: a database from before the photo column gets it added", asyn
     .all()
     .map((c) => c.name);
   assert.ok(columns.includes("picture"));
+});
+
+test("plan: document ticks are kept in the account; a bad plan is refused", async () => {
+  const { signIn, api } = setup();
+  const { cookie } = await signIn();
+  const plan = { "chevening-scholarships": ["Photo ID"] };
+  const put = await api("PUT", "/api/me/data", {
+    cookie,
+    body: { profile: null, saved: [], recent: [], plan },
+  });
+  assert.equal(put.status, 200);
+  const me = await (await api("GET", "/api/me", { cookie })).json();
+  assert.deepEqual(me.data.plan, plan);
+  for (const bad of [{ "Bad Id": ["x"] }, { ok: "not a list" }, ["x"]]) {
+    const res = await api("PUT", "/api/me/data", { cookie, body: { saved: [], recent: [], plan: bad } });
+    assert.equal(res.status, 400, JSON.stringify(bad));
+  }
 });

@@ -36,6 +36,9 @@ sent to it. Signing out removes the data from that browser; the account keeps it
   endpoint over TLS, and its issuer, audience, expiry and nonce are checked.
 - **Minimal data.** The site keeps Google's account number (`sub`), the visitor's first name
   and their Google profile photo. It never asks for an email.
+- **Plan.** The document ticks of the application plan (Saved page) are kept with the saved
+  list, in `user_data.plan` (added to older databases at start). Merging keeps ticks from both
+  sides.
 - **Profile photo.** At sign-in the server fetches the photo once from Google's photo host only
   (`lh*.googleusercontent.com`, 256 px, JPEG, at most 48 KB) and keeps it as a `data:` JPEG, so
   pages never load an image from another site. A failed fetch keeps the old photo and never

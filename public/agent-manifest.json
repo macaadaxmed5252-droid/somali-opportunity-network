@@ -74,6 +74,7 @@
       "compare_opportunities",
       "get_partner_sites",
       "check_my_readiness",
+      "get_my_plan",
       "save_opportunity"
     ]
   }

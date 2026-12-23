@@ -145,6 +145,7 @@ test("bounded responsibilities: the concierge delegates and saves; the researche
     "website_check_my_readiness",
     "website_compare_opportunities",
     "website_filter_opportunities",
+    "website_get_my_plan",
     "website_get_opportunity_details",
     "website_search_opportunities",
   ]);

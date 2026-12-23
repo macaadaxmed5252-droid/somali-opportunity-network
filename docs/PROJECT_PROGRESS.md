@@ -25,6 +25,7 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T16  | Stage 1 conformance gate and runtime 0.2.3          | Complete | 2026-12-19 |
 | T17  | Data schema v3: requirements, documents, 16 records | Complete | 2026-12-19 |
 | T18  | "Ma u qalantaa?" readiness profile                  | Complete | 2026-12-19 |
+| T19  | Application planner and calendar reminders          | Complete | 2026-12-23 |
 
 ## T1 evidence
 
@@ -326,6 +327,17 @@ Requested by the owner on 2026-12-19, before T19. Details and setup are in `docs
 | Function bundles with no Node imports; answers `available:false` without settings                 | rolldown bundle run                                          | Passed            |
 | All browser suites and a11y (card hidden, and shown signed-out)                                   | pages, state, actions, routes, journeys, assistant, security | Passed            |
 | Live sign-in                                                                                      | Needs the owner's Google client and D1 binding               | Waiting for setup |
+
+## T19 evidence: application planner
+
+| Change                                                                                                                             | Evidence                                                     | Status |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------ |
+| `public/core/plan-store.js`: document ticks (`son:plan:v1`), validation, tampered storage ignored; deadline status; next step      | `tests/plan.test.mjs`                                        | Passed |
+| Saved page = plan: summary (saved, next confirmed deadline, documents left), deadline badge, checklist, readiness, next step       | `tests/components/pages.test.jsx` "Saved page plan"; browser | Passed |
+| `.ics` calendar: confirmed dates only, all-day events, alarms 14 and 3 days before, escaped text, 75-octet lines, CRLF             | `tests/plan.test.mjs`; downloaded and read in Chrome         | Passed |
+| Action `get_my_plan` (read, researcher only); changes nothing; concierge stays within 5,000 characters                             | `tests/siteActions.test.mjs` +2; `check:actions` 25/25       | Passed |
+| Account sync keeps ticks (`user_data.plan`, added to older databases); merging keeps ticks from both sides; bad plans refused      | `tests/accounts.test.mjs` +1; `account.test.jsx`             | Passed |
+| All suites: npm test 152, components 110, pages, state, actions, routes, journeys, assistant, peer 36, public 67, a11y both themes | all passed                                                   | Passed |
 
 ## Known issues and notes
 

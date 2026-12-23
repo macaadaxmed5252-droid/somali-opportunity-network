@@ -55,9 +55,10 @@ const SECTIONS = [
           </li>
         </ul>
         <p>
-          In your account we keep your readiness profile, your saved list and your recently viewed list, so
-          they follow you to other devices. We also keep a sign-in record that lasts 30 days, stored only as a
-          scrambled code (a hash) that cannot be used to sign in.
+          In your account we keep your readiness profile, your saved list, the documents you ticked as ready
+          in your plan, and your recently viewed list, so they follow you to other devices. We also keep a
+          sign-in record that lasts 30 days, stored only as a scrambled code (a hash) that cannot be used to
+          sign in.
         </p>
         <p>
           Signing out removes this data from that browser; your account keeps it. “Delete account” on the

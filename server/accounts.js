@@ -20,6 +20,7 @@
 
 import { isId } from "../public/core/opportunity-query.js";
 import { parseStoredProfile } from "../public/core/profile-store.js";
+import { parseStoredPlan } from "../public/core/plan-store.js";
 import { MAX_SAVED } from "../public/core/opportunity-store.js";
 
 export const SESSION_COOKIE = "__Host-son_sid";
@@ -117,12 +118,18 @@ const ready = new WeakSet();
 async function ensureSchema(db) {
   if (ready.has(db)) return;
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
-  // Added later: the Google profile photo. Databases made before it get the column here;
-  // where it is already there, SQLite says "duplicate column" and nothing changes.
-  try {
-    await db.prepare(`ALTER TABLE users ADD COLUMN picture TEXT`).run();
-  } catch (error) {
-    if (!/duplicate column/i.test(String(error?.message))) throw error;
+  // Columns added later: the Google profile photo and the application plan. Databases made
+  // before them get the columns here; where one is already there, SQLite says "duplicate
+  // column" and nothing changes.
+  for (const sql of [
+    `ALTER TABLE users ADD COLUMN picture TEXT`,
+    `ALTER TABLE user_data ADD COLUMN plan TEXT`,
+  ]) {
+    try {
+      await db.prepare(sql).run();
+    } catch (error) {
+      if (!/duplicate column/i.test(String(error?.message))) throw error;
+    }
   }
   ready.add(db);
 }
@@ -174,10 +181,16 @@ const parseList = (text, max) => {
 
 async function readData(db, userId) {
   const row = await db
-    .prepare(`SELECT profile, saved, recent, updated_at FROM user_data WHERE user_id = ?`)
+    .prepare(`SELECT profile, saved, recent, plan, updated_at FROM user_data WHERE user_id = ?`)
     .bind(userId)
     .first();
-  if (!row) return { profile: null, saved: [], recent: [], updatedAt: null };
+  if (!row) return { profile: null, saved: [], recent: [], plan: {}, updatedAt: null };
+  let plan;
+  try {
+    plan = (row.plan && parseStoredPlan(JSON.parse(row.plan))) || {};
+  } catch {
+    plan = {};
+  }
   let profile;
   try {
     profile = row.profile ? parseStoredProfile(JSON.parse(row.profile)) : null;
@@ -188,6 +201,7 @@ async function readData(db, userId) {
     profile,
     saved: parseList(row.saved, MAX_SAVED),
     recent: parseList(row.recent, MAX_RECENT),
+    plan,
     updatedAt: new Date(row.updated_at).toISOString(),
   };
 }
@@ -196,7 +210,7 @@ async function readData(db, userId) {
 export function checkData(body) {
   if (!body || typeof body !== "object" || Array.isArray(body))
     return { ok: false, reason: "Send an object." };
-  const extra = Object.keys(body).filter((k) => !["profile", "saved", "recent"].includes(k));
+  const extra = Object.keys(body).filter((k) => !["profile", "saved", "recent", "plan"].includes(k));
   if (extra.length) return { ok: false, reason: `Unknown field: ${extra[0].slice(0, 40)}.` };
   const listOk = (value, max) =>
     Array.isArray(value) && value.length <= max && value.every((id) => typeof id === "string" && isId(id));
@@ -209,7 +223,12 @@ export function checkData(body) {
   const recent = body.recent ?? [];
   if (!listOk(saved, MAX_SAVED)) return { ok: false, reason: "The saved list is not valid." };
   if (!listOk(recent, MAX_RECENT)) return { ok: false, reason: "The recently viewed list is not valid." };
-  return { ok: true, data: { profile, saved: [...new Set(saved)], recent: [...new Set(recent)] } };
+  const plan = body.plan === undefined || body.plan === null ? {} : parseStoredPlan(body.plan);
+  if (!plan) return { ok: false, reason: "The plan is not valid." };
+  return {
+    ok: true,
+    data: { profile, saved: [...new Set(saved)], recent: [...new Set(recent)], plan: { ...plan } },
+  };
 }
 
 /** A change must come from this site's own pages. */
@@ -468,18 +487,19 @@ export async function handleApi(request, env, { fetchImpl = fetch, now = () => D
       if (error) return refuse(error, "Send JSON, at most 96 KB.");
       const checked = checkData(body);
       if (!checked.ok) return refuse(400, checked.reason);
-      const { profile, saved, recent } = checked.data;
+      const { profile, saved, recent, plan } = checked.data;
       await db
         .prepare(
-          `INSERT INTO user_data (user_id, profile, saved, recent, updated_at) VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO user_data (user_id, profile, saved, recent, plan, updated_at) VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT (user_id) DO UPDATE SET profile = excluded.profile, saved = excluded.saved,
-             recent = excluded.recent, updated_at = excluded.updated_at`,
+             recent = excluded.recent, plan = excluded.plan, updated_at = excluded.updated_at`,
         )
         .bind(
           user.id,
           profile ? JSON.stringify(profile) : null,
           JSON.stringify(saved),
           JSON.stringify(recent),
+          JSON.stringify(plan),
           nowMs,
         )
         .run();

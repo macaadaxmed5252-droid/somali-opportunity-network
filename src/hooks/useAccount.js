@@ -9,6 +9,7 @@ import {
   subscribeAccount,
 } from "../services/accountClient.js";
 import { forgetAccountData, startAccountSync, unlinkAccount } from "../services/accountSync.js";
+import { loadPlanModule } from "../services/planClient.js";
 import { loadProfileModule } from "../services/profileClient.js";
 import { loadStore } from "../services/storeClient.js";
 
@@ -37,13 +38,14 @@ export function useAccountSync() {
     if (account.status !== "signed_in") return undefined;
     let stop = null;
     let cancelled = false;
-    Promise.all([loadProfileModule(), loadStore()]).then(
-      ([profileModule, store]) => {
+    Promise.all([loadProfileModule(), loadStore(), loadPlanModule()]).then(
+      ([profileModule, store, planModule]) => {
         if (cancelled) return;
         stop = startAccountSync({
           remote: account.data ?? {},
           picture: account.user?.picture ?? null,
           profileStore: profileModule.profileStore,
+          planStore: planModule.planStore,
           store,
           push: pushAccountData,
           onStatus: setSyncStatus,
@@ -85,8 +87,16 @@ export function useAccount() {
     signOut: () =>
       run(async () => {
         await signOut();
-        const [profileModule, store] = await Promise.all([loadProfileModule(), loadStore()]);
-        forgetAccountData({ profileStore: profileModule.profileStore, store });
+        const [profileModule, store, planModule] = await Promise.all([
+          loadProfileModule(),
+          loadStore(),
+          loadPlanModule(),
+        ]);
+        forgetAccountData({
+          profileStore: profileModule.profileStore,
+          store,
+          planStore: planModule.planStore,
+        });
       }),
     deleteAccount: () =>
       run(async () => {

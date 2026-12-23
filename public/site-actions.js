@@ -13,6 +13,7 @@
 // docs/WEBSITE_ACTIONS.md describes each action.
 import { store } from "./core/opportunity-store.js";
 import { compareReadiness, evaluateReadiness, profileStore } from "./core/profile-store.js";
+import { buildPlan, planStore, upcomingDeadlines } from "./core/plan-store.js";
 import { requestApproval } from "./core/action-approval.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
 import { STALE_AFTER_DAYS } from "./core/opportunity-schema.js";
@@ -410,6 +411,61 @@ const VERDICT_TEXT = {
   none_recorded: "No entry requirements are recorded for this opportunity.",
 };
 
+export const SAVED_PAGE = "/saved";
+const MAX_PLAN_ITEMS = 25;
+
+/**
+ * The visitor's application plan for their saved opportunities: deadline and days left, the
+ * documents the provider names (with how many the visitor ticked as ready on the Saved page),
+ * the readiness verdict and one next step. Changes nothing; the visitor ticks documents and
+ * downloads calendar reminders themselves on the Saved page.
+ */
+export async function getMyPlan() {
+  const notReady = await ready();
+  if (notReady) return notReady;
+  const listed = store.listSaved();
+  if (!listed.ok) return refusal(listed);
+  const day = today();
+  const profile = profileStore.getSnapshot().profile;
+  const plan = buildPlan(listed.items, profile, planStore.getSnapshot().done, day);
+  const next = upcomingDeadlines(plan)[0];
+  const note =
+    "Deadlines and documents are the provider's published ones; the provider's own list may be longer. The visitor ticks documents and adds calendar reminders on the Saved page. It is not an eligibility decision.";
+  if (!plan.length)
+    return {
+      ok: true,
+      saved_count: 0,
+      saved_page: SAVED_PAGE,
+      next_step:
+        "The visitor has saved nothing yet. Offer to find opportunities, and save one only if they ask.",
+      note,
+    };
+  return compact({
+    ok: true,
+    saved_count: plan.length,
+    saved_page: SAVED_PAGE,
+    profile: profile ? "ready" : "missing",
+    next_deadline: next ? `${next.title}: ${deadlineFor(next.record.deadline, day).text}` : null,
+    note,
+    items: plan.slice(0, MAX_PLAN_ITEMS).map((item) =>
+      compact({
+        id: item.id,
+        title: item.title,
+        deadline: deadlineFor(item.record.deadline, day).text,
+        deadline_status: item.deadline.status,
+        documents_total: item.documents.length,
+        documents_ready: item.documentsDone,
+        documents_to_prepare: item.documents.filter((d) => !d.done).map((d) => d.name),
+        readiness: item.readiness.verdict,
+        readiness_text: VERDICT_TEXT[item.readiness.verdict],
+        next_step: item.nextStep.text,
+        official_url: item.record.status === "verified" ? item.record.officialUrl : null,
+        page: `/opportunities/${item.id}`,
+      }),
+    ),
+  });
+}
+
 /**
  * Compares the visitor's own profile (kept in their browser, filled in on the profile page)
  * with each opportunity's published entry requirements. Changes nothing. The result carries
@@ -686,6 +742,46 @@ const OUTPUT = {
       ),
     },
   }),
+  get_my_plan: RESULT({
+    saved_count: count,
+    saved_page: str,
+    profile: { type: "string", enum: ["missing", "ready"] },
+    next_deadline: str,
+    next_step: str,
+    note: str,
+    items: {
+      type: "array",
+      maxItems: MAX_PLAN_ITEMS,
+      items: obj(
+        {
+          id: str,
+          title: str,
+          deadline: str,
+          deadline_status: { type: "string", enum: ["soon", "open", "no_date", "closed"] },
+          documents_total: count,
+          documents_ready: count,
+          documents_to_prepare: strs,
+          readiness: { type: "string", enum: Object.keys(VERDICT_TEXT) },
+          readiness_text: str,
+          next_step: str,
+          official_url: str,
+          page: str,
+        },
+        [
+          "id",
+          "title",
+          "deadline",
+          "deadline_status",
+          "documents_total",
+          "documents_ready",
+          "documents_to_prepare",
+          "readiness",
+          "next_step",
+          "page",
+        ],
+      ),
+    },
+  }),
   save_opportunity: RESULT({
     changed: bool,
     id: str,
@@ -843,6 +939,15 @@ export function actionDefinitions(ids) {
       },
       outputSchema: OUTPUT.check_my_readiness,
       execute: checkMyReadiness,
+    },
+    {
+      name: "get_my_plan",
+      description:
+        "The visitor's application plan for the opportunities they saved: each one's deadline and days left, the documents the provider names and how many the visitor has marked ready, what is still to prepare, how their profile compares, and one next step. Changes nothing. Use it for questions about their saved list, plan, deadlines or documents. The visitor ticks documents and downloads calendar reminders themselves on the Saved page (saved_page); you cannot.",
+      effect: "read",
+      inputSchema: { type: "object", additionalProperties: false, properties: {} },
+      outputSchema: OUTPUT.get_my_plan,
+      execute: getMyPlan,
     },
     {
       name: "save_opportunity",
