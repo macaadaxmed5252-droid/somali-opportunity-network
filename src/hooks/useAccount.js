@@ -42,6 +42,7 @@ export function useAccountSync() {
         if (cancelled) return;
         stop = startAccountSync({
           remote: account.data ?? {},
+          picture: account.user?.picture ?? null,
           profileStore: profileModule.profileStore,
           store,
           push: pushAccountData,
@@ -54,7 +55,7 @@ export function useAccountSync() {
       cancelled = true;
       stop?.();
     };
-  }, [account.status, account.data]);
+  }, [account.status, account.data, account.user?.picture]);
 }
 
 /** The account for pages: who is signed in, sync status, and sign in / out / delete. */

@@ -1,3 +1,10 @@
-// Components reach services through hooks (npm run check:imports). The profile photo has no
-// state of its own, so this hook layer only passes on the service's resize function.
-export { prepareProfilePhoto } from "../services/profilePhoto.js";
+// Components reach services through hooks (npm run check:imports). Profile photos keep no
+// state of their own, so this layer only passes on the photo service's functions.
+export {
+  drawPhoto,
+  MAX_ZOOM,
+  openPhoto,
+  openStoredPhoto,
+  placement,
+  renderPhoto,
+} from "../services/profilePhoto.js";

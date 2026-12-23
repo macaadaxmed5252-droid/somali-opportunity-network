@@ -8,7 +8,9 @@ import {
   hashToken,
   LIMITS,
   MAX_BODY_BYTES,
+  MAX_PICTURE_BYTES,
   OAUTH_COOKIE,
+  pictureAddress,
   SESSION_COOKIE,
 } from "../server/accounts.js";
 
@@ -46,12 +48,16 @@ function fakeD1() {
 const b64 = (obj) => Buffer.from(JSON.stringify(obj)).toString("base64url");
 const idToken = (claims) => `${b64({ alg: "RS256" })}.${b64(claims)}.sig`;
 
-function setup({ claims = {}, tokenStatus = 200 } = {}) {
+function setup({ claims = {}, tokenStatus = 200, photo = null } = {}) {
   const env = { DB: fakeD1(), GOOGLE_CLIENT_ID: "client-1", GOOGLE_CLIENT_SECRET: "secret-1" };
   const calls = [];
   let nonce = null;
   const fetchImpl = async (url, init) => {
-    calls.push({ url, body: new URLSearchParams(init.body) });
+    calls.push({ url, body: new URLSearchParams(init.body ?? "") });
+    if (String(url).startsWith("https://lh")) {
+      if (!photo) throw new Error("no photo in this test");
+      return photo(url);
+    }
     const token = idToken({
       iss: "https://accounts.google.com",
       aud: "client-1",
@@ -146,7 +152,7 @@ test("sign-in creates a session; the database keeps only the token's hash", asyn
   assert.equal(user.google_sub, "1234567890");
   assert.equal(user.name, "Hodan");
   const me = await (await api("GET", "/api/me", { cookie })).json();
-  assert.deepEqual(me.user, { name: "Hodan" });
+  assert.deepEqual(me.user, { name: "Hodan", picture: null });
   assert.deepEqual(me.data, { profile: null, saved: [], recent: [], updatedAt: null });
 });
 
@@ -399,4 +405,81 @@ test("the id and secret are picked out of a pasted JSON file or quoted text", as
   await handleApi(new Request(`${ORIGIN}/api/auth/check`), env, { fetchImpl, now: () => NOW });
   assert.equal(sent[0].get("client_id"), "123-abc.apps.googleusercontent.com");
   assert.equal(sent[0].get("client_secret"), "GOCSPX-Ab_c-1");
+});
+
+// A tiny JPEG: start and end markers around a little data.
+const JPEG = Uint8Array.from([0xff, 0xd8, 1, 2, 3, 4, 0xff, 0xd9]);
+const jpegAnswer =
+  (bytes = JPEG, type = "image/jpeg") =>
+  () =>
+    new Response(bytes, { status: 200, headers: { "Content-Type": type } });
+const GOOGLE_PHOTO = "https://lh3.googleusercontent.com/a/ACg8ocK_example=s96-c";
+
+test("Google photo: fetched once at 256 px from Google's photo host, kept as a data JPEG", async () => {
+  const { signIn, api, calls } = setup({ claims: { picture: GOOGLE_PHOTO }, photo: jpegAnswer() });
+  const { cookie } = await signIn();
+  const photoCalls = calls.filter((c) => String(c.url).startsWith("https://lh"));
+  assert.deepEqual(
+    photoCalls.map((c) => c.url),
+    ["https://lh3.googleusercontent.com/a/ACg8ocK_example=s256-c-rj"],
+  );
+  const me = await (await api("GET", "/api/me", { cookie })).json();
+  assert.equal(me.user.picture, `data:image/jpeg;base64,${Buffer.from(JPEG).toString("base64")}`);
+});
+
+test("Google photo: other hosts are never fetched; a bad answer or failure never stops sign-in", async () => {
+  for (const picture of [
+    "http://lh3.googleusercontent.com/a/x",
+    "https://evil.example/a.jpg",
+    "https://lh3.googleusercontent.com.evil.example/a",
+    "https://lh3.googleusercontent.com/a/x?redirect=1",
+    "not a url",
+    42,
+  ])
+    assert.equal(pictureAddress(picture), null, String(picture));
+
+  const answers = [
+    jpegAnswer(JPEG, "image/png"), // not a JPEG type
+    jpegAnswer(Uint8Array.from([1, 2, 3, 4, 5, 6])), // not JPEG bytes
+    jpegAnswer(Uint8Array.from([0xff, 0xd8, ...new Uint8Array(MAX_PICTURE_BYTES), 0xff, 0xd9])), // too big
+    () => new Response("", { status: 404 }),
+    () => {
+      throw new Error("offline");
+    },
+  ];
+  for (const photo of answers) {
+    const { signIn, api } = setup({ claims: { picture: GOOGLE_PHOTO }, photo });
+    const { cookie } = await signIn();
+    assert.ok(cookie, "signed in");
+    const me = await (await api("GET", "/api/me", { cookie })).json();
+    assert.equal(me.user.picture, null);
+  }
+});
+
+test("Google photo: a failed fetch on a later sign-in keeps the photo from before", async () => {
+  let works = true;
+  const photo = (url) => {
+    if (!works) throw new Error("offline");
+    return jpegAnswer()(url);
+  };
+  const { signIn, api } = setup({ claims: { picture: GOOGLE_PHOTO }, photo });
+  await signIn();
+  works = false;
+  const { cookie } = await signIn();
+  const me = await (await api("GET", "/api/me", { cookie })).json();
+  assert.match(me.user.picture, /^data:image\/jpeg;base64,/);
+});
+
+test("Google photo: a database from before the photo column gets it added", async () => {
+  const { env, signIn } = setup();
+  env.DB.sqlite.exec(
+    "CREATE TABLE users (id TEXT PRIMARY KEY, google_sub TEXT NOT NULL UNIQUE, name TEXT NOT NULL, created_at INTEGER NOT NULL)",
+  );
+  const { cookie } = await signIn();
+  assert.ok(cookie);
+  const columns = env.DB.sqlite
+    .prepare("PRAGMA table_info(users)")
+    .all()
+    .map((c) => c.name);
+  assert.ok(columns.includes("picture"));
 });

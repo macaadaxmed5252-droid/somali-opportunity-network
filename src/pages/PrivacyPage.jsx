@@ -47,8 +47,12 @@ const SECTIONS = [
       <>
         <p>Google confirms who you are. From Google we keep only:</p>
         <ul>
-          <li>your Google account number (so the same account is found on any device), and</li>
-          <li>your first name (to show “Signed in as …”).</li>
+          <li>your Google account number (so the same account is found on any device),</li>
+          <li>your first name (to show “Signed in as …”), and</li>
+          <li>
+            your Google profile photo, as a small copy, offered as your profile photo. You can replace, adjust
+            or remove it on the Profile page.
+          </li>
         </ul>
         <p>
           In your account we keep your readiness profile, your saved list and your recently viewed list, so

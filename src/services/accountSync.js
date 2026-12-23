@@ -10,6 +10,9 @@
 import { MAX_RECENT, getRecentIds, replaceRecent, subscribeRecent } from "./recentViews.js";
 
 export const SYNC_KEY = "son:account:v1";
+// Set once the Google photo has been offered as the profile photo in this browser, so a photo
+// the visitor removed or replaced is not put back on the next visit.
+export const GOOGLE_PHOTO_KEY = "son:google-photo:v1";
 const MAX_SAVED = 200;
 const PUSH_DELAY_MS = 800;
 
@@ -32,6 +35,31 @@ const writeFlag = (flag) => {
   }
 };
 
+const photoOffered = () => {
+  try {
+    return localStorage.getItem(GOOGLE_PHOTO_KEY) === "offered";
+  } catch {
+    return true; // blocked storage: never risk putting back a photo the visitor removed
+  }
+};
+const markPhotoOffered = (offered) => {
+  try {
+    if (offered) localStorage.setItem(GOOGLE_PHOTO_KEY, "offered");
+    else localStorage.removeItem(GOOGLE_PHOTO_KEY);
+  } catch {
+    // blocked storage: nothing to remember
+  }
+};
+
+/**
+ * The Google photo as the default profile photo: used once per browser, only when the profile
+ * has no photo of its own. Returns the profile to keep (unchanged when nothing applies).
+ */
+export function withGooglePhoto(profile, picture, offered) {
+  if (offered || typeof picture !== "string" || !picture || profile?.avatar) return profile;
+  return { ...(profile ?? {}), avatar: picture };
+}
+
 /** Merges this browser's data with the account's: lists are joined, the newer profile wins. */
 export function mergeAccountData(local, remote) {
   const newer =
@@ -53,7 +81,7 @@ const sameData = (a, b) => JSON.stringify(a) === JSON.stringify(b);
  * Starts syncing. `profileStore` and `store` are the shared public stores; `push` sends data
  * to the account and resolves true when it was kept. Returns a function that stops syncing.
  */
-export function startAccountSync({ remote, profileStore, store, push, onStatus = () => {} }) {
+export function startAccountSync({ remote, picture = null, profileStore, store, push, onStatus = () => {} }) {
   const localData = () => ({
     profile: profileStore.getSnapshot().profile,
     saved: [...store.getSnapshot().saved.ids],
@@ -73,6 +101,13 @@ export function startAccountSync({ remote, profileStore, store, push, onStatus =
   };
   const start = flag?.linked && !flag.pending ? remoteData : mergeAccountData(localData(), remoteData);
   apply(start);
+  if (picture) {
+    const current = profileStore.getSnapshot().profile;
+    const next = withGooglePhoto(current, picture, photoOffered());
+    // Saved through the store's own rules (a bad photo is simply refused).
+    if (next !== current) profileStore.save(next);
+    markPhotoOffered(true);
+  }
 
   let lastSent = remoteData;
   let timer = null;
@@ -115,6 +150,7 @@ export function forgetAccountData({ profileStore, store }) {
   store.clearSaved();
   replaceRecent([]);
   writeFlag(null);
+  markPhotoOffered(false);
 }
 
 /** The account is gone (deleted, or signed out elsewhere): stop treating it as linked. */

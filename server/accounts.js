@@ -117,6 +117,13 @@ const ready = new WeakSet();
 async function ensureSchema(db) {
   if (ready.has(db)) return;
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
+  // Added later: the Google profile photo. Databases made before it get the column here;
+  // where it is already there, SQLite says "duplicate column" and nothing changes.
+  try {
+    await db.prepare(`ALTER TABLE users ADD COLUMN picture TEXT`).run();
+  } catch (error) {
+    if (!/duplicate column/i.test(String(error?.message))) throw error;
+  }
   ready.add(db);
 }
 
@@ -146,13 +153,14 @@ async function currentUser(request, db, nowMs) {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const row = await db
     .prepare(
-      `SELECT users.id AS id, users.name AS name, sessions.token_hash AS token_hash
+      `SELECT users.id AS id, users.name AS name, users.picture AS picture,
+         sessions.token_hash AS token_hash
        FROM sessions JOIN users ON users.id = sessions.user_id
        WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
     )
     .bind(await hashToken(token), nowMs)
     .first();
-  return row ? { id: row.id, name: row.name, tokenHash: row.token_hash } : null;
+  return row ? { id: row.id, name: row.name, picture: row.picture ?? null, tokenHash: row.token_hash } : null;
 }
 
 const parseList = (text, max) => {
@@ -249,7 +257,7 @@ function decodeIdToken(idToken) {
   }
 }
 
-/** The one request this server sends anywhere: Google's token endpoint. */
+/** Requests this server sends: Google's token endpoint, and the photo below. */
 function exchangeCode(env, origin, code, verifier, fetchImpl) {
   return fetchImpl(GOOGLE_TOKEN, {
     method: "POST",
@@ -263,6 +271,44 @@ function exchangeCode(env, origin, code, verifier, fetchImpl) {
       code_verifier: verifier,
     }).toString(),
   });
+}
+
+// The Google profile photo, kept as a small JPEG data address like a photo the visitor
+// uploads, so the page needs no image from another site (its CSP allows only 'self' and
+// data:). Only Google's photo host is fetched, at 256 px, forced to JPEG ("-rj"); anything
+// else, or any failure, means no photo, never a failed sign-in.
+export const MAX_PICTURE_BYTES = 48_000;
+const PICTURE_HOST = /^lh[0-9]\.googleusercontent\.com$/;
+export function pictureAddress(picture) {
+  let url;
+  try {
+    url = new URL(picture);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !PICTURE_HOST.test(url.hostname) || url.search || url.hash) return null;
+  return `${url.origin}${url.pathname.replace(/=[a-z0-9-]*$/i, "")}=s256-c-rj`;
+}
+async function fetchPicture(picture, fetchImpl) {
+  const address = pictureAddress(picture);
+  if (!address) return null;
+  try {
+    const response = await fetchImpl(address, { method: "GET", redirect: "error" });
+    if (!response.ok || !/^image\/jpeg/i.test(response.headers.get("Content-Type") ?? "")) return null;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const jpeg =
+      bytes.length > 4 &&
+      bytes[0] === 0xff &&
+      bytes[1] === 0xd8 &&
+      bytes[bytes.length - 2] === 0xff &&
+      bytes[bytes.length - 1] === 0xd9;
+    if (!jpeg || bytes.length > MAX_PICTURE_BYTES) return null;
+    let text = "";
+    for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return `data:image/jpeg;base64,${btoa(text)}`;
+  } catch {
+    return null;
+  }
 }
 
 async function finishSignIn(request, env, nowMs, fetchImpl) {
@@ -308,12 +354,14 @@ async function finishSignIn(request, env, nowMs, fetchImpl) {
     .join("")
     .trim()
     .slice(0, 60);
+  const picture = await fetchPicture(claims.picture, fetchImpl);
   await db
     .prepare(
-      `INSERT INTO users (id, google_sub, name, created_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT (google_sub) DO UPDATE SET name = excluded.name`,
+      `INSERT INTO users (id, google_sub, name, picture, created_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (google_sub) DO UPDATE SET name = excluded.name,
+         picture = COALESCE(excluded.picture, users.picture)`,
     )
-    .bind(crypto.randomUUID(), claims.sub, name, nowMs)
+    .bind(crypto.randomUUID(), claims.sub, name, picture, nowMs)
     .run();
   const user = await db.prepare(`SELECT id FROM users WHERE google_sub = ?`).bind(claims.sub).first();
   const token = randomToken();
@@ -402,7 +450,7 @@ export async function handleApi(request, env, { fetchImpl = fetch, now = () => D
         ok: true,
         available: true,
         signedIn: true,
-        user: { name: user.name },
+        user: { name: user.name, picture: user.picture },
         data: await readData(db, user.id),
       });
     }

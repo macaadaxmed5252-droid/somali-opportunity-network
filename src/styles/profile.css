@@ -93,6 +93,78 @@
     outline: 2px solid var(--color-ink-inverse-accent);
     outline-offset: 3px;
   }
+  .profile-photo-remove:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .profile-photo-remove .google-mark.is-small {
+    width: 1.25rem;
+    height: 1.25rem;
+    background: var(--color-snow);
+  }
+  /* Photo editor: the photo in a square frame, with the circle that will be kept left clear. */
+  .photo-editor {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+  .photo-crop {
+    position: relative;
+    width: min(18rem, 100%);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--color-sunken);
+  }
+  .photo-crop canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  .photo-crop canvas:active {
+    cursor: grabbing;
+  }
+  .photo-crop canvas:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+  .photo-crop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-charcoal) 55%, transparent);
+    outline: 2px solid var(--color-snow);
+    outline-offset: -2px;
+    pointer-events: none;
+  }
+  .photo-zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: min(18rem, 100%);
+  }
+  .photo-zoom input {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--color-action);
+  }
+  .photo-zoom-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 50%;
+    color: var(--color-ink-strong);
+  }
+  .photo-zoom-button:hover {
+    border-color: var(--color-action);
+    background: var(--color-sunken);
+  }
   .profile-photo-button.is-disabled {
     opacity: 0.6;
     cursor: wait;

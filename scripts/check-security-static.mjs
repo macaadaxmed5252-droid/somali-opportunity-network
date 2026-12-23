@@ -98,13 +98,19 @@ check(
   accountCalls.length >= 4 && accountCalls.every((c) => /,\s*"\/api\/[a-z/]+"$/.test(c)),
   J(accountCalls),
 );
-// The account server's only outgoing request is to Google's fixed token address.
+// The account server sends two kinds of request: to Google's fixed token address, and for the
+// visitor's photo to Google's photo host only (https, lh<digit>.googleusercontent.com, no
+// query, no redirects followed). Nothing else, and never an address from elsewhere.
 const accountServer = code("server/accounts.js");
 check(
-  "the account server sends requests only to Google's fixed token endpoint",
-  (accountServer.match(/\bfetchImpl\s*\(/g) ?? []).length === 1 &&
+  "the account server sends requests only to Google's token endpoint and photo host",
+  (accountServer.match(/\bfetchImpl\s*\(/g) ?? []).length === 2 &&
     /fetchImpl\(GOOGLE_TOKEN,/.test(accountServer) &&
-    /const GOOGLE_TOKEN = "https:\/\/oauth2\.googleapis\.com\/token";/.test(accountServer),
+    /const GOOGLE_TOKEN = "https:\/\/oauth2\.googleapis\.com\/token";/.test(accountServer) &&
+    /const address = pictureAddress\(picture\);\s*if \(!address\) return null;/.test(accountServer) &&
+    /fetchImpl\(address, \{ method: "GET", redirect: "error" \}\)/.test(accountServer) &&
+    accountServer.includes("const PICTURE_HOST = /^lh[0-9]\\.googleusercontent\\.com$/;") &&
+    /url\.protocol !== "https:" \|\| !PICTURE_HOST\.test\(url\.hostname\)/.test(accountServer),
 );
 const store = readFileSync(path.join(root, "public/core/opportunity-store.js"), "utf8");
 check(

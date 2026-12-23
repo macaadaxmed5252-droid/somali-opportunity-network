@@ -34,8 +34,14 @@ sent to it. Signing out removes the data from that browser; the account keeps it
 
 - **No passwords.** Google confirms identity. The id token comes straight from Google's token
   endpoint over TLS, and its issuer, audience, expiry and nonce are checked.
-- **Minimal data.** The site keeps Google's account number (`sub`) and the visitor's first name.
-  It never asks for an email.
+- **Minimal data.** The site keeps Google's account number (`sub`), the visitor's first name
+  and their Google profile photo. It never asks for an email.
+- **Profile photo.** At sign-in the server fetches the photo once from Google's photo host only
+  (`lh*.googleusercontent.com`, 256 px, JPEG, at most 48 KB) and keeps it as a `data:` JPEG, so
+  pages never load an image from another site. A failed fetch keeps the old photo and never
+  stops sign-in. The first time an account is used in a browser with no profile photo, the
+  Google photo becomes the profile photo; after that the visitor can replace, adjust or remove
+  it, and a removed photo stays removed in that browser.
 - **Sessions.** Each session is a random 256-bit token in an `HttpOnly; Secure; SameSite=Lax`
   `__Host-` cookie that lasts 30 days. The database stores only the token's SHA-256 hash.
 - **CSRF.** Every change must carry this site's `Origin`, and data writes must be
