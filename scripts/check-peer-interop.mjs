@@ -264,26 +264,28 @@ try {
     allow.trace.some((e) => e.kind === "agent" && e.phase === "start" && e.agent === "opportunity_concierge"),
   );
   const paths = [...new Set(allow.log.map((l) => l.path))];
+  // Since 2026-12-23 the bridge shares four catalogue reads (bridge/bridge-actions.js), so
+  // its hidden frame on this site's origin also loads the code they run (site-actions.js and
+  // core/) and the public data file. Nothing else: never a page, the page script or the app.
   const allowedPath = (p) =>
     ["/agent-manifest.json", `/${NETWORK}.network.json`, "/links.json"].includes(p) ||
     p.startsWith("/bridge/") ||
-    p.startsWith("/runtime/");
+    p.startsWith("/runtime/") ||
+    p === "/site-actions.js" ||
+    /^\/core\/[a-z-]+\.js$/.test(p) ||
+    p === "/data/opportunities.json";
   check(
-    "this site served only its public agent files, bridge and runtime",
+    "this site served only its public agent files, bridge, runtime and the shared reads' code and data",
     paths.length > 0 && paths.every(allowedPath),
     J(paths),
   );
   check(
-    "this site never served its pages, site.js, actions or data to the caller",
-    !paths.some(
-      (p) =>
-        p === "/" ||
-        p === "/index.html" ||
-        p === "/site.js" ||
-        p === "/site-actions.js" ||
-        p.startsWith("/data/") ||
-        p.startsWith("/assets/"),
-    ),
+    "the bridge loaded the shared reads (bridge/bridge-actions.js)",
+    paths.includes("/bridge/bridge-actions.js"),
+  );
+  check(
+    "this site never served its pages, site.js or app bundle to the caller",
+    !paths.some((p) => p === "/" || p === "/index.html" || p === "/site.js" || p.startsWith("/assets/")),
   );
   check(
     "every network fetch got 200",

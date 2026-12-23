@@ -85,6 +85,7 @@ const SAME_ORIGIN = [
   ["/" + String(manifest.actions?.module || "").replace(/^\.\//, ""), "javascript"],
   ["/" + String(manifest.actions?.bridge || "").replace(/^\.\//, ""), "text/html"],
   ["/bridge/agent-manifest.json", "application/json"],
+  ["/bridge/bridge-actions.js", "javascript"],
   ["/runtime/index.js", "javascript"],
   ["/runtime/action-bridge.js", "javascript"],
   ["/runtime/sandbox-worker.js", "javascript"],
@@ -326,8 +327,9 @@ check(
 );
 const bridgeManifest = json(files["/bridge/agent-manifest.json"]) || {};
 check(
-  "bridge/agent-manifest.json names the same network and shares no actions",
-  bridgeManifest.networks?.[0]?.name === entry.name && !bridgeManifest.actions?.module,
+  "bridge/agent-manifest.json names the same network and shares only bridge/bridge-actions.js",
+  bridgeManifest.networks?.[0]?.name === entry.name &&
+    bridgeManifest.actions?.module === "./bridge-actions.js",
 );
 check(
   "peer-network URL resolves: <base>/<network> → this manifest's exact entry",

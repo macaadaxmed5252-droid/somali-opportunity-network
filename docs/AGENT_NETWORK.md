@@ -104,7 +104,10 @@ The researcher sees only the request, so the concierge is told to put every deta
   subject words as `query` and follows a result's `next_step`.
 - Tool permissions come from each agent's `tools` list. The runtime gives an agent only
   the `website_*` toolbox agents it names (`buildToolTable`). Another site that runs this
-  network gets no website tools at all: the bridge shares no actions.
+  network gets only the four catalogue reads its bridge shares (`bridge/bridge-actions.js`:
+  search, filter, details, compare, open to every site with `callerOrigins: ["*"]`, without
+  the visitor's saved state), so its researcher answers from the live records. It never
+  gets `check_my_readiness`, `get_partner_sites` or the save.
 - The save still needs the visitor's approval in the page's own dialog (T7). The concierge
   cannot save silently.
 
