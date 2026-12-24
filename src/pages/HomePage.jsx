@@ -130,7 +130,7 @@ export default function HomePage() {
             >
               <>
                 {t("Discover Opportunities.")} <br />
-                <span className="text-ink-inverse-accent">{t("Unlock Potential.")}</span>
+                <span className="hero-mark text-ink-inverse-accent">{t("Unlock Potential.")}</span>
               </>
             </h1>
             <p
@@ -163,7 +163,11 @@ export default function HomePage() {
               ))}
             </div>
           </div>
-          <div aria-hidden="true" className="rise-fade hidden lg:block" style={{ "--rise-delay": "200ms" }}>
+          <div
+            aria-hidden="true"
+            className="hero-stage stage-dark rise-fade hidden lg:block"
+            style={{ "--rise-delay": "200ms" }}
+          >
             <HeroShowcase />
           </div>
         </div>
@@ -216,7 +220,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="agents-title" className="on-inverse surface-hero">
+      <section aria-labelledby="agents-title" className="on-inverse surface-hero stage-dark">
         <div className="mx-auto max-w-content px-4 py-20 md:px-6 md:py-24">
           <SectionIntro
             id="agents-title"
@@ -288,7 +292,7 @@ export default function HomePage() {
           ))}
         </ul>
 
-        <div className="on-inverse surface-hero reveal relative mt-16 overflow-hidden rounded-2xl px-6 py-14 text-center shadow-float md:px-12">
+        <div className="on-inverse surface-hero stage-dark reveal relative mt-16 overflow-hidden rounded-2xl px-6 py-14 text-center shadow-float md:px-12">
           <div
             aria-hidden="true"
             className="scene-3d pointer-events-none absolute inset-0 grid place-items-center"

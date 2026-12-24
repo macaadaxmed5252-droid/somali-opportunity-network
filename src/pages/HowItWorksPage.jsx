@@ -173,7 +173,7 @@ export default function HowItWorksPage() {
         </section>
       </PageBody>
 
-      <section aria-labelledby="parts-title" className="on-inverse surface-hero">
+      <section aria-labelledby="parts-title" className="on-inverse surface-hero stage-dark">
         <div className="mx-auto max-w-content px-4 py-20 md:px-6 md:py-24">
           <div className="max-w-3xl">
             <p className="eyebrow glass text-ink-inverse-accent">{t("Architecture")}</p>
@@ -250,7 +250,7 @@ export default function HowItWorksPage() {
 
         <section
           aria-labelledby="next-title"
-          className="on-inverse surface-hero rounded-2xl px-6 py-14 text-center shadow-float md:px-12"
+          className="on-inverse surface-hero stage-dark rounded-2xl px-6 py-14 text-center shadow-float md:px-12"
         >
           <h2 id="next-title" className="text-3xl md:text-4xl">
             {t("See it in action")}

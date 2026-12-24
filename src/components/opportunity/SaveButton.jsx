@@ -2,6 +2,7 @@ import { Bookmark, BookmarkCheck } from "lucide-react";
 import { Button } from "../ui";
 import { useOpportunityStore } from "../../hooks/useOpportunityStore.js";
 import { useT } from "../../lib/i18n.js";
+import { cx } from "../../lib/cx.js";
 
 /**
  * Toggle button (aria-pressed) bound to the shared store, so a save made by the assistant
@@ -20,7 +21,7 @@ export function SaveButton({ id, title, size = "sm", className }) {
       aria-pressed={isSaved}
       disabled={!store}
       onClick={() => store.toggle(id)}
-      className={className}
+      className={cx("save-button", className)}
     >
       {isSaved ? t("Saved") : t("Save")}
       <span className="sr-only"> {title}</span>

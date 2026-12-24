@@ -1,0 +1,126 @@
+/*
+ * Brand 3 light mode v2 (approved 2026-12-24): a cream page, white cards, pills, search bar and
+ * header with Light Grey borders, and dark stages that look exactly like the dark theme.
+ *
+ * Rule: Neon Lime is never text on a light surface. It is a highlight behind charcoal text, a
+ * button fill with charcoal text, or text on charcoal.
+ *
+ * Unlayered on purpose: these rules only exist under [data-theme="light"] and must win over the
+ * component layer. Colours come from tokens.css only.
+ */
+
+/* ------------------------------------------------------------------ dark stages */
+
+/* .stage-dark (a dark island on the light page) is a token block: see tokens.css. */
+
+/* A stage that is not a full band (the agent box, the hero stage): Glow Center melting into
+   Glow Edge on charcoal, crossed by Circuit Lines. */
+:root[data-theme="light"] .agent-flow.stage-dark,
+:root[data-theme="light"] .hero-stage {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-charcoal);
+  background-image:
+    radial-gradient(
+      28rem 20rem at 70% 20%,
+      var(--color-glow-green),
+      var(--color-deep-green) 55%,
+      transparent 85%
+    ),
+    linear-gradient(var(--color-cream-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-cream-line) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    56px 56px,
+    56px 56px;
+  border: 1px solid var(--color-circuit);
+  box-shadow: var(--shadow-float);
+}
+
+/* The home hero's right column becomes a dark stage holding the product scene. */
+:root[data-theme="light"] .hero-stage {
+  border-radius: var(--radius-2xl);
+  padding: 3rem 2.25rem;
+}
+:root[data-theme="light"] .hero-stage .orbit {
+  border-color: var(--color-dot-ring-line);
+}
+
+/* ------------------------------------------------------------------ hero (light) */
+
+:root[data-theme="light"] .home-hero.surface-hero {
+  background-image: radial-gradient(36rem 24rem at 82% 42%, var(--color-lime-haze), transparent 65%);
+}
+
+/* "Unlock Potential.": a Neon Lime highlight behind charcoal text. */
+:root[data-theme="light"] .hero-mark {
+  color: var(--color-charcoal);
+  background-color: var(--color-lime);
+  padding: 0 0.12em;
+  border-radius: 0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* White pills with Light Grey borders. */
+:root[data-theme="light"] .eyebrow.glass:not(.stage-dark *),
+:root[data-theme="light"] .hero-topic:not(.stage-dark *) {
+  background-color: var(--color-snow);
+  border: 1px solid var(--color-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-theme="light"] .hero-topic:not(.stage-dark *) {
+  color: var(--color-ink);
+}
+:root[data-theme="light"] .hero-topic:not(.stage-dark *):hover {
+  color: var(--color-lime-ink);
+  border-color: var(--color-lime-ink);
+  background-color: var(--color-snow);
+}
+
+/* The search bar: a white panel on the cream page. */
+:root[data-theme="light"] .hero-search-panel {
+  background-color: var(--color-snow);
+  border-color: var(--color-line);
+  box-shadow: var(--shadow-card);
+}
+
+/* ------------------------------------------------------------------ sections and cards */
+
+/* Quiet bands: the cream page with Light Grey edges, no tint. */
+:root[data-theme="light"] .surface-band {
+  background-color: var(--color-canvas);
+  background-image: none;
+  border-color: var(--color-line);
+}
+
+/* Cards: white on cream, Light Grey border. */
+:root[data-theme="light"] .card-3d {
+  border-color: var(--color-line);
+}
+
+/* Card buttons: Save is a Neon Lime fill with charcoal text; Saved is charcoal with lime text. */
+:root[data-theme="light"] .save-button[aria-pressed="false"] {
+  background-color: var(--color-lime);
+  border-color: var(--color-lime);
+  color: var(--color-charcoal);
+}
+:root[data-theme="light"] .save-button[aria-pressed="false"]:hover {
+  background-color: var(--color-lime-soft);
+  border-color: var(--color-lime-soft);
+  color: var(--color-charcoal);
+}
+:root[data-theme="light"] .save-button[aria-pressed="true"] {
+  background-color: var(--color-charcoal);
+  color: var(--color-lime);
+}
+:root[data-theme="light"] .save-button[aria-pressed="true"]:hover {
+  background-color: var(--color-slate);
+  color: var(--color-lime);
+}
+:root[data-theme="light"] .save-button:disabled {
+  background-color: var(--color-sunken);
+  border-color: var(--color-line);
+  color: var(--color-ink-muted);
+}

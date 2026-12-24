@@ -84,7 +84,7 @@ function scrollToTop() {
 export function SiteFooter() {
   const { t } = useT();
   return (
-    <footer className="on-inverse surface-hero mt-20">
+    <footer className="on-inverse surface-hero stage-dark mt-20">
       <div aria-hidden="true" className="brand-stripe" />
 
       <div className="mx-auto max-w-content px-4 md:px-6">

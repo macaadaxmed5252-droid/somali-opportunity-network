@@ -51,12 +51,13 @@
   --color-coral-soft: #ffa39b; /* danger hover */
   --color-coral-tint: #3a1f22; /* error background */
 
-  /* 1b-light. Supports for the light theme (visitor's choice, [data-theme="light"] below). */
-  --color-snow: #fcfdfa; /* light: raised surface (cards, inputs) */
-  --color-mist: #e8ebe3; /* light: sunken surface, pills */
-  --color-rule: #d5dad2; /* light: decorative dividers and card edges */
-  --color-fog-ink: #4f5a5d; /* light: muted text (5.9:1 on mist) */
-  --color-lime-ink: #3f6b00; /* light: lime hue dark enough for text (5.8:1 on cream) */
+  /* 1b-light. Brand 3 light mode v2 (approved 2026-12-24), [data-theme="light"] below. */
+  --color-snow: #ffffff; /* White: cards, search bar, pills, header */
+  --color-mist: #eef1e8; /* light: sunken wells inside white cards */
+  --color-rule: #e3e7dd; /* Light Grey: borders */
+  --color-fog-ink: #5c6669; /* Grey: small text (provider, deadline, placeholder) */
+  --color-lime-ink: #3a6b00; /* Deep Lime: link hover, lime-hued text on light */
+  --color-dot-ring: #e8f7c4; /* Dot Ring: the ring around a lime dot on the dark stage */
   --color-lime-wash: #ecf6d2; /* light: success / tag background */
   --color-gold-wash: #f6f0c4; /* light: warning background */
   --color-ruby: #b3261e; /* light: error text and danger fill */
@@ -76,6 +77,7 @@
   --color-glass-light: rgb(23 30 35 / 0.82);
   --color-cream-sheen: rgb(244 245 240 / 0.08);
   --color-cream-line: rgb(244 245 240 / 0.05);
+  --color-dot-ring-line: rgb(232 247 196 / 0.22); /* Dot Ring, as a faint orbit on the dark stage */
   --color-shade: rgb(0 0 0 / 0.55);
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -219,7 +221,7 @@
   --color-line-strong: var(--color-steel);
 
   --color-action: var(--color-charcoal); /* links and primary buttons: lime text would vanish */
-  --color-action-hover: var(--color-slate);
+  --color-action-hover: var(--color-lime-ink); /* Deep Lime on hover */
   --color-on-action: var(--color-cream);
   --color-tag: var(--color-lime-ink);
 
@@ -252,11 +254,64 @@
   --color-cream-line: rgb(17 28 31 / 0.035);
   --color-shade: rgb(17 28 31 / 0.16);
 
-  --shadow-raised: 0 1px 2px 0 rgb(17 28 31 / 0.06), 0 1px 1px 0 rgb(17 28 31 / 0.04);
-  --shadow-overlay: 0 24px 60px -12px rgb(17 28 31 / 0.25), 0 2px 6px 0 rgb(17 28 31 / 0.08);
-  --shadow-card: 0 1px 2px 0 rgb(17 28 31 / 0.05), 0 12px 32px -18px rgb(17 28 31 / 0.18);
+  --shadow-raised: 0 1px 2px 0 rgb(17 28 31 / 0.05);
+  --shadow-overlay: 0 24px 60px -12px rgb(17 28 31 / 0.22), 0 2px 6px 0 rgb(17 28 31 / 0.06);
+  --shadow-card: 0 1px 2px 0 rgb(17 28 31 / 0.04), 0 8px 24px -16px rgb(17 28 31 / 0.12);
   --shadow-lift:
-    0 2px 4px 0 rgb(17 28 31 / 0.05), 0 28px 56px -22px rgb(17 28 31 / 0.25), 0 0 0 1px rgb(63 107 0 / 0.18);
-  --shadow-float: 0 30px 60px -24px rgb(17 28 31 / 0.25), 0 12px 24px -14px rgb(17 28 31 / 0.12);
+    0 2px 4px 0 rgb(17 28 31 / 0.04), 0 22px 44px -22px rgb(17 28 31 / 0.2), 0 0 0 1px rgb(17 28 31 / 0.06);
+  --shadow-float: 0 30px 60px -28px rgb(17 28 31 / 0.35), 0 12px 24px -16px rgb(17 28 31 / 0.14);
   --shadow-glow: 0 0 0 1px rgb(63 107 0 / 0.35), 0 10px 36px -8px rgb(150 214 20 / 0.45);
+}
+
+/* A dark island on the light page: the hero stage, the agent boxes, the closing calls to action
+   and the footer. Every semantic token goes back to its dark value, so whatever sits inside
+   renders as in the dark theme (and is covered by its contrast checks). */
+:root[data-theme="light"] .stage-dark {
+  color-scheme: dark;
+  --color-canvas: var(--color-charcoal);
+  --color-surface: var(--color-panel);
+  --color-sunken: var(--color-pill);
+  --color-surface-raised: var(--color-slate);
+  --color-inverse: var(--color-charcoal);
+  --color-inverse-raised: var(--color-slate);
+  --color-ink: var(--color-cream);
+  --color-ink-strong: var(--color-cream);
+  --color-ink-muted: var(--color-grey);
+  --color-ink-accent: var(--color-lime);
+  --color-ink-inverse: var(--color-cream);
+  --color-ink-inverse-muted: var(--color-grey);
+  --color-ink-inverse-accent: var(--color-lime);
+  --color-line: var(--color-slate);
+  --color-line-strong: var(--color-steel);
+  --color-action: var(--color-lime);
+  --color-action-hover: var(--color-lime-soft);
+  --color-on-action: var(--color-charcoal);
+  --color-tag: var(--color-lime-soft);
+  --color-focus: var(--color-lime);
+  --color-focus-inverse: var(--color-lime);
+  --color-success: var(--color-lime-soft);
+  --color-success-tint: var(--color-lime-tint);
+  --color-warning: var(--color-lime-soft);
+  --color-warning-tint: var(--color-gold-tint);
+  --color-info: var(--color-cream);
+  --color-info-tint: var(--color-slate);
+  --color-logo: var(--color-lime);
+  --color-logo-dot: var(--color-lime-soft);
+  --color-lime-glow: rgb(179 248 30 / 0.28);
+  --color-lime-haze: rgb(179 248 30 / 0.08);
+  --color-lime-line: rgb(179 248 30 / 0.45);
+  --color-green-glow: rgb(39 89 34 / 0.75);
+  --color-grey-haze: rgb(188 191 192 / 0.06);
+  --color-hairline: rgb(188 191 192 / 0.14);
+  --color-glass: rgb(35 46 50 / 0.55);
+  --color-glass-light: rgb(23 30 35 / 0.82);
+  --color-cream-sheen: rgb(244 245 240 / 0.08);
+  --color-cream-line: rgb(244 245 240 / 0.05);
+  --color-shade: rgb(0 0 0 / 0.55);
+  --shadow-raised: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 1px 0 rgb(0 0 0 / 0.2);
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.25), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shadow-lift:
+    0 2px 4px 0 rgb(0 0 0 / 0.3), 0 28px 56px -18px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(179 248 30 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(179 248 30 / 0.4), 0 10px 36px -6px rgb(179 248 30 / 0.45);
+  color: var(--color-ink);
 }

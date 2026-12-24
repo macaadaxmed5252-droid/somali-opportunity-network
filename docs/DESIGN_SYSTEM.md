@@ -270,6 +270,31 @@ did not change, because they use semantic tokens. The official runtime's chat sh
 colours and white text on its primary colour; `src/styles/assistant.css` ("dark runtime")
 overrides them from the page, without editing `public/runtime/`.
 
+### 8a. Light mode v2 (Brand 3 light, approved 2026-12-24)
+
+| Colour     | Hex       | Use                                                        |
+| ---------- | --------- | ---------------------------------------------------------- |
+| Cream      | `#F4F5F0` | page background                                            |
+| Charcoal   | `#111C1F` | text, dark buttons, the dark stages                        |
+| Neon Lime  | `#B3F81E` | word highlight, card buttons (Save), lime text on charcoal |
+| White      | `#FFFFFF` | cards, search bar, pills, header                           |
+| Light Grey | `#E3E7DD` | borders                                                    |
+| Grey       | `#5C6669` | small text                                                 |
+| Deep Lime  | `#3A6B00` | link and button hover                                      |
+| Dot Ring   | `#E8F7C4` | faint orbit on the dark stage                              |
+
+- **Rule:** Neon Lime is never text on a light surface. It is a highlight behind charcoal text
+  ("Unlock Potential.", `.hero-mark`, `.ink-gradient`), a fill with charcoal text, or text on
+  charcoal.
+- **Dark stages** (`.stage-dark`, a token block in `tokens.css`): the home hero stage, the agents
+  band, the closing calls to action, the assistant's agent box and the footer. Inside one every
+  semantic token takes its dark value, so it looks exactly like the dark theme and the dark
+  contrast pass covers it.
+- **Card buttons:** Save is lime with charcoal text; Saved is charcoal with lime text
+  (`.save-button`).
+- `src/styles/light.css` holds these rules, unlayered and last, so they win over the component
+  layer. Dark mode is unchanged.
+
 ## 9. Extending the system
 
 1. Need a new colour? First check whether a semantic token already fits. If not, add a brand or

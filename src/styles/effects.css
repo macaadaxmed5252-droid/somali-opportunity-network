@@ -83,40 +83,34 @@
 
   /* Light theme: the same bands, in daylight. A warm cream wash lit by lime from the top right,
      the circuit traced in soft grey with lime nodes, and a lime bloom instead of the dark glow. */
-  :root[data-theme="light"] .surface-hero {
+  :root[data-theme="light"] .surface-hero:not(.stage-dark) {
     background-color: var(--color-canvas);
     background-image:
-      radial-gradient(52rem 26rem at 82% -4%, var(--color-lime-wash), transparent 68%),
-      radial-gradient(36rem 22rem at -8% 108%, var(--color-lime-haze), transparent 70%),
+      radial-gradient(44rem 22rem at 86% -6%, var(--color-lime-haze), transparent 70%),
       linear-gradient(180deg, var(--color-snow), var(--color-canvas));
+    border-bottom-color: var(--color-line);
   }
-  :root[data-theme="light"] .surface-hero::before {
+  :root[data-theme="light"] .surface-hero:not(.stage-dark)::before {
     background-image:
       radial-gradient(circle, var(--color-lime-line) 2.5px, transparent 3px),
       linear-gradient(var(--color-rule) 1px, transparent 1px),
       linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-    opacity: 0.7;
+    opacity: 0.5;
   }
-  :root[data-theme="light"] .surface-hero::after {
+  :root[data-theme="light"] .surface-hero:not(.stage-dark)::after {
     background: radial-gradient(
       circle,
       var(--color-lime-glow) 0%,
       var(--color-lime-haze) 45%,
       transparent 70%
     );
-    opacity: 0.7;
+    opacity: 0.45;
   }
-  /* The footer sits a step down from the page, so it reads as the end. */
-  :root[data-theme="light"] footer.surface-hero {
-    background-color: var(--color-sunken);
-    background-image:
-      radial-gradient(48rem 22rem at 85% 0%, var(--color-lime-wash), transparent 70%),
-      linear-gradient(180deg, var(--color-mist), var(--color-sunken));
-  }
+  /* The header: white, with a Light Grey edge. */
   :root[data-theme="light"] .header-veil {
-    background-color: var(--color-glass-light);
-    backdrop-filter: blur(14px) saturate(1.4);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    background-color: var(--color-snow);
+    border-bottom-color: var(--color-line);
+    box-shadow: var(--shadow-raised);
   }
 
   /* Theme toggle: the new icon turns in as the theme changes (decorative; no text moves). */
@@ -164,14 +158,19 @@
     animation: shimmer 8s ease-in-out infinite alternate;
   }
 
-  /* On a light page the phrase is the dark lime ink (5.8:1 on cream), never neon lime. */
+  /* On a light page the phrase is marked with Neon Lime behind charcoal text, never lime text
+     on white (Brand 3 light rule). */
   :root[data-theme="light"] .ink-gradient {
-    background-image: linear-gradient(
-      100deg,
-      var(--color-lime-ink) 10%,
-      var(--color-circuit) 60%,
-      var(--color-lime-ink) 100%
-    );
+    background-image: none;
+    background-color: var(--color-lime);
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--color-charcoal);
+    padding: 0 0.14em;
+    border-radius: 0.18em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: none;
   }
 
   /* Eyebrow label as a small pill. */
