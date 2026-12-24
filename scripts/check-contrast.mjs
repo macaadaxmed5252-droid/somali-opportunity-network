@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Checks WCAG 2.x contrast for every foreground/background pair the design system uses, in
-// both themes: dark (the default, @theme) and light (the :root[data-theme="light"] block, whose
-// values replace the semantic tokens they name).
+// Checks WCAG 2.x contrast for every foreground/background pair the design system uses, in the
+// site's one theme (Brand 3, dark).
 // Colours are read from src/styles/tokens.css (aliases such as var(--color-ivory) are
 // resolved), so changing a token re-checks every pair that depends on it.
 //
@@ -17,16 +16,10 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const css = readFileSync(join(ROOT, "src", "styles", "tokens.css"), "utf8");
 
-const LIGHT_BLOCK = /:root\[data-theme="light"\]\s*\{([^}]*)\}/;
 const tokens = (text) =>
   Object.fromEntries([...text.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-const dark = tokens(css.replace(LIGHT_BLOCK, ""));
-const lightBlock = css.match(LIGHT_BLOCK);
-if (!lightBlock) throw new Error('tokens.css has no :root[data-theme="light"] block');
-const themes = [
-  ["dark", dark],
-  ["light", { ...dark, ...tokens(lightBlock[1]) }],
-];
+const dark = tokens(css);
+const themes = [["dark", dark]];
 let raw = dark;
 
 function resolve(name, seen = new Set()) {
@@ -76,7 +69,7 @@ const pairs = [
   ["ink-accent", "surface", TEXT, "accent text in cards"],
   ["action", "canvas", TEXT, "links on page"],
   ["action-hover", "canvas", TEXT, "hovered links"],
-  // Bands (header, footer, hero): charcoal in the dark theme, daylight in the light theme
+  // Bands (header, footer, hero): charcoal, lit by glows
   ["ink-inverse", "inverse", TEXT, "text on header/footer/hero"],
   ["ink-inverse-muted", "inverse", TEXT, "secondary text on a band"],
   ["ink-inverse-accent", "inverse", TEXT, "accent text on a band"],
@@ -155,6 +148,6 @@ for (const [fg, bg, note] of forbidden) {
 console.log(
   failed
     ? `\nFAILED: ${failed} of ${pairs.length * themes.length} pairs`
-    : `\nOK: all ${pairs.length} pairs pass in both themes (${pairs.length * themes.length} checks)`,
+    : `\nOK: all ${pairs.length} pairs pass (${pairs.length * themes.length} checks)`,
 );
 process.exit(failed ? 1 : 0);

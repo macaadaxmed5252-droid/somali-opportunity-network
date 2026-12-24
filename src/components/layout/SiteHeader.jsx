@@ -3,7 +3,6 @@ import { MAIN_NAV } from "../../config/site.js";
 import { NavBar } from "../ui";
 import { AccountMenu } from "./AccountMenu.jsx";
 import { LanguageToggle } from "./LanguageToggle.jsx";
-import { ThemeToggle } from "./ThemeToggle.jsx";
 import { useT } from "../../lib/i18n.js";
 
 // Connects the design-system NavBar to the router: NavLink sets aria-current="page" on the
@@ -35,7 +34,6 @@ export function SiteHeader() {
       action={
         <>
           <LanguageToggle />
-          <ThemeToggle />
           <AccountMenu />
         </>
       }

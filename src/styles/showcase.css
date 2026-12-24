@@ -1933,18 +1933,12 @@
       radial-gradient(ellipse at 78% 35%, var(--color-green-glow), transparent 55%),
       radial-gradient(ellipse at 0% 100%, var(--color-lime-haze), transparent 55%);
   }
-  :root[data-theme="light"] .home-hero {
-    background-image: radial-gradient(ellipse at 78% 35%, var(--color-lime-wash), transparent 60%);
-  }
   .hero-search-panel {
     background: var(--color-glass-light);
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lift);
     padding: clamp(1rem, 2vw, 1.5rem);
-  }
-  :root[data-theme="light"] .hero-search-panel {
-    background: var(--color-surface);
   }
   .hero-topic {
     display: inline-flex;

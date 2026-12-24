@@ -240,60 +240,17 @@ existing mark.
 Evidence: `docs/screenshots/t2-logo-sheet.png` (16, 32, 64 and 128 px, light and dark). A
 raster social image is planned for T16.
 
-## 8. Themes: dark (default) and light
+## 8. One theme: Brand 3 dark
 
-A sun/moon button in the header (`components/layout/ThemeToggle.jsx`, a toggle button named
-"Light theme" with `aria-pressed`) switches themes. The choice is kept in this browser only
-(`localStorage` key `son:theme:v1`, `src/services/themePreference.js`, synced across tabs);
-`public/theme-init.js` applies it before the first paint, so there is no dark flash.
-
-- **Dark** (default): the values in `@theme`.
-- **Light**: `:root[data-theme="light"]` in `tokens.css` redefines the semantic layer
-  (cream page, snow cards, charcoal text, `lime-ink` `#3F6B00` for accent text, charcoal
-  links and primary buttons; lime stays the call-to-action fill), the translucent depth
-  tokens (hairline, glass, shade, lime haze) and the shadows.
-- **Everything follows the theme**, the bands included: in light the header is frosted snow,
-  page headers and the hero are cream lit by a lime wash with grey circuit lines
-  (`effects.css`), and the footer sits on mist. The logo turns charcoal with a lime
-  destination (`--color-logo`, `--color-logo-dot`); a gradient phrase uses `lime-ink`.
-- Scene styles (`showcase.css`, `effects.css`) use `surface`, `surface-raised`, `sunken` and
-  `ink-accent`, never the brand names `panel`/`slate`/`pill` or lime as a text colour, so
-  cards, tiles and drawings change with the theme. Lime remains a fill only.
-- `npm run check:contrast` checks every pair in both themes; `check:a11y <url> --light`
-  runs the browser checks on the light theme.
-
-### Dark site details
+The site has one theme and one brand colour set (decided 2026-12-24, after a light theme was
+tried and removed: one strong look reads as a brand, two diluted it). There is no theme
+button; an old `son:theme:v1` value in a visitor's browser is ignored.
 
 The site is dark by design since Brand 3: the semantic layer points at the dark brand colours,
 and `base.css` sets `color-scheme: dark` so native controls and scrollbars follow. Components
 did not change, because they use semantic tokens. The official runtime's chat ships light
 colours and white text on its primary colour; `src/styles/assistant.css` ("dark runtime")
 overrides them from the page, without editing `public/runtime/`.
-
-### 8a. Light mode v2 (Brand 3 light, approved 2026-12-24)
-
-| Colour     | Hex       | Use                                                        |
-| ---------- | --------- | ---------------------------------------------------------- |
-| Cream      | `#F4F5F0` | page background                                            |
-| Charcoal   | `#111C1F` | text, dark buttons, the dark stages                        |
-| Neon Lime  | `#B3F81E` | word highlight, card buttons (Save), lime text on charcoal |
-| White      | `#FFFFFF` | cards, search bar, pills, header                           |
-| Light Grey | `#E3E7DD` | borders                                                    |
-| Grey       | `#5C6669` | small text                                                 |
-| Deep Lime  | `#3A6B00` | link and button hover                                      |
-| Dot Ring   | `#E8F7C4` | faint orbit on the dark stage                              |
-
-- **Rule:** Neon Lime is never text on a light surface. It is a highlight behind charcoal text
-  ("Unlock Potential.", `.hero-mark`, `.ink-gradient`), a fill with charcoal text, or text on
-  charcoal.
-- **Dark stages** (`.stage-dark`, a token block in `tokens.css`): the home hero stage, the agents
-  band, the closing calls to action, the assistant's agent box and the footer. Inside one every
-  semantic token takes its dark value, so it looks exactly like the dark theme and the dark
-  contrast pass covers it.
-- **Card buttons:** Save is lime with charcoal text; Saved is charcoal with lime text
-  (`.save-button`).
-- `src/styles/light.css` holds these rules, unlayered and last, so they win over the component
-  layer. Dark mode is unchanged.
 
 ## 9. Extending the system
 

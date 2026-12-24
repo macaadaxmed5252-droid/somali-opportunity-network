@@ -351,6 +351,12 @@ Requested by the owner on 2026-12-19, before T19. Details and setup are in `docs
 | Agents answer in the visitor's language and ask each other in English; a Somali sample query                                  | `build:network` no warning; `check:network`                | Passed |
 | All suites: npm test 152, components 131, routes, pages, state, actions, assistant, journeys, security, peer, public 67, a11y | a11y dark, light, Somali, Somali light: 0 problems         | Passed |
 
+## One theme (2026-12-24)
+
+The light theme and the header theme button were removed: the site is Brand 3 dark only
+(`docs/DESIGN_SYSTEM.md` §8). `check:contrast` checks the one theme (54 pairs); every browser
+suite and `check:a11y` (English, Somali, with a profile) pass.
+
 ## Known issues and notes
 
 - The live dataset has 16 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.

@@ -312,7 +312,7 @@ function AssistantHero({ phase }) {
         </div>
 
         <div className="rise" style={{ "--rise-delay": "200ms" }}>
-          <div className="agent-flow stage-dark">
+          <div className="agent-flow">
             <div className="agent-flow-head">
               <span className="text-sm font-semibold text-ink-inverse">{t("How your question travels")}</span>
               <span className="shrink-0 whitespace-nowrap">

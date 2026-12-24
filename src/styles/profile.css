@@ -253,10 +253,6 @@
     font-size: 0.8rem;
     font-weight: 600;
   }
-  :root[data-theme="light"] .profile-connected {
-    background: var(--color-lime-wash);
-    color: var(--color-lime-ink);
-  }
   .profile-side-link {
     display: inline-flex;
     align-items: center;

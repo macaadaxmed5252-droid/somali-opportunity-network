@@ -2,9 +2,8 @@
 // Browser accessibility check for a served page, using headless Chrome (DevTools protocol)
 // and axe-core (WCAG 2.0/2.1/2.2 A and AA rules + best practices).
 //
-//   node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile] [--light] [--somali]
+//   node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile] [--somali]
 //
-// --light stores the light theme choice first (son:theme:v1), so the light theme is checked.
 // --somali stores the Somali language choice first (son:lang:v1, T20): longer labels, lang="so".
 // --with-profile stores a sample readiness profile (T18) and recently viewed list in the page's
 // browser storage first, so pages show their statuses and recent links.
@@ -29,7 +28,6 @@ const args = process.argv.slice(2);
 const url = args.find((a) => !a.startsWith("--"));
 const shotsDir = args.includes("--screenshots") ? args[args.indexOf("--screenshots") + 1] : null;
 const withProfile = args.includes("--with-profile");
-const light = args.includes("--light");
 const somali = args.includes("--somali");
 const SAMPLE_RECENT = ["chevening-scholarships", "harvard-cs50p"];
 const SAMPLE_PROFILE = {
@@ -40,9 +38,7 @@ const SAMPLE_PROFILE = {
   languageScore: 6.5,
 };
 if (!url) {
-  console.error(
-    "Usage: node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile] [--light] [--somali]",
-  );
+  console.error("Usage: node scripts/check-a11y.mjs <url> [--screenshots <dir>] [--with-profile] [--somali]");
   process.exit(2);
 }
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -188,10 +184,6 @@ if (withProfile)
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `try { localStorage.setItem("son:profile:v1", ${JSON.stringify(JSON.stringify(SAMPLE_PROFILE))}); localStorage.setItem("son:recent:v1", ${JSON.stringify(JSON.stringify(SAMPLE_RECENT))}); } catch {}`,
   });
-if (light)
-  await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try { localStorage.setItem("son:theme:v1", "light"); } catch {}`,
-  });
 if (somali)
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `try { localStorage.setItem("son:lang:v1", "so"); } catch {}`,
@@ -200,7 +192,7 @@ await send("Runtime.enable");
 await send("Log.enable");
 await send("Network.enable");
 
-console.log(`Checking ${url}${light ? " (light theme)" : ""}${somali ? " (Somali)" : ""}`);
+console.log(`Checking ${url}${somali ? " (Somali)" : ""}`);
 console.log("Desktop 1280 px");
 await send("Emulation.setDeviceMetricsOverride", {
   width: 1280,

@@ -15,6 +15,3 @@
 @import "./styles/profile.css";
 
 @import "./styles/plan.css";
-
-/* Light theme v2: last and unlayered, so it wins over the component layer. */
-@import "./styles/light.css";

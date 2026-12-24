@@ -3,8 +3,7 @@
  */
 
 @layer base {
-  /* Brand 3 is dark by default: native controls, scrollbars and autofill follow the theme
-     (tokens.css sets color-scheme: light under [data-theme="light"]). */
+  /* Brand 3 is one dark theme: native controls, scrollbars and autofill follow it. */
   :root {
     color-scheme: dark;
   }
