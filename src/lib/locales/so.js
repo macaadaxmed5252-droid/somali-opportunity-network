@@ -467,6 +467,8 @@ export default {
   "To start, connect an AI provider in ⚙ AI model settings below. Nothing is sent until you do.":
     "Si aad u bilowdo, ku xir AI provider ⚙ AI model settings ee hoose. Waxba lama diro ilaa aad sidaas samayso.",
   "Ready. Write your question in the chat below.": "Diyaar. Su'aashaada ku qor chat-ka hoose.",
+  "Backup model used (the chosen one was busy)":
+    "Model-ka beddelka ah ee la isticmaalay (kii la doortay wuu mashquulsanaa)",
   "Answered. Every fact comes from this site's verified records; check the official links before you apply.":
     "Waa la jawaabay. Xaqiiq kasta waxay ka timid xogta la hubiyay ee site-kan; hubi link-yada rasmiga ah kahor intaadan codsan.",
   "The request could not finish. The chat below says why and what to try next.":

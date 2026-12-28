@@ -16,11 +16,14 @@
 //   (core/network-guard.js, SEC-05); an answer left empty at the step limit gets a message
 //   (SEC-06); a chat message is cut to MAX_MESSAGE_CHARS (SEC-09); the key is hidden in error
 //   text and in the trace (core/redact.js, SEC-07).
+// - A model call the provider refuses because it is busy is tried again, then on a backup model
+//   of the same provider with the same key (core/model-retry.js). The page names the backup.
 //
 // It never logs or forwards the visitor's key. It compares it, in memory only, with error
 // text and trace events to hide it there. The runtime keeps the key in this browser and sends
 // it only to the selected router (spec §4).
 
+import { callWithRetry, newBudget } from "./core/model-retry.js";
 import { guardFetch } from "./core/network-guard.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
 import { redactDeep, redactText } from "./core/redact.js";
@@ -66,7 +69,8 @@ export class AssistantMount {
   static booting = null;
   static listeners = new Set();
   static state = { phase: "idle" };
-  static turn = null; // { controller, runSpan }
+  static turn = null; // { controller, runSpan, timer, budget }
+  static backup = null; // the backup model that answered in the last question, or null
 
   /**
    * Attach the assistant to a container on the page, booting the runtime the first time.
@@ -178,6 +182,7 @@ export class AssistantMount {
     return {
       router: host,
       model: String(engine.modelOverride || "").trim() || networkModel,
+      backup: AssistantMount.backup,
       keySaved: !AssistantMount.needsKey(engine),
     };
   }
@@ -204,7 +209,13 @@ export class AssistantMount {
       const ev = event.detail;
       if (ev.kind === "run" && ev.phase === "start") {
         const timer = setTimeout(() => AssistantMount.stop(TIMEOUT_MESSAGE), TURN_HARD_LIMIT_MS);
-        AssistantMount.turn = { controller: new AbortController(), runSpan: ev.id, timer };
+        AssistantMount.turn = {
+          controller: new AbortController(),
+          runSpan: ev.id,
+          timer,
+          budget: newBudget(),
+        };
+        AssistantMount.backup = null;
         AssistantMount.update({ phase: "running", step: "Planning your request" });
         return;
       }
@@ -261,7 +272,8 @@ export class AssistantMount {
    * each partner network's, which the runtime creates on its own (engine.js _compile). Each
    * call also gets the running turn's stop signal; the runtime passes `signal` to fetch
    * (runtime/llm.js), so Stop ends the call and every later call of that turn. An error is
-   * passed on with the key hidden in its text (SEC-07).
+   * passed on with the key hidden in its text (SEC-07). A call the provider refused for a
+   * passing reason is tried again within the question's budget (core/model-retry.js).
    */
   static guardModelCalls(engine) {
     const llm = engine.top?.llm;
@@ -269,20 +281,40 @@ export class AssistantMount {
     if (!proto || typeof proto.chat !== "function" || proto.chat.sonGuard) return;
     const chat = proto.chat;
     const guarded = async function (request) {
-      const stop = AssistantMount.turn?.controller.signal;
+      const turn = AssistantMount.turn;
+      const stop = turn?.controller.signal;
+      const budget = turn?.budget ?? newBudget();
       let next = request;
       if (stop) {
         stop.throwIfAborted();
         next = { ...request, signal: request?.signal ? AbortSignal.any([request.signal, stop]) : stop };
       }
       try {
-        return await chat.call(this, next);
+        const result = await callWithRetry({
+          call: (model) => chat.call(this, { ...next, model }),
+          model: next.model,
+          baseUrl: this.baseUrl,
+          budget,
+          signal: next.signal,
+          onRetry: ({ backup }) => AssistantMount.showRetry(turn, backup),
+        });
+        if (turn && turn === AssistantMount.turn) AssistantMount.backup = budget.backup;
+        return result;
       } catch (error) {
         throw AssistantMount.hideKey(error, this?.apiKey);
       }
     };
     guarded.sonGuard = true;
     proto.chat = guarded;
+  }
+
+  /** Say that the provider is busy and the call is being tried again. */
+  static showRetry(turn, backup) {
+    if (!turn || turn !== AssistantMount.turn || AssistantMount.state.phase !== "running") return;
+    const step = backup
+      ? `The AI model is busy. Trying the backup model ${backup.replace(/^models\//, "")}`
+      : "The AI model is busy. Trying again";
+    AssistantMount.update({ ...AssistantMount.state, step });
   }
 
   /** The values to hide: the saved key, when there is one. Never logged or sent. */

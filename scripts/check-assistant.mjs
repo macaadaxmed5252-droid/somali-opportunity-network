@@ -231,6 +231,37 @@ try {
       r.answer.slice(0, 140),
     );
   }
+  await useSetup({ router: router.url("flaky"), model: "mock-model", key: TEST_KEY });
+  const flaky = await ask("Free Python courses?");
+  check(
+    "a busy provider (503) is tried again and the question is answered",
+    flaky.phase === "done" && !flaky.answer.startsWith("⚠️") && flaky.answer.length > 20,
+    flaky.answer.slice(0, 140),
+  );
+  // Google's address, answered by the local router: gemini-3.8-flash is busy, other models work.
+  // No request leaves this computer.
+  await useSetup({
+    router: "https://generativelanguage.googleapis.com/v1beta/openai",
+    model: "models/gemini-3.8-flash",
+    key: TEST_KEY,
+  });
+  await evaluate(`(() => {
+    const real = window.fetch;
+    window.fetch = (url, init) => {
+      if (!String(url).startsWith("https://generativelanguage.googleapis.com/")) return real(url, init);
+      const busy = JSON.parse(init?.body || "{}").model === "models/gemini-3.8-flash";
+      return real((busy ? ${J(router.url("503"))} : ${J(router.url("ok"))}) + "/chat/completions", init);
+    };
+  })()`);
+  const backup = await ask("Free Python courses?");
+  const named = await evaluate(
+    `document.querySelector('[data-testid="assistant-backup"]')?.textContent || ""`,
+  );
+  check(
+    "a chosen Gemini model that stays busy: the backup model answers and the page names it",
+    backup.phase === "done" && !backup.answer.startsWith("⚠️") && named === "models/gemini-3.5-flash-lite",
+    `${named}: ${backup.answer.slice(0, 120)}`,
+  );
   await useSetup({ router: "http://127.0.0.1:9/v1", model: "mock-model", key: TEST_KEY });
   const down = await ask("Free Python courses?");
   check(

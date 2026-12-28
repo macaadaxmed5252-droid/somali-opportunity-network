@@ -10,6 +10,7 @@
 //   toolerror  as ok, but the researcher asks for an id that does not exist.
 //   loop       the researcher never stops calling tools, to show the runtime's step limit.
 //   401, 429, 503  that HTTP status with an OpenAI-style error body.
+//   flaky      as ok, but every other request is first refused with 503.
 //   broken     starts the stream, then drops the connection.
 //   slow       starts the stream and sends nothing more for 60 s.
 //   journey    (T14, scripts/check-journeys.mjs) plays the visitor journeys: the concierge hands
@@ -276,7 +277,9 @@ export async function startMockRouter() {
         ...(body.messages || []).filter((m) => m.role === "user").map((m) => String(m.content).length),
       ),
     });
-    if (ERRORS[mode] || (mode === "journey" && router.down)) {
+    // flaky: the first call of each pair is refused as busy, the next one works.
+    const busy = mode === "flaky" && log.filter((entry) => entry.mode === "flaky").length % 2 === 1;
+    if (ERRORS[mode] || busy || (mode === "journey" && router.down)) {
       const status = ERRORS[mode] ? mode : "503";
       res.writeHead(Number(status), {
         "Content-Type": "application/json",

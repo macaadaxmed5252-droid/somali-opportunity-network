@@ -86,6 +86,14 @@ function StatusBar({ state, stop }) {
               {setup.model || t("none")}
             </dd>
           </div>
+          {setup.backup && (
+            <div>
+              <dt>{t("Backup model used (the chosen one was busy)")}</dt>
+              <dd className="font-mono" data-testid="assistant-backup">
+                {setup.backup}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>{t("Your key")}</dt>
             <dd>{setup.keySaved ? t("Saved in this browser only (never shown)") : t("Not set")}</dd>
