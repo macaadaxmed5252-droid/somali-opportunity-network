@@ -16,14 +16,14 @@
 //   (core/network-guard.js, SEC-05); an answer left empty at the step limit gets a message
 //   (SEC-06); a chat message is cut to MAX_MESSAGE_CHARS (SEC-09); the key is hidden in error
 //   text and in the trace (core/redact.js, SEC-07).
-// - A model call the provider refuses because it is busy is tried again, then on a backup model
-//   of the same provider with the same key (core/model-retry.js). The page names the backup.
+// - A model call that finds the provider busy or silent moves to a backup model of the same
+//   provider with the same key (core/model-retry.js). The page names the backup.
 //
 // It never logs or forwards the visitor's key. It compares it, in memory only, with error
 // text and trace events to hide it there. The runtime keeps the key in this browser and sends
 // it only to the selected router (spec §4).
 
-import { callWithRetry, newBudget } from "./core/model-retry.js";
+import { callWithRetry, newBudget, SUGGESTED_MODEL, watchFirstReply } from "./core/model-retry.js";
 import { guardFetch } from "./core/network-guard.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
 import { redactDeep, redactText } from "./core/redact.js";
@@ -136,6 +136,7 @@ export class AssistantMount {
       AssistantMount.watchTrace(booted.trace);
       AssistantMount.guardTurns(booted.engine);
       AssistantMount.capInput(element);
+      AssistantMount.suggestModel(element);
       AssistantMount.markForChecks(element);
       AssistantMount.focusableLog(element);
       const needsKey = AssistantMount.needsKey(booted.engine);
@@ -273,7 +274,7 @@ export class AssistantMount {
    * call also gets the running turn's stop signal; the runtime passes `signal` to fetch
    * (runtime/llm.js), so Stop ends the call and every later call of that turn. An error is
    * passed on with the key hidden in its text (SEC-07). A call the provider refused for a
-   * passing reason is tried again within the question's budget (core/model-retry.js).
+   * passing reason, or left waiting, is tried again (core/model-retry.js).
    */
   static guardModelCalls(engine) {
     const llm = engine.top?.llm;
@@ -291,7 +292,7 @@ export class AssistantMount {
       }
       try {
         const result = await callWithRetry({
-          call: (model) => chat.call(this, { ...next, model }),
+          call: (model, signal) => chat.call(this, { ...next, model, signal }),
           model: next.model,
           baseUrl: this.baseUrl,
           budget,
@@ -363,10 +364,12 @@ export class AssistantMount {
    */
   static guardNetwork() {
     if (globalThis.fetch?.sonGuard) return;
-    globalThis.fetch = guardFetch(globalThis.fetch.bind(globalThis), {
+    const guarded = guardFetch(globalThis.fetch.bind(globalThis), {
       origins: PARTNER_SITES.map((partner) => partner.origin),
       stopSignal: () => AssistantMount.turn?.controller.signal,
     });
+    globalThis.fetch = watchFirstReply(guarded);
+    globalThis.fetch.sonGuard = true;
   }
 
   /** Cap what the visitor can type in one message (SEC-09). */
@@ -391,6 +394,27 @@ export class AssistantMount {
     const marks = { "#ns-key": "key", "#ns-apply": "key-save", "#ns-input": "input", "#ns-send": "send" };
     for (const [selector, mark] of Object.entries(marks)) {
       element.querySelector(selector)?.setAttribute("data-agent-check", mark);
+    }
+  }
+
+  /**
+   * When the settings panel fills in its own model for a recognized key or a provider button,
+   * suggest a steadier one (core/model-retry.js, SUGGESTED_MODEL). It is in the Model box, so
+   * the visitor sees it and can change it; a model the visitor typed is never replaced.
+   */
+  static suggestModel(element) {
+    let before = "";
+    const box = () => element.querySelector("#ns-model");
+    const suggest = () => {
+      const model = box();
+      const better = model && model.value !== before && SUGGESTED_MODEL[model.value.trim()];
+      if (better) model.value = better;
+    };
+    for (const type of ["input", "click"]) {
+      const fromSetup = (event) => event.target.closest?.("#ns-key, .ns-key-providers");
+      // The panel's own handler fills the box between these two.
+      element.addEventListener(type, (event) => fromSetup(event) && (before = box()?.value ?? ""), true);
+      element.addEventListener(type, (event) => fromSetup(event) && suggest());
     }
   }
 

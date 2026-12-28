@@ -238,29 +238,47 @@ try {
     flaky.phase === "done" && !flaky.answer.startsWith("⚠️") && flaky.answer.length > 20,
     flaky.answer.slice(0, 140),
   );
-  // Google's address, answered by the local router: gemini-3.8-flash is busy, other models work.
-  // No request leaves this computer.
-  await useSetup({
-    router: "https://generativelanguage.googleapis.com/v1beta/openai",
-    model: "models/gemini-3.8-flash",
-    key: TEST_KEY,
-  });
-  await evaluate(`(() => {
-    const real = window.fetch;
-    window.fetch = (url, init) => {
-      if (!String(url).startsWith("https://generativelanguage.googleapis.com/")) return real(url, init);
-      const busy = JSON.parse(init?.body || "{}").model === "models/gemini-3.8-flash";
-      return real((busy ? ${J(router.url("503"))} : ${J(router.url("ok"))}) + "/chat/completions", init);
-    };
+  // Google's address, answered by the local router: gemini-3.8-flash is busy or never answers,
+  // the other models work. No request leaves this computer.
+  for (const fault of ["busy", "silent"]) {
+    await useSetup({
+      router: "https://generativelanguage.googleapis.com/v1beta/openai",
+      model: "models/gemini-3.8-flash",
+      key: TEST_KEY,
+    });
+    await evaluate(`(() => {
+      const real = window.fetch;
+      const faulty = (url, init) => {
+        if (!String(url).startsWith("https://generativelanguage.googleapis.com/")) return real(url, init);
+        const chosen = JSON.parse(init?.body || "{}").model === "models/gemini-3.8-flash";
+        const mode = !chosen ? ${J(router.url("ok"))} : ${J(router.url(fault === "busy" ? "503" : "hang"))};
+        return real(mode + "/chat/completions", init);
+      };
+      window.fetch = Object.assign(faulty, { watchesFirstReply: real.watchesFirstReply });
+    })()`);
+    const backup = await ask("Free Python courses?");
+    const named = await evaluate(
+      `document.querySelector('[data-testid="assistant-backup"]')?.textContent || ""`,
+    );
+    check(
+      `a chosen Gemini model that is ${fault}: the backup model answers and the page names it`,
+      backup.phase === "done" && !backup.answer.startsWith("⚠️") && named === "models/gemini-3.5-flash-lite",
+      `${named}: ${backup.answer.slice(0, 120)}`,
+    );
+  }
+  // A pasted Google key: the panel suggests the steadier model, and the visitor can change it.
+  const suggested = await evaluate(`(() => {
+    const key = document.querySelector("#ns-key"), model = document.querySelector("#ns-model");
+    const type = (value) => { key.value = value; key.dispatchEvent(new Event("input", { bubbles: true })); };
+    type("");
+    model.value = "";
+    type("AIza-test-not-a-secret");
+    return model.value;
   })()`);
-  const backup = await ask("Free Python courses?");
-  const named = await evaluate(
-    `document.querySelector('[data-testid="assistant-backup"]')?.textContent || ""`,
-  );
   check(
-    "a chosen Gemini model that stays busy: the backup model answers and the page names it",
-    backup.phase === "done" && !backup.answer.startsWith("⚠️") && named === "models/gemini-3.5-flash-lite",
-    `${named}: ${backup.answer.slice(0, 120)}`,
+    "a Google key gets the steadier model suggested",
+    suggested === "models/gemini-3.5-flash-lite",
+    suggested,
   );
   await useSetup({ router: "http://127.0.0.1:9/v1", model: "mock-model", key: TEST_KEY });
   const down = await ask("Free Python courses?");

@@ -1,12 +1,23 @@
 // Tests for the automatic retries (public/core/model-retry.js), alone and around the official
 // runtime's own model client with Google's error shape.
-import { test } from "node:test";
+import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { backupModel, callWithRetry, classify, newBudget, pause, RETRY } from "../public/core/model-retry.js";
+import {
+  callWithRetry,
+  classify,
+  forgetBusy,
+  modelsFor,
+  newBudget,
+  pause,
+  RETRY,
+  watchFirstReply,
+} from "../public/core/model-retry.js";
 
 const GOOGLE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const FLASH = "models/gemini-3.8-flash";
 const LITE = "models/gemini-3.5-flash-lite";
+const OLDER = "models/gemini-3.1-flash-lite";
+beforeEach(forgetBusy);
 const httpError = (status, body = "") =>
   Object.assign(new Error(`HTTP ${status}`), { code: "LLM_HTTP_ERROR", status, body });
 
@@ -41,37 +52,49 @@ test("a working call is made once, on the chosen model", async () => {
   assert.deepEqual([r.value, r.used, r.waits], ["answer", [FLASH], []]);
 });
 
-test("503: one short wait, then the same model again", async () => {
-  const r = await run([httpError(503), "answer"]);
-  assert.deepEqual([r.value, r.used, r.waits, r.notes], ["answer", [FLASH, FLASH], [1000], [null]]);
-});
-
-test("503 again: the backup model, which stays for the rest of the question", async () => {
+test("503: the backup answers at once, and stays for the rest of the question", async () => {
   const budget = newBudget();
-  const first = await run([httpError(503), httpError(503), "answer"], { budget });
-  assert.deepEqual(first.used, [FLASH, FLASH, LITE]);
-  assert.deepEqual(first.notes, [null, LITE]);
+  const first = await run([httpError(503), "answer"], { budget });
+  assert.deepEqual(
+    [first.value, first.used, first.waits, first.notes],
+    ["answer", [FLASH, LITE], [], [LITE]],
+  );
   assert.equal(budget.backup, LITE);
-  const second = await run(["more"], { budget });
-  assert.deepEqual(second.used, [LITE]);
+  forgetBusy();
+  assert.deepEqual((await run(["more"], { budget })).used, [LITE]);
 });
 
-test("everything busy: four calls at most, and the visitor sees the first error", async () => {
+test("a model that was busy is skipped by the next question, then tried again later", async () => {
+  await run([httpError(503), "answer"]);
+  assert.deepEqual((await run(["answer"])).used, [LITE]);
+  const later = Date.now() + RETRY.busyMs + 1000;
+  const r = await run(["answer"], { now: () => later, budget: newBudget(later) });
+  assert.deepEqual(r.used, [FLASH]);
+});
+
+test("everything busy: four calls at most, and the message names every model", async () => {
   const errors = [1, 2, 3, 4, 5].map((n) => httpError(503, `busy ${n}`));
   const r = await run([...errors]);
   assert.equal(r.error, errors[0]);
-  assert.deepEqual(r.used, [FLASH, FLASH, LITE, LITE]);
+  assert.deepEqual(r.used, [FLASH, LITE, OLDER, OLDER]);
+  assert.match(
+    r.error.message,
+    /Models tried: gemini-3.8-flash \(HTTP 503\), gemini-3.5-flash-lite \(HTTP 503\)/,
+  );
+  assert.equal((await run(["answer"])).used[0], FLASH, "with every model busy, the chosen one is tried");
 });
 
-test("a provider without a backup gets only the retry", async () => {
-  const r = await run([httpError(503), httpError(503), "never"], {
-    baseUrl: "https://router.example.net/v1",
-    model: "m",
-  });
-  assert.deepEqual(r.used, ["m", "m"]);
-  assert.equal(r.error.status, 503);
-  assert.equal(backupModel("not a url", "m"), null);
-  assert.notEqual(backupModel(GOOGLE, "gemini-3.5-flash-lite"), LITE, "a model is never its own backup");
+test("a backup that is missing or refused does not stop the next one", async () => {
+  assert.deepEqual((await run([httpError(503), httpError(404), "answer"])).used, [FLASH, LITE, OLDER]);
+});
+
+test("a provider without a backup gets one more try after a short wait", async () => {
+  const other = { baseUrl: "https://router.example.net/v1", model: "m" };
+  const r = await run([httpError(503), "answer"], other);
+  assert.deepEqual([r.value, r.used, r.waits, r.notes], ["answer", ["m", "m"], [1000], [null]]);
+  assert.equal((await run([httpError(503), httpError(503), "never"], other)).error.status, 503);
+  assert.deepEqual(modelsFor("not a url", "m"), ["m"]);
+  assert.deepEqual(modelsFor(GOOGLE, "gemini-3.5-flash-lite"), ["gemini-3.5-flash-lite", OLDER]);
 });
 
 test("a wrong key, a bad request and a lost connection are not retried", async () => {
@@ -83,7 +106,8 @@ test("a wrong key, a bad request and a lost connection are not retried", async (
 
 test("429: a short limit is waited for, a used-up day goes to the backup, billing stops", async () => {
   const minute = httpError(429, '[{"error":{"details":[{"quotaId":"PerMinute"},{"retryDelay":"7s"}]}}]');
-  assert.deepEqual((await run([minute, "answer"])).waits, [7000]);
+  const other = { baseUrl: "https://router.example.net/v1", model: "m" };
+  assert.deepEqual((await run([minute, "answer"], other)).waits, [7000]);
   const day = httpError(
     429,
     '[{"error":{"details":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"},{"retryDelay":"34s"}]}}]',
@@ -136,7 +160,56 @@ test("with the runtime's own client and Google's reply, the answer comes from th
   const host = "generativelanguage.googleapis.com";
   assert.deepEqual(sent, [
     [host, FLASH],
-    [host, FLASH],
     [host, LITE],
   ]);
+});
+
+/** A provider whose chosen model behaves as `flash` says; the backup answers in two pieces. */
+async function slowProvider(t, flash) {
+  const { LlmClient } = await import("../public/runtime/llm.js");
+  const encode = (text) => new TextEncoder().encode(text);
+  const piece = (text) => encode(`data: {"choices":[{"delta":{"content":"${text}"}}]}\n\n`);
+  const real = globalThis.fetch;
+  t.after(() => (globalThis.fetch = real));
+  const sent = [];
+  const ended = (signal) =>
+    new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+  globalThis.fetch = watchFirstReply(async (url, { body, signal }) => {
+    const { model } = JSON.parse(body);
+    sent.push(model);
+    if (model === FLASH && flash === "no headers") return ended(signal);
+    return new Response(
+      new ReadableStream({
+        async start(controller) {
+          if (model === FLASH && flash === "no data")
+            return ended(signal).catch((error) => controller.error(error));
+          controller.enqueue(piece("Chev"));
+          await new Promise((resolve) => setTimeout(resolve, 120)); // longer than the limit below
+          controller.enqueue(piece("ening"));
+          controller.close();
+        },
+      }),
+    );
+  });
+  const client = new LlmClient({ baseUrl: GOOGLE, apiKey: "test-key-not-a-secret" });
+  const result = await callWithRetry({
+    call: (model, signal) => client.chat({ model, signal, messages: [{ role: "user", content: "Hi" }] }),
+    model: FLASH,
+    baseUrl: GOOGLE,
+    budget: newBudget(),
+    signal: new AbortController().signal,
+    firstReplyMs: 50,
+  });
+  return { sent, content: result.content };
+}
+
+test("a model that never starts to answer is left for the backup", async (t) => {
+  for (const flash of ["no headers", "no data"]) {
+    forgetBusy();
+    assert.deepEqual(await slowProvider(t, flash), { sent: [FLASH, LITE], content: "Chevening" }, flash);
+  }
+});
+
+test("an answer that has started is never cut off by the time limit", async (t) => {
+  assert.deepEqual(await slowProvider(t, "works"), { sent: [FLASH], content: "Chevening" });
 });
