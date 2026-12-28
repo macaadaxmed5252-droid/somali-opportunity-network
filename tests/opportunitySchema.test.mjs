@@ -15,7 +15,7 @@ import {
 } from "../public/core/opportunity-schema.js";
 
 const LIVE = JSON.parse(readFileSync(new URL("../public/data/opportunities.json", import.meta.url)));
-const TODAY = "2026-12-27";
+const TODAY = "2026-12-28";
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const base = () => clone(LIVE.records.find((r) => r.id === "harvard-cs50x"));
 const problems = (record, options = { today: TODAY }) => validateRecord(record, options);
@@ -212,7 +212,7 @@ test("unverified records fail the publishing check, and so do stale or future ve
   assert.ok(has(staleResult.errors, new RegExp(`older than ${STALE_AFTER_DAYS} days`)));
 
   const future = base();
-  future.verification_date = "2026-12-28";
+  future.verification_date = "2026-12-29";
   assert.ok(has(problems(future), /cannot be in the future/));
   assert.ok(
     has(

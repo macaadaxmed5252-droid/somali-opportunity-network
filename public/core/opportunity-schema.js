@@ -33,7 +33,15 @@ export const MODES = {
 export const COUNTRY_SCOPES = ["all_countries", "listed_countries", "not_stated"];
 // What the source says about applicants from Somalia specifically.
 export const SOMALIA_STATUSES = ["eligible", "not_eligible", "unknown"];
-export const COST_TYPES = ["free", "funded", "partial", "paid", "free_with_paid_certificate", "not_stated"];
+export const COST_TYPES = [
+  "free",
+  "funded",
+  "interest_free_loan",
+  "partial",
+  "paid",
+  "free_with_paid_certificate",
+  "not_stated",
+];
 // Kept apart from the cost of learning: a free course can have a paid certificate.
 export const CERTIFICATE_TYPES = ["free", "paid", "none", "not_applicable", "unknown"];
 export const DEADLINE_KINDS = ["fixed", "rolling", "varies", "not_announced", "closed", "none", "not_stated"];

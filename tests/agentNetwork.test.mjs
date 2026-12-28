@@ -255,6 +255,8 @@ test("scholarships for Somali applicants: filtered by evidence, with the evidenc
     "isdb-icf-undergraduate-ldmc",
     "isdb-merit-phd-msp",
     "isdb-msc-ldmc",
+    "turkiye-isdb-joint-2027-graduate",
+    "turkiye-isdb-joint-2027-undergraduate",
     "turkiye-scholarships",
   ]);
   for (const r of list.result.results) {

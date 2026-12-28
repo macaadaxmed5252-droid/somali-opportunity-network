@@ -114,7 +114,7 @@ so the model cannot name an opportunity that does not exist. Every result includ
   - `category`;
   - `somalia_eligibility`: `confirmed` (Somalia named, or all countries accepted) or
     `not_stated`;
-  - `cost`: `no_cost` (free or fully funded);
+  - `cost`: `no_cost` (free or fully funded; loans are left out);
   - `open_only`: boolean. It leaves out closed rounds and passed deadlines;
   - `sort`: `deadline` (default), `verified` or `title`;
   - `limit`.

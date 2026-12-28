@@ -36,6 +36,7 @@ const SOMALIA = {
 const COST_LABELS = {
   free: "Free",
   funded: "Fully funded",
+  interest_free_loan: "Interest-free loan (repaid later)",
   partial: "Partly funded",
   paid: "Paid",
   free_with_paid_certificate: "Free to learn; the certificate is paid",
@@ -862,7 +863,11 @@ export function actionDefinitions(ids) {
             description:
               "Optional. confirmed: Somalia named or all countries accepted. not_stated: the source does not say.",
           },
-          cost: { type: "string", enum: ["no_cost"], description: "Optional. no_cost: free or funded only." },
+          cost: {
+            type: "string",
+            enum: ["no_cost"],
+            description: "Optional. no_cost: free or funded only; loans are left out.",
+          },
           open_only: {
             type: "boolean",
             description: "Optional. true leaves out closed rounds and passed deadlines.",

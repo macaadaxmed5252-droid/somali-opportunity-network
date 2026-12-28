@@ -159,6 +159,11 @@ test("filter_opportunities: every filter and sort works on the real data", async
     !noCost.results.some((x) => x.id === "daad-epos-development-postgraduate"),
     "partly funded is left out",
   );
+  const loans = LIVE.records.filter((r) => r.cost.type === "interest_free_loan").map((r) => r.id);
+  assert.ok(loans.includes("isdb-icf-undergraduate-ldmc"));
+  assert.ok(!noCost.results.some((x) => loans.includes(x.id)), "a loan is not free or funded");
+  const loan = await result("get_opportunity_details", { id: "isdb-icf-undergraduate-ldmc" });
+  assert.match(JSON.stringify(loan), /Interest-free loan \(repaid later\)/);
   const open = await result("filter_opportunities", { open_only: true, limit: 25 });
   assert.ok(!open.results.some((x) => x.id === "chevening-scholarships"), "a closed round is left out");
   assert.equal(open.count, IDS.length - 1);

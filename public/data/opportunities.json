@@ -623,7 +623,7 @@
         "source_url": "https://www.isdb.org/sites/default/files/media/documents/2026-12/Booklet-%20The%20ICF%20Undergraduate%20Scholarship%20Program%20for%20Bachelor%20and%20Technical%20Diploma%20for%20LDMCs.pdf"
       },
       "cost": {
-        "type": "funded",
+        "type": "interest_free_loan",
         "certificate": "not_applicable",
         "note": "Tuition fees, a monthly stipend, a yearly books/clothing allowance, medical treatment, and for study abroad a return ticket and installation allowance. It is an interest-free loan (Qard-Hasan): students repay it after graduation and employment to a local IsDB Education Trust."
       },
@@ -640,7 +640,7 @@
       ],
       "verification_date": "2026-12-19",
       "verification_status": "verified",
-      "tags": ["isdb", "undergraduate", "technical-diploma", "fully-funded", "loan", "stem"],
+      "tags": ["isdb", "undergraduate", "technical-diploma", "loan", "stem"],
       "level": ["undergraduate"],
       "language": null,
       "duration": null,
@@ -954,6 +954,83 @@
           "source_url": "https://cs50.harvard.edu/python/"
         }
       ]
+    },
+    {
+      "id": "turkiye-isdb-joint-2027-undergraduate",
+      "title": "Türkiye–IsDB Joint Scholarship 2027: Associate and Bachelor's",
+      "category": "scholarship",
+      "provider": "Türkiye Scholarships (YTB) and Islamic Development Bank (IsDB)",
+      "summary": "Associate or bachelor's study in Türkiye for students from least developed IsDB member countries. Somalia is on the list. Earlier rounds gave this level as an interest-free loan. Open 10 January to 20 February 2027.",
+      "description": "A joint programme of Türkiye's Presidency for Turks Abroad and Related Communities (YTB) and the Islamic Development Bank, for study at universities in Türkiye in fields aligned with the Sustainable Development Goals. The official list names the countries and the fields of study for each level. The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance, a one-year Turkish language course and a one-time round-trip airfare.",
+      "eligibility": "High-achieving students from IsDB member countries and from Muslim communities in other countries. The announcement does not state age limits, minimum grades or language scores for this programme.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "YTB - IsDB Joint Scholarship Program for Bachelor Degree for IsDB Least Developed Member Countries (LDMCs) … Bachelor's Degree … Somalia",
+        "source_url": "https://storagetbbsweb.blob.core.windows.net/tbbsweb/Contents/YTB-IsDB-Joint-Scholarship-Program-2027.pdf"
+      },
+      "cost": {
+        "type": "interest_free_loan",
+        "certificate": "not_applicable",
+        "note": "The official 2025 announcement says that at associate and bachelor's level the award is an interest-free loan (Qard-Hasan), repaid in easy instalments after graduation and employment to a local IsDB Education Trust. The 2027 announcement does not repeat or change this, so confirm it before you apply."
+      },
+      "deadline": {
+        "kind": "fixed",
+        "date": "2027-02-20",
+        "note": "Applications open on 10 January 2027 and close on 20 February 2027."
+      },
+      "official_url": "https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
+      "source_url": "https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
+      "additional_sources": [
+        "https://storagetbbsweb.blob.core.windows.net/tbbsweb/Contents/YTB-IsDB-Joint-Scholarship-Program-2027.pdf",
+        "https://www.turkiyeburslari.gov.tr/announcements/ytbisdb-joint-scholarship-program-2025-applications-116"
+      ],
+      "verification_date": "2026-12-28",
+      "verification_status": "verified",
+      "tags": ["turkiye", "isdb", "bachelors", "associate-degree", "loan"],
+      "level": ["undergraduate"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "Apply only on the Türkiye Scholarships website, and select \"Yes\" under \"Joint Scholarship Programs\" on the application screen."
+    },
+    {
+      "id": "turkiye-isdb-joint-2027-graduate",
+      "title": "Türkiye–IsDB Joint Scholarship 2027: Master's and PhD",
+      "category": "scholarship",
+      "provider": "Türkiye Scholarships (YTB) and Islamic Development Bank (IsDB)",
+      "summary": "Master's or PhD study in Türkiye for students from IsDB member countries, funded by Türkiye and the Islamic Development Bank. Somalia is listed for both levels. Open 10 January to 20 February 2027.",
+      "description": "A joint programme of Türkiye's Presidency for Turks Abroad and Related Communities (YTB) and the Islamic Development Bank, for study at universities in Türkiye in fields aligned with the Sustainable Development Goals. The master's part is for least developed member countries and the PhD part, the Merit Scholarship Program for High Technology, is for member countries. The official list names the countries and the fields of study for each level. The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance, a one-year Turkish language course and a one-time round-trip airfare.",
+      "eligibility": "High-achieving students from IsDB member countries and from Muslim communities in other countries. The announcement does not state age limits, minimum grades or language scores for this programme.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "YTB- IsDB Joint Scholarship for Master of Science Scholarship Program for IsDB Least Developed Member Countries (LDMC) - (M.Sc.) … Master's … Somalia",
+        "source_url": "https://storagetbbsweb.blob.core.windows.net/tbbsweb/Contents/YTB-IsDB-Joint-Scholarship-Program-2027.pdf"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "The scholarship covers a monthly stipend, accommodation support, tuition fees, health insurance, a one-year Turkish language course and a one-time round-trip airfare."
+      },
+      "deadline": {
+        "kind": "fixed",
+        "date": "2027-02-20",
+        "note": "Applications open on 10 January 2027 and close on 20 February 2027."
+      },
+      "official_url": "https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
+      "source_url": "https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
+      "additional_sources": [
+        "https://storagetbbsweb.blob.core.windows.net/tbbsweb/Contents/YTB-IsDB-Joint-Scholarship-Program-2027.pdf"
+      ],
+      "verification_date": "2026-12-28",
+      "verification_status": "verified",
+      "tags": ["turkiye", "isdb", "masters", "phd", "fully-funded"],
+      "level": ["masters", "doctoral"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "Apply only on the Türkiye Scholarships website, and select \"Yes\" under \"Joint Scholarship Programs\" on the application screen."
     }
   ]
 }

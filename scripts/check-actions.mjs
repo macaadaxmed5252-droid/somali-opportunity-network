@@ -154,6 +154,8 @@ check(
         "isdb-icf-undergraduate-ldmc",
         "isdb-merit-phd-msp",
         "isdb-msc-ldmc",
+        "turkiye-isdb-joint-2027-graduate",
+        "turkiye-isdb-joint-2027-undergraduate",
         "turkiye-scholarships",
       ]),
   J(filter.result?.results?.map((r) => r.id)),

@@ -141,6 +141,7 @@ export default {
     "Isha rasmiga ah waxay ka reebtay dadka Soomaaliya ka yimid.",
   Free: "Bilaash",
   "Fully funded": "Si buuxda loo bixiyay",
+  "Interest-free loan (repaid later)": "Deyn aan ribo lahayn (dib ayaa loo bixiyaa)",
   "Partly funded": "Qayb ahaan loo bixiyay",
   Paid: "Lacag leh",
   "Free (paid certificate optional)": "Bilaash (shahaado lacag leh waa ikhtiyaari)",

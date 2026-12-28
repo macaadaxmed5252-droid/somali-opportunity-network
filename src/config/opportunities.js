@@ -53,6 +53,7 @@ export const ELIGIBILITY_GRADES = {
 export const COST_TYPES = {
   free: "Free",
   funded: "Fully funded",
+  interest_free_loan: "Interest-free loan (repaid later)",
   partial: "Partly funded",
   paid: "Paid",
   free_with_paid_certificate: "Free (paid certificate optional)",

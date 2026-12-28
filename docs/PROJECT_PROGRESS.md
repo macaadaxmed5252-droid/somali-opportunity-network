@@ -359,7 +359,7 @@ suite and `check:a11y` (English, Somali, with a profile) pass.
 
 ## Known issues and notes
 
-- The live dataset has 16 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
+- The live dataset has 18 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
 - `npm run validate:data` uses today's date: it will fail after the CS50x term ends (2027-06-30) and when records pass 180 days (2027-06-11). That is intended: re-verify, then update.
 - The assistant page runs the official runtime (T9). Without a key it says so and sends nothing; there is no site-funded model route (it would need a proxy with spending caps).
 - Stop (T9) aborts model calls through the runtime's own `signal` option; website reads already running finish. The runtime itself has no turn cancel, only steering.
