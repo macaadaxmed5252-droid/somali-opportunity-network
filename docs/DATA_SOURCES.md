@@ -6,8 +6,11 @@ comes from, what is still unknown, and how the data is checked.
 - Data file: `public/data/opportunities.json` (schema version 3)
 - Schema and validator: `public/core/opportunity-schema.js`
 - Release check: `npm run validate:data` (add `-- --online` to request every URL)
-- Verified on: **2026-12-19** for 15 records; **2026-12-13** for DAAD EPOS (its pages
-  answered HTTP 503 on 2026-12-19, so its date was not moved)
+- Verified on: each record has its own `verification_date`. **2026-12-27** for Chevening,
+  Türkiye, The Odin Project and Exercism (corrected that day); **2026-12-13** for DAAD EPOS and
+  freeCodeCamp; **2026-12-19** for the rest
+- Recheck on 2026-12-27: the other records' main facts were compared with their official pages
+  and no difference was found; their dates were not moved. DAAD's pages could not be read (§4)
 
 ## 1. Research rules
 
@@ -107,7 +110,7 @@ are kept as text.
 | `elements-of-ai-introduction`        | course       | Not stated                                                                                  | Free / **free** certificate                                          | None (self-paced)                | [elementsofai.com FAQ](https://www.elementsofai.com/faq/i-have-passed-an-elements-of-ai-course-where-is-my-certificate-2)                                                                                              |
 | `mit-opencourseware`                 | course       | Not stated                                                                                  | Free / **no** certificate or credit                                  | None                             | [ocw.mit.edu/about](https://ocw.mit.edu/about/)                                                                                                                                                                        |
 | `freecodecamp`                       | tech_program | Not stated                                                                                  | Free / **free** certifications                                       | None (self-paced)                | [freecodecamp.org/news/about](https://www.freecodecamp.org/news/about/)                                                                                                                                                |
-| `the-odin-project`                   | tech_program | Not stated                                                                                  | Free / certificate **unknown**                                       | Not stated                       | [theodinproject.com/about](https://www.theodinproject.com/about)                                                                                                                                                       |
+| `the-odin-project`                   | tech_program | Not stated                                                                                  | Free / **no** certificate                                            | Not stated                       | [theodinproject.com/about](https://www.theodinproject.com/about)                                                                                                                                                       |
 | `ibm-skillsbuild`                    | tech_program | Not stated                                                                                  | Free / credential cost **unknown**                                   | Not stated                       | [skillsbuild.org/adult-learners](https://skillsbuild.org/adult-learners)                                                                                                                                               |
 | `mdn-learn-web-development`          | resource     | Not stated                                                                                  | Free / certificate **unknown**                                       | None                             | [developer.mozilla.org Learn](https://developer.mozilla.org/en-US/docs/Learn_web_development)                                                                                                                          |
 | `exercism`                           | resource     | Not stated                                                                                  | Free / certificate **unknown**                                       | None                             | [exercism.org/about](https://exercism.org/about)                                                                                                                                                                       |
@@ -136,10 +139,15 @@ are kept as text.
     announced, so the deadline is `not_announced`.
   - The language of study is not stated.
   - Stipends are in Turkish lira at the time of checking.
+  - The language test scores belong to the Merit Scholarship Program only. Until 2026-12-27 the
+    record wrongly gave them for every master's and PhD applicant.
 - **Erasmus Mundus:**
   - The overview pages give no scholarship amounts.
   - Not every programme offers scholarships.
 - **DAAD EPOS:**
+  - Since a cyberattack on 17 December 2026 DAAD's pages redirect to `daad-interim.de`, which
+    says no applications can be submitted for now. The record says so and keeps the facts as
+    checked on 2026-12-13. Recheck it when the pages return.
   - The linked country list is labelled "validity 2024 - 2025". Somalia is on it and in the
     programme page's country selector.
   - Learners are told to confirm with the course.
@@ -152,7 +160,7 @@ are kept as text.
   entity is not named on the pages checked.
 - **freeCodeCamp:** the 300-hours-per-certification estimate comes from an FAQ last updated in
   2019, and the curriculum page could not be read as text.
-- **Exercism:** the site says both "65+" and "85" languages. The tracks page lists 85.
+- **Exercism:** the site says both "65+" and "89" languages. The tracks page lists 89.
 - **IsDB (all three):**
   - The 2027–2028 call is announced as open, but no closing date is given on the pages read,
     so the deadline is `not_stated`. Applications go through the IsDB portal
