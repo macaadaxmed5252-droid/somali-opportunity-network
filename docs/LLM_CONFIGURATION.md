@@ -22,18 +22,35 @@ visitor's browser (assistant page)
                                       the AI provider the visitor chose
 ```
 
-- **Router selection** (`runtime/engine.js`, `selectTopRouter`): the manifest's
-  `llm_router.base_url` and `byok_router` are both hosted Otari
-  (`https://api.otari.ai/api/v1`). With a key and no router chosen, the runtime uses
-  `byok_router`. A router the visitor picks in ⚙ AI model settings overrides it.
-  `mock: false` and no `publisher_funded`, so there is no default inference: without a key the
-  chat stops with a setup message before any model call (spec §4: "a missing key MUST stop the
-  model call with a clear setup error").
+- **Router selection** (`runtime/engine.js`, `selectTopRouter`): `llm_router.base_url` is this
+  site's own no-key demo (section 1.1), marked `publisher_funded`. `byok_router` is hosted Otari
+  (`https://api.otari.ai/api/v1`): the runtime switches to it as soon as a key is set. A router the
+  visitor picks in ⚙ AI model settings overrides it.
 - **Model:** the network's `llm_config.model_name` (`alibaba/qwen3.8-flash`, an Otari model),
   unless the visitor sets one in the settings.
 - **Peers:** one, Opportunity Compass (`allowed_peers`, closed policy; T12). Its network runs on
   this caller's router in this browser and never receives the key; `check:partner` checks it (spec §4 "Router-only
   disclosure", `selectPeerRouter`).
+
+### 1.1 Demo mode, with no key (since 2026-12-29)
+
+`server/demo-model.js` answers `/api/demo/v1/chat/completions` in the OpenAI format. It is a
+script with fixed word lists, not an AI model. The runtime runs the published network on it
+unchanged, so both agents, the website actions and the approval steps are the real ones.
+
+- **Honest:** the chat's badge, settings line, greeting, status and every answer say it is a script.
+- **Grounded:** each fact is copied from a website action's result in the same request.
+- **No key:** the runtime sends none to a `publisher_funded` router, `public/site.js` refuses to
+  send one, and the endpoint never reads the header.
+- **Keeps nothing:** no storage, log, secret or outgoing request, so it costs nothing to run.
+- **Limits:** it knows common questions in English and Somali and does not use earlier messages. An
+  off-topic or unclear question gets a message with examples. It never asks the partner site.
+
+### 1.2 When a provider refuses
+
+`public/core/provider-help.js` replaces the provider's text with what happened and what to do, in
+the language of the question: no credit (402), refused key, unknown model, limit, busy, unreachable.
+No credit or a refused key ends the question at once, so the agents cannot answer around it.
 
 ## 2. Provider choice and trade-offs
 

@@ -21,14 +21,17 @@ deadline, the date it was checked and the official link.
 - **Try it:** open the [assistant page](https://somali-opportunity-network.pages.dev/assistant),
   then **⚙ AI model settings** and paste your own key, or use **Connect with Otari** (US or EU)
   or **OpenRouter**. The key stays in your browser and goes only to that provider.
-- **No key?** The same page has a **recorded example**: one real run of both agents, word for
-  word, with its date and model. Everything else on the site works without AI.
+- **No key? Ask anyway.** Without a key the chat runs in **demo mode**: a script on this site
+  stands in for the AI model, behind the router address in the manifest. The same two agents still
+  run in your browser and read the same verified records. The page says clearly that it is a
+  script, not an AI model. It understands common questions; for your own words, use a key. There is
+  also a **recorded example** of a real AI run. Your key is never sent to this site.
 - **Five questions to try:**
   1. I finished secondary school in Mogadishu. Which scholarships could I apply for, and is any of them a loan?
   2. Fully funded master's scholarships open to Somalia
   3. Koorsooyin Python ah oo bilaash ah (free Python courses, asked in Somali)
   4. Compare three free courses for me
-  5. Can Opportunity Compass find a master's place in cyber security? (asks a partner site, after your consent)
+  5. Can Opportunity Compass find a master's place in cyber security? (asks a partner site, after your consent; needs a key)
 - **Somali or English:** the **SO / EN** button switches the whole interface. The agents answer in
   the language of your question. Records keep the providers' own English wording.
 - **Official Stage 1 check:** `npm run check:conformance` runs the challenge's
@@ -37,14 +40,14 @@ deadline, the date it was checked and the official link.
 
 ## What the site does
 
-| Feature                                                                                            | Needs an AI key? |
-| -------------------------------------------------------------------------------------------------- | ---------------- |
-| Search and filter 18 verified records, in English or with common Somali words                      | No               |
-| For each record: does the source name Somalia, accept all countries, or not say? With the quote    | No               |
-| "Ma u qalantaa?" readiness check: your profile against the published requirements, in your browser | No               |
-| Application plan: saved records, documents to prepare, deadlines and a calendar file               | No               |
-| Two-agent assistant that searches, compares, checks readiness and saves with your approval         | Yes, yours       |
-| Research calls and master's places from a partner site, after you approve the exact text           | Yes, yours       |
+| Feature                                                                                            | Needs an AI key?                                            |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Search and filter 18 verified records, in English or with common Somali words                      | No                                                          |
+| For each record: does the source name Somalia, accept all countries, or not say? With the quote    | No                                                          |
+| "Ma u qalantaa?" readiness check: your profile against the published requirements, in your browser | No                                                          |
+| Application plan: saved records, documents to prepare, deadlines and a calendar file               | No                                                          |
+| Two-agent assistant that searches, compares, checks readiness and saves with your approval         | No for common questions (demo mode); yes for your own words |
+| Research calls and master's places from a partner site, after you approve the exact text           | Yes, yours                                                  |
 
 ## How it works
 

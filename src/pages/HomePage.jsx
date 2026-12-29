@@ -262,7 +262,7 @@ export default function HomePage() {
           </div>
           <p className="mt-10 text-sm text-ink-inverse-muted">
             {t(
-              "To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no provider and no account.",
+              "The assistant answers common questions in demo mode with no key. For questions in your own words, connect an AI provider you choose. Browsing, searching and saving need no provider and no account.",
             )}{" "}
             <Link to="/how-it-works">{t("See what works today")}</Link>.
           </p>

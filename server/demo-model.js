@@ -217,7 +217,7 @@ const examples = (language) => EXAMPLES[language].map((text) => `- ${text}`).joi
 
 const SAY = {
   English: {
-    note: "_Demo mode: a script wrote this from the site's verified records, not an AI model. For questions in your own words, connect an AI provider in ⚙ AI model settings._",
+    note: "Demo mode: a script wrote this from the site's verified records, not an AI model. For questions in your own words, connect an AI provider in ⚙ AI model settings.",
     greeting:
       "Hello! I can search this site's verified scholarships, free courses, technology programs and programming resources. Try one of these:",
     thanks: "You are welcome. You can ask something else, for example:",
@@ -262,7 +262,7 @@ const SAY = {
     name: "Opportunity",
   },
   Somali: {
-    note: "_Demo mode: jawaabtan waxaa xogta la hubiyay ka soo qaaday script, ee ma aha AI model. Si aad erayadaada ugu weydiiso, AI provider ku xir ⚙ AI model settings._",
+    note: "Demo mode: jawaabtan waxaa xogta la hubiyay ka soo qaaday script, ee ma aha AI model. Si aad erayadaada ugu weydiiso, AI provider ku xir ⚙ AI model settings.",
     greeting:
       "Salaan! Waxaan raadin karaa deeqaha, koorsooyinka bilaashka ah, barnaamijyada tiknoolajiyada iyo agabka programming-ka ee site-kan lagu hubiyay. Tijaabi mid ka mid ah:",
     thanks: "Adaa mudan. Wax kale waad i weydiin kartaa, tusaale:",

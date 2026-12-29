@@ -7,7 +7,7 @@ import { OtariConnect } from "../public/runtime/otari-connect.js";
 // older runtime opened a 404. The manifest names the same API host, so the two must agree.
 test("Connect with Otari signs in on the API host the manifest names", () => {
   const manifest = JSON.parse(readFileSync(new URL("../public/agent-manifest.json", import.meta.url)));
-  const host = new URL(manifest.llm_router.base_url).host;
+  const host = new URL(manifest.llm_router.byok_router).host;
   assert.equal(new URL(OtariConnect.AUTHORIZE_URL).host, host);
   assert.equal(new URL(OtariConnect.TOKEN_URL).host, host);
 });

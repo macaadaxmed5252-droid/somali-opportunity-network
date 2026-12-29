@@ -18,6 +18,10 @@
 //   text and in the trace (core/redact.js, SEC-07).
 // - A model call that finds the provider busy or silent moves to a backup model of the same
 //   provider with the same key (core/model-retry.js). The page names the backup.
+// - With no key, the runtime calls this site's own demo router (server/demo-model.js): a script,
+//   not an AI model. The page says so wherever the runtime would name a model, and a request to
+//   that router that carries a key is refused here, before it is sent.
+// - A provider's refusal is told in plain words, in the visitor's language (provider-help.js).
 //
 // It never logs or forwards the visitor's key. It compares it, in memory only, with error
 // text and trace events to hide it there. The runtime keeps the key in this browser and sends
@@ -26,6 +30,7 @@
 import { callWithRetry, newBudget, SUGGESTED_MODEL, watchFirstReply } from "./core/model-retry.js";
 import { guardFetch } from "./core/network-guard.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
+import { explainProviderError, isFinal } from "./core/provider-help.js";
 import { redactDeep, redactText } from "./core/redact.js";
 import { replyLanguage, withReplyLanguage } from "./core/reply-language.js";
 
@@ -39,7 +44,7 @@ const AGENT_LABELS = {
 };
 
 /** How the front agent's instructions start (somali_opportunity_network.hocon). */
-const FRONT_AGENT = "You are the assistant on the Somali Opportunity Network website.";
+const FRONT_AGENT = "You are the assistant on the Somali Opportunity Network website";
 
 const STOP_MESSAGE = "Stopped by you. Nothing more runs for this request.";
 
@@ -64,6 +69,12 @@ export class AssistantMount {
   static GREETING =
     "Hello! Ask me about scholarships, free courses, technology programs or programming resources. I search this site's verified records, tell you what is known about eligibility for applicants from Somalia, compare options and can save one to your list.";
 
+  /** The same in demo mode, with no key. */
+  static DEMO_GREETING =
+    "Demo mode, no key needed: a script, not an AI model, answers common questions here from this site's verified records. Ask in English or Somali, for example: Free Python courses for beginners. For questions in your own words, connect an AI provider in ⚙ AI model settings.";
+
+  static DEMO_LABEL = "Demo mode: scripted, no AI model";
+
   /** This site has no irreversible actions, so the runtime's own dialog is never replaced. */
   static DIALOGS = {};
 
@@ -74,6 +85,7 @@ export class AssistantMount {
   static listeners = new Set();
   static state = { phase: "idle" };
   static turn = null; // { controller, runSpan, timer, budget }
+  static demoRouter = ""; // the site's own router in the manifest, when it has one
   static language = null; // the language of the newest message, or null when unclear
   static backup = null; // the backup model that answered in the last question, or null
 
@@ -137,6 +149,8 @@ export class AssistantMount {
       });
       AssistantMount.engine = booted.engine;
       AssistantMount.trace = booted.trace;
+      const router = booted.engine.top?.manifest?.llm_router;
+      AssistantMount.demoRouter = router?.publisher_funded === true ? router.base_url : "";
       AssistantMount.guardTrace(booted.trace);
       AssistantMount.watchTrace(booted.trace);
       AssistantMount.guardTurns(booted.engine);
@@ -144,6 +158,7 @@ export class AssistantMount {
       AssistantMount.suggestModel(element);
       AssistantMount.markForChecks(element);
       AssistantMount.focusableLog(element);
+      AssistantMount.labelDemo(element);
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (!needsKey) AssistantMount.greet();
       AssistantMount.update({ phase: needsKey ? "needs_key" : "ready" });
@@ -167,7 +182,37 @@ export class AssistantMount {
   /** Replace the runtime's general first chat message with GREETING. */
   static greet() {
     const first = AssistantMount.element?.querySelector("#ns-msgs .ns-msg.bot");
-    if (first) first.textContent = AssistantMount.GREETING;
+    if (first)
+      first.textContent = AssistantMount.isDemo() ? AssistantMount.DEMO_GREETING : AssistantMount.GREETING;
+  }
+
+  /** True when the chat runs on this site's demo script, because no key is set. */
+  static isDemo() {
+    return Boolean(AssistantMount.engine?.publisherFundedLLM);
+  }
+
+  /**
+   * The runtime calls a site's own router "paid for by this site" and names a real model. This
+   * one is a script, so say that instead, also when the runtime writes its label again.
+   */
+  static labelDemo(element) {
+    if (!AssistantMount.isDemo()) return;
+    const set = (node, text) => {
+      if (node && node.textContent !== text) node.textContent = text;
+    };
+    const badge = element.querySelector(".ns-llmbadge");
+    const inUse = element.querySelector("#ns-in-use");
+    const label = () => {
+      if (!badge?.classList.contains("error")) {
+        set(badge, AssistantMount.DEMO_LABEL);
+        if (badge && badge.title !== AssistantMount.DEMO_LABEL) badge.title = AssistantMount.DEMO_LABEL;
+      }
+      set(inUse, `In use: ${AssistantMount.DEMO_LABEL.toLowerCase().replace(" ai ", " AI ")}, no key needed`);
+    };
+    label();
+    const watcher = new MutationObserver(label);
+    for (const node of [badge, inUse])
+      if (node) watcher.observe(node, { childList: true, characterData: true, subtree: true });
   }
 
   /**
@@ -177,6 +222,7 @@ export class AssistantMount {
   static setup() {
     const engine = AssistantMount.engine;
     if (!engine?.top) return null;
+    if (AssistantMount.isDemo()) return { demo: true, router: "", model: "", backup: null, keySaved: false };
     const llm = engine.top.llm;
     let host;
     try {
@@ -292,6 +338,9 @@ export class AssistantMount {
       const stop = turn?.controller.signal;
       const budget = turn?.budget ?? newBudget();
       let next = request;
+      // No credit, or a refused key: the next call would fail too. Without this, the front agent
+      // is told of the researcher's failure and answers around it, hiding the cause.
+      if (turn?.refused) throw turn.refused;
       if (stop) {
         stop.throwIfAborted();
         next = { ...request, signal: request?.signal ? AbortSignal.any([request.signal, stop]) : stop };
@@ -311,7 +360,20 @@ export class AssistantMount {
         if (turn && turn === AssistantMount.turn) AssistantMount.backup = budget.backup;
         return result;
       } catch (error) {
-        throw AssistantMount.hideKey(error, this?.apiKey);
+        const demo = this.baseUrl === AssistantMount.demoRouter;
+        let host = "";
+        try {
+          host = demo ? "" : new URL(this.baseUrl).host;
+        } catch {
+          // Not a full URL: the message goes without a host.
+        }
+        const language = AssistantMount.language;
+        const clear = AssistantMount.hideKey(
+          explainProviderError(error, { language, host, demo }),
+          this?.apiKey,
+        );
+        if (turn && isFinal(clear)) turn.refused = clear;
+        throw clear;
       }
     };
     guarded.sonGuard = true;
@@ -373,7 +435,19 @@ export class AssistantMount {
    */
   static guardNetwork() {
     if (globalThis.fetch?.sonGuard) return;
-    const guarded = guardFetch(globalThis.fetch.bind(globalThis), {
+    const send = globalThis.fetch.bind(globalThis);
+    // The runtime sends no key to the demo router. This makes sure of it, whatever changes.
+    const keyless = (input, init) => {
+      const url = new URL(typeof input === "string" ? input : (input?.url ?? input), location.href);
+      if (/^\/api\/demo\//.test(url.pathname)) {
+        const headers = new Headers(init?.headers ?? input?.headers);
+        if (["authorization", "x-api-key", "x-goog-api-key"].some((name) => headers.has(name)))
+          return Promise.reject(new Error("Blocked: a key is never sent to this site."));
+        return send(input, { ...init, credentials: "omit" });
+      }
+      return send(input, init);
+    };
+    const guarded = guardFetch(keyless, {
       origins: PARTNER_SITES.map((partner) => partner.origin),
       stopSignal: () => AssistantMount.turn?.controller.signal,
     });

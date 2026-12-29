@@ -370,13 +370,13 @@ try {
     echo.phase === "failed" && /did not accept the key|refused/i.test(echo.answer),
     echo.answer.slice(0, 160),
   );
-  // SEC-07: the runtime quotes the provider's error text. Since 0.2.3 the runtime removes the
-  // key from it itself ("[key removed]"); site.js still hides it there and in every trace
-  // event, before either is shown (core/redact.js, "[key hidden]").
+  // SEC-07: the chat shows this site's own words (core/provider-help.js), never the provider's
+  // error text. The trace keeps that text with the key taken out: by the runtime ("[key
+  // removed]") or by core/redact.js ("[key hidden]").
   check(
     "the echoed key is hidden in the chat (SEC-07)",
     !(await evaluate(`document.body.innerText.includes(${J(KEY)})`)) &&
-      /\[key (hidden|removed)\]/.test(echo.answer),
+      /\[key (hidden|removed)\]/.test(await traceText()),
     echo.answer.slice(0, 200),
   );
   check("the echoed key is hidden in the trace (SEC-07)", !(await traceText()).includes(KEY));

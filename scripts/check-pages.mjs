@@ -421,7 +421,11 @@ check(
     ws.input,
   ws.panels.join(" | "),
 );
-check("without a key: state 'AI provider needed', nothing sent", ws.phase === "needs_key", ws.phase);
+check(
+  "without a key: ready in demo mode, and the page says it is a script",
+  ws.phase === "ready" && ws.text.includes("It is not an AI model"),
+  ws.phase,
+);
 check(
   "says what is sent and where, and that the key stays in this browser",
   ws.text.includes("Your key stays in this browser") && ws.text.includes("never to this site, partner sites"),

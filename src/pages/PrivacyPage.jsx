@@ -79,7 +79,7 @@ const SECTIONS = [
     body: (t) => (
       <p>
         {t(
-          "The assistant uses the AI provider you choose, with your own key. Your questions and the site's answers are sent from your browser to that provider, under that provider's own privacy policy. We do not receive or store your conversations or your key. The assistant can see how your profile compares with requirements (met, not met, check yourself), never your answers themselves.",
+          "The assistant uses the AI provider you choose, with your own key. Your questions and the site's answers are sent from your browser to that provider, under that provider's own privacy policy. We do not receive or store your conversations or your key. If you set no key, the assistant runs in demo mode: your question goes to a script on this site, which answers and keeps nothing. The assistant can see how your profile compares with requirements (met, not met, check yourself), never your answers themselves.",
         )}
       </p>
     ),

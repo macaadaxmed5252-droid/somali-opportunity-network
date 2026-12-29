@@ -9,7 +9,7 @@
 //              for "python"; both answer from the tool results they get.
 //   toolerror  as ok, but the researcher asks for an id that does not exist.
 //   loop       the researcher never stops calling tools, to show the runtime's step limit.
-//   401, 429, 503  that HTTP status with an OpenAI-style error body.
+//   401, 402, 429, 503  that HTTP status with an OpenAI-style error body.
 //   flaky      as ok, but every other request is first refused with 503.
 //   broken     starts the stream, then drops the connection.
 //   slow       starts the stream and sends nothing more for 60 s.
@@ -34,6 +34,7 @@
 import { createServer } from "node:http";
 
 const ERRORS = {
+  402: "Insufficient funds ($0.00) to serve this request.",
   401: "Incorrect API key provided.",
   429: "Rate limit reached for requests.",
   503: "The service is temporarily unavailable.",

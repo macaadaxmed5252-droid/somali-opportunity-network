@@ -323,8 +323,8 @@ export default {
   "This website publishes its own agents and actions in an open format, so the assistant on this page, and other compatible websites, can work with the same verified records.":
     "Website-kan wuxuu daabacaa agents-kiisa iyo actions-kiisa qaab furan, si kaaliyaha boggan iyo website-yada kale ee la jaanqaada ay ugu wada shaqeeyaan xog isku mid ah oo la hubiyay.",
   "Step {n} of {total}": "Tallaabo {n} ka mid ah {total}",
-  "To ask the assistant, connect an AI provider you choose. Browsing, searching and saving need no provider and no account.":
-    "Si aad kaaliyaha u weydiiso, ku xir AI provider aad doorato. Daalacashada, raadinta iyo kaydintu uma baahna provider iyo account.",
+  "The assistant answers common questions in demo mode with no key. For questions in your own words, connect an AI provider you choose. Browsing, searching and saving need no provider and no account.":
+    "Kaaliyuhu wuxuu su'aalaha caadiga ah uga jawaabaa demo mode, key la'aan. Si aad erayadaada ugu weydiiso, ku xir AI provider aad doorato. Daalacashada, raadinta iyo kaydintu uma baahna provider iyo account.",
   "See what works today": "Arag waxa maanta shaqeeya",
   Trust: "Kalsooni",
   "Why you can trust what you read here": "Sababta aad ugu kalsoonaan karto waxa aad halkan ku akhrinayso",
@@ -437,6 +437,11 @@ export default {
     "Waxba looma diro site-yada kale oggolaanshahaaga la'aantiis",
   "Your key goes only to your AI provider": "Furahaagu wuxuu aadaa AI provider-kaaga oo kaliya",
   Starting: "Waa la bilaabayaa",
+  "Demo mode": "Demo mode",
+  "No key is set, so a script answers common questions from the verified records. It is not an AI model. To ask in your own words, connect an AI provider in ⚙ AI model settings below.":
+    "Key ma jiro, markaa script ayaa su'aalaha caadiga ah uga jawaabaya xogta la hubiyay. Ma aha AI model. Si aad erayadaada ugu weydiiso, AI provider ku xir ⚙ AI model settings ee hoose.",
+  "In demo mode, with no key, your messages go to this site's own script, which keeps nothing.":
+    "Demo mode, key la'aan, farriimahaagu waxay aadayaan script-ka site-kan, kaas oo aan waxba kaydin.",
   "AI provider needed": "AI provider ayaa loo baahan yahay",
   Ready: "Diyaar",
   Working: "Wuu shaqeynayaa",
@@ -660,8 +665,8 @@ export default {
   "A small first set, each checked on its official page on the date shown. Details can change: confirm on the provider's site.":
     "Koox yar oo koowaad, mid kastana lagu hubiyay boggiisa rasmiga ah taariikhda la muujiyay. Faahfaahintu way isbeddeli kartaa: ku xaqiiji site-ka bixiyaha.",
   "Assistant replies": "Jawaabaha kaaliyaha",
-  "You first connect an AI provider of your choice. Its answers can still be wrong: check the official link.":
-    "Marka hore waxaad ku xirtaa AI provider aad adigu doorato. Jawaabihiisu weli way khaldami karaan: hubi link-ga rasmiga ah.",
+  "With no key, a demo script answers common questions. Connect an AI provider to ask in your own words. AI answers can be wrong: check the official link.":
+    "Key la'aan, script demo ah ayaa su'aalaha caadiga ah ka jawaaba. AI provider ku xir si aad erayadaada ugu weydiiso. Jawaabaha AI way khaldami karaan: hubi link-ga rasmiga ah.",
   "Website actions for agents": "Website actions loogu talagalay agents",
   "Search, filter, read details, compare and save. A save happens only after you approve it.":
     "Raadi, shaandhee, akhri faahfaahinta, isbarbardhig oo kaydi. Kaydintu waxay dhacdaa kaliya marka aad oggolaato.",
@@ -797,8 +802,8 @@ export default {
   "Signing out removes this data from that browser; your account keeps it. “Delete account” on the Profile page deletes your account and everything in it, on every device, at once.":
     "Ka bixitaanku wuxuu xogtan ka saaraa browser-kaas; account-kaaga ayaa haya. “Tirtir account-ka” ee bogga Profile wuxuu hal mar tirtiraa account-kaaga iyo wax kasta oo ku jira, qalab kasta.",
   "The assistant": "Kaaliyaha",
-  "The assistant uses the AI provider you choose, with your own key. Your questions and the site's answers are sent from your browser to that provider, under that provider's own privacy policy. We do not receive or store your conversations or your key. The assistant can see how your profile compares with requirements (met, not met, check yourself), never your answers themselves.":
-    "Kaaliyuhu wuxuu isticmaalaa AI provider-ka aad doorato, oo leh furahaaga. Su'aalahaaga iyo jawaabaha site-ka waxaa browser-kaaga looga diraa provider-kaas, iyadoo la raacayo siyaasadda asturnaanta ee provider-kaas. Ma helno mana kaydinno wada-hadalladaada ama furahaaga. Kaaliyuhu wuxuu arki karaa sida profile-kaagu ula jaanqaadayo shuruudaha (la buuxiyay, lama buuxin, adigu hubi), weligiis ma arko jawaabahaaga laftooda.",
+  "The assistant uses the AI provider you choose, with your own key. Your questions and the site's answers are sent from your browser to that provider, under that provider's own privacy policy. We do not receive or store your conversations or your key. If you set no key, the assistant runs in demo mode: your question goes to a script on this site, which answers and keeps nothing. The assistant can see how your profile compares with requirements (met, not met, check yourself), never your answers themselves.":
+    "Kaaliyuhu wuxuu isticmaalaa AI provider-ka aad doorato, oo leh furahaaga. Su'aalahaaga iyo jawaabaha site-ka waxaa browser-kaaga looga diraa provider-kaas, iyadoo la raacayo siyaasadda asturnaanta ee provider-kaas. Ma helno mana kaydinno wada-hadalladaada ama furahaaga. Haddii aadan key gelin, kaaliyuhu wuxuu ku shaqeeyaa demo mode: su'aashaadu waxay aadaysaa script site-kan ku jira, kaas oo jawaaba, waxbana ma kaydiyo. Kaaliyuhu wuxuu arki karaa sida profile-kaagu ula jaanqaadayo shuruudaha (la buuxiyay, lama buuxin, adigu hubi), weligiis ma arko jawaabahaaga laftooda.",
   "Where it is stored and who sees it": "Meesha lagu kaydiyo iyo cidda aragta",
   "The site and the account database run on Cloudflare. Like any web host, Cloudflare handles the requests your browser makes, including your IP address. To stop abuse we count requests per IP address, and we store only a scrambled form of it, never the address itself.":
     "Site-ka iyo database-ka account-yada waxay ku shaqeeyaan Cloudflare. Sida web host kasta, Cloudflare ayaa maamula codsiyada browser-kaagu sameeyo, oo ay ku jirto IP address-kaaga. Si aan u joojinno xadgudubka waxaan tirinnaa codsiyada IP address kasta, waxaanna kaydinnaa qaab la qaskay oo kaliya, weligeen cinwaanka laftiisa ma kaydinno.",

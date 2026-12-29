@@ -53,6 +53,14 @@ npm run check:security          # browser attacks, headers, clickjacking (Chrome
 Set `SON_PRIVATE_TERMS` (comma-separated, never committed) to also scan for personal details.
 `check:partner`, `check:peer` and `check:public` cover the cross-origin side.
 
+### No-key demo (2026-12-29)
+
+`/api/demo/v1` is a public, stateless script (`server/demo-model.js`). A visitor's key must never
+reach it: the runtime sends none, `site.js` blocks a request that carries one, and the endpoint reads
+no credentials. Bodies over 600,000 characters are refused, questions are cut to 2,000 characters,
+bad input gets a 4xx answer, and it can call only the tools the runtime offered. Tests:
+`tests/demoModel.test.mjs`, `check:assistant`.
+
 ## 4. Rules for contributors
 
 - Never commit a key, `.env.local` or personal details. Keys are typed into a git-ignored

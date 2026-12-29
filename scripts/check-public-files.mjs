@@ -157,7 +157,13 @@ check(
   /^https:\/\//.test(router.base_url) && /^https:\/\//.test(router.byok_router) && router.mock === false,
   J(router),
 );
-check("inference: not publisher-funded (no site key, BYOK only)", router.publisher_funded !== true);
+check(
+  "inference: the default router is this site's own no-key demo; a visitor's key goes to another host",
+  router.publisher_funded === true &&
+    router.base_url.endsWith("/api/demo/v1") &&
+    new URL(router.base_url).host !== new URL(router.byok_router).host,
+  J(router),
+);
 check(
   "inference: the network names a model as a hint",
   !!network.llm_config?.model_name,

@@ -48,7 +48,7 @@ const STATUS = [
     icon: MessagesSquare,
     status: "Works",
     tone: "success",
-    note: "You first connect an AI provider of your choice. Its answers can still be wrong: check the official link.",
+    note: "With no key, a demo script answers common questions. Connect an AI provider to ask in your own words. AI answers can be wrong: check the official link.",
   },
   {
     feature: "Website actions for agents",

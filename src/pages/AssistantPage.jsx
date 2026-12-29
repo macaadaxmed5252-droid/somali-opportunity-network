@@ -57,6 +57,7 @@ function StatusBar({ state, stop }) {
       </h2>
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone={phase.tone}>{t(phase.label)}</Badge>
+        {setup?.demo && <Badge tone="warning">{t("Demo mode")}</Badge>}
         {running && <Spinner size="sm" decorative />}
         <p
           id="assistant-status"
@@ -73,7 +74,14 @@ function StatusBar({ state, stop }) {
           </Button>
         )}
       </div>
-      {setup && (
+      {setup?.demo && (
+        <p className="text-sm text-ink-muted" data-testid="assistant-demo">
+          {t(
+            "No key is set, so a script answers common questions from the verified records. It is not an AI model. To ask in your own words, connect an AI provider in ⚙ AI model settings below.",
+          )}
+        </p>
+      )}
+      {setup && !setup.demo && (
         <dl className="chat-setup">
           <div>
             <dt>{t("AI provider")}</dt>
@@ -125,16 +133,17 @@ const USE_STEPS = [
   },
 ];
 
-function currentStep(phase) {
+function currentStep(phase, demo) {
+  if (demo && phase === "ready") return 0;
   if (phase === "needs_key") return 0;
   if (["ready", "running", "failed", "stopped"].includes(phase)) return 1;
   if (phase === "done") return 2;
   return -1;
 }
 
-function UseSteps({ phase }) {
+function UseSteps({ phase, demo }) {
   const { t } = useT();
-  const current = currentStep(phase);
+  const current = currentStep(phase, demo);
   return (
     <section aria-labelledby="use-title">
       <h2 id="use-title" className="sr-only">
@@ -378,7 +387,7 @@ export default function AssistantPage() {
 
       <PageBody>
         <div className="mx-auto flex max-w-[66rem] flex-col gap-8">
-          <UseSteps phase={state.phase} />
+          <UseSteps phase={state.phase} demo={Boolean(state.setup?.demo)} />
 
           {unavailable && (
             <Alert
@@ -407,6 +416,9 @@ export default function AssistantPage() {
               <strong className="text-ink-strong">{t("What is sent, and where.")}</strong>{" "}
               {t(
                 "Your messages, and the opportunity records the assistant reads, go to the AI provider you choose in ⚙ AI model settings. Your key stays in this browser and is sent only to that provider: never to this site, partner sites or anyone else. You approve every save before it happens.",
+              )}{" "}
+              {t(
+                "In demo mode, with no key, your messages go to this site's own script, which keeps nothing.",
               )}
             </span>
           </p>

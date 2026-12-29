@@ -415,3 +415,12 @@ Screenshots: `docs/screenshots/redesign-home-desktop.png`, `redesign-detail-desk
 | A secondary-school leaver was offered master's awards, and loans were left out | A `level` filter; loans hidden by a cost filter are returned apart                                                      | `siteActions.test.mjs`; real runs on two models                                    |
 | No way to see the agents without a key                                         | A labelled recorded run in each language                                                                                | `recordedRuns.test.mjs`                                                            |
 | Security documents said "no server, no accounts"                               | Corrected with the optional accounts of 19 December                                                                     | `SECURITY.md`, `THREAT_MODEL.md`                                                   |
+
+## R2 evidence (demo mode and clear messages, 2026-12-29)
+
+| Change                                                                                      | Evidence                                                                |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| The chat answers common questions with no key, on a labelled script                         | `demoModel.test.mjs` (official runner, live records); `check:assistant` |
+| Off-topic, unclear and impossible requests get a message in the visitor's language          | The same tests; three real-model questions                              |
+| A provider's refusal is explained in Somali or English; no credit ends the question at once | `providerHelp.test.mjs`; `check:assistant`                              |
+| Agents say "not stated" instead of guessing requirements                                    | `agentNetwork.test.mjs`; one real-model run                             |

@@ -63,11 +63,6 @@ const titles = (answer) =>
   RECORDS.filter((r) => answer.includes(`**${r.title}**`))
     .map((r) => r.id)
     .sort();
-if (process.env.SHOW)
-  for (const q of process.env.SHOW.split("|")) {
-    const r = await ask(q);
-    console.log(`\n=== ${q}\n[${r.tools}]\n${r.answer}`);
-  }
 
 test("a secondary-school leaver gets undergraduate records, with the loans named as loans", async () => {
   for (const [question, loan] of [

@@ -15,6 +15,7 @@
 
 import { existsSync } from "node:fs";
 import { launch, reporter, sleep } from "./lib/cdp.mjs";
+import { serveDemo } from "./lib/demo-router.mjs";
 import { startMockRouter } from "./lib/mock-router.mjs";
 
 const base = (process.argv[2] || "").replace(/\/$/, "");
@@ -71,12 +72,17 @@ async function useSetup({ router: url, model, key }) {
 
 /** Sends a message through the runtime's own chat input and waits for the turn to end. */
 async function ask(text, { until = ["done", "failed", "stopped"], timeout = 60000 } = {}) {
+  // Count finished turns, so the state left by an earlier question is never read as this one's.
+  const ended = `window.__nsweb.trace.events.filter((e) => e.kind === "run" && e.phase === "end").length`;
+  const before = await evaluate(ended);
   await evaluate(`(() => { const i = document.querySelector("#ns-input"); i.value = ${J(text)};
     document.querySelector("#ns-send").click(); })()`);
+  const over = until.includes("done") ? `${ended} > ${before} && ` : "";
   await waitFor(
-    `${J(until)}.includes(document.querySelector('[data-testid="assistant-status"]')?.dataset.phase)`,
+    `${over}${J(until)}.includes(document.querySelector('[data-testid="assistant-status"]')?.dataset.phase)`,
     timeout,
   );
+  await sleep(150); // the runtime writes an error into the chat just after the turn ends
   return { phase: await phase(), answer: await lastBot() };
 }
 
@@ -94,40 +100,86 @@ const traceOfLastTurn = () =>
 
 try {
   // ------------------------------------------------------------------ missing key
-  section("Missing key");
+  section("No key: demo mode");
   await goto(`${base}/assistant`);
   await evaluate(`localStorage.clear(); sessionStorage.clear()`);
   await goto(`${base}/assistant`);
   const mounted = await waitFor(`!!document.querySelector("#agent-app.ns-composed-app #ns-msgs")`, 15000);
   check("the official runtime mounts in the assistant page (chat, agents, settings slots)", mounted);
+  const demo = await serveDemo(page);
   await waitFor(
-    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "needs_key"`,
+    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "ready"`,
     10000,
   );
-  check("state: AI provider needed", (await phase()) === "needs_key", await phase());
+  const label = await evaluate(`({
+    phase: document.querySelector('[data-testid="assistant-status"]').dataset.phase,
+    demo: document.querySelector('[data-testid="assistant-demo"]')?.textContent || "",
+    badge: document.querySelector(".ns-llmbadge").textContent,
+    inUse: document.querySelector("#ns-in-use").textContent,
+    greeting: document.querySelector("#ns-msgs .ns-msg.bot").textContent,
+  })`);
+  check("no key: the chat is ready in demo mode", label.phase === "ready", label.phase);
+  check(
+    "the page, the badge, the settings and the greeting say it is a script, not an AI model",
+    [label.demo, label.badge, label.inUse, label.greeting].every((text) =>
+      /not an AI model|no AI model/.test(text),
+    ),
+    J(label).slice(0, 300),
+  );
   check(
     "the settings panel offers Connect with OpenRouter and Connect with Otari",
     await evaluate(
       `!!document.querySelector("#ns-connect-openrouter") && !!document.querySelector("#ns-connect-otari")`,
     ),
   );
-  const before = sent.length;
-  await evaluate(
-    `(() => { const i = document.querySelector("#ns-input"); i.value = "Free Python courses?"; document.querySelector("#ns-send").click(); })()`,
-  );
-  await sleep(1500);
-  const noKeyAnswer = await lastBot();
+  const demoAnswer = await ask("Koorsooyin Python ah oo bilaash ah");
+  const demoTrace = await traceOfLastTurn();
   check(
-    "a message without a key stops with a clear setup message",
-    /key|provider/i.test(noKeyAnswer),
-    noKeyAnswer.slice(0, 120),
+    "demo: both agents run and the answer has real records, in Somali",
+    demoAnswer.phase === "done" &&
+      demoTrace.agents.join() === "opportunity_concierge,opportunity_researcher" &&
+      demoTrace.tools.some((t) => t.tool === "website_filter_opportunities") &&
+      /Waxaan site-kan ka helay 3[^]*CS50P/.test(demoAnswer.answer),
+    demoAnswer.answer.slice(0, 160),
   );
-  const afterNoKey = sent.slice(before).filter((r) => !r.url.startsWith(base));
   check(
-    "nothing is sent to any other host without a key",
-    afterNoKey.length === 0,
-    J(afterNoKey.map((r) => r.url)),
+    "demo: the badge still names no AI model after an answer",
+    (await evaluate(`document.querySelector(".ns-llmbadge").textContent`)) ===
+      "Demo mode: scripted, no AI model",
   );
+  for (const [question, expected] of [
+    ["What is the weather today?", /I can only help with scholarships/],
+    ["Cimilada maanta waa sidee?", /Waxaan kaa caawin karaa oo keliya/],
+    ["asdf qwerty", /did not understand/],
+  ]) {
+    const r = await ask(question);
+    check(
+      `demo: "${question}" gets a clear message`,
+      r.phase === "done" && expected.test(r.answer),
+      r.answer.slice(0, 120),
+    );
+  }
+  check(
+    "demo: no request carries a key, and the page refuses to send one",
+    demo.requests.length > 4 &&
+      demo.requests.every(
+        (r) => !Object.keys(r.headers).some((h) => /^(authorization|x-api-key|cookie)$/i.test(h)),
+      ) &&
+      (await evaluate(`fetch("https://somali-opportunity-network.pages.dev/api/demo/v1/models",
+        { headers: { Authorization: "Bearer x" } }).then(() => false, (e) => /Blocked: a key/.test(e.message))`)),
+    `${demo.requests.length} requests`,
+  );
+  await demo.stop();
+  const brokenDemo = await serveDemo(page, {
+    answer: () => new Response("", { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }),
+  });
+  const demoDown = await ask("Free Python courses?");
+  check(
+    "demo unavailable: a clear message, and the page keeps working",
+    demoDown.phase === "failed" && /demo could not answer just now/.test(demoDown.answer),
+    demoDown.answer.slice(0, 160),
+  );
+  await brokenDemo.stop();
 
   // ------------------------------------------------------------------ success, delegation, tools
   section("Successful request, delegation and tool invocation (mock router)");
@@ -229,6 +281,18 @@ try {
       `${label}: state "Could not finish" and a clear message`,
       r.phase === "failed" && phrase.test(r.answer),
       r.answer.slice(0, 140),
+    );
+  }
+  await useSetup({ router: router.url("402"), model: "mock-model", key: TEST_KEY });
+  for (const [question, phrase] of [
+    ["Free Python courses?", /has no credit left[^]*HTTP 402/],
+    ["Koorsooyin Python ah oo bilaash ah?", /lacagi kuma harin[^]*HTTP 402/],
+  ]) {
+    const r = await ask(question);
+    check(
+      `no credit (402): the cause and what to do, in the question's language`,
+      r.phase === "failed" && phrase.test(r.answer),
+      r.answer.slice(0, 200),
     );
   }
   await useSetup({ router: router.url("flaky"), model: "mock-model", key: TEST_KEY });
@@ -339,7 +403,7 @@ try {
   const down = await ask("Free Python courses?");
   check(
     "provider unreachable: a clear connection message",
-    down.phase === "failed" && /Couldn.t connect/.test(down.answer),
+    down.phase === "failed" && /could not be reached/.test(down.answer),
     down.answer.slice(0, 140),
   );
 
@@ -404,11 +468,11 @@ try {
     J(afterDelete),
   );
   await goto(`${base}/assistant`);
-  await waitFor(
-    `document.querySelector('[data-testid="assistant-status"]')?.dataset.phase === "needs_key"`,
-    15000,
+  await waitFor(`!!document.querySelector('[data-testid="assistant-demo"]')`, 15000);
+  check(
+    "after a reload the page is back in demo mode",
+    await evaluate(`!!document.querySelector('[data-testid="assistant-demo"]')`),
   );
-  check("after a reload the page asks for a provider again", (await phase()) === "needs_key", await phase());
 
   // ------------------------------------------------------------------ key hygiene
   section("Key handling");
