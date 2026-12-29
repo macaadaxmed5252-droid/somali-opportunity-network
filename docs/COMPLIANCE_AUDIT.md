@@ -1,5 +1,9 @@
 # Open Agentic Web compliance audit (T11)
 
+> This is the audit of 14 December 2026, with later additions marked by date. Since then the site
+> has gained actions (8 in all), shared reads and optional accounts (`ACCOUNTS.md`), and the runtime
+> was updated on 29 December 2026 (`SPECIFICATION_VERSION.md`). Counts below are those of the day.
+
 Audited on 2026-12-14 against the qualifying specification,
 `../agentic-web-reference/docs/worldwide_agentic_web_mvp_spec.md` (MVP Profile 0.2; this
 repository treats it as the same as 0.3). The official `agentify-website` skill

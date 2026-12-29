@@ -22,7 +22,7 @@ const LOCK_PATH = join(ROOT, "runtime.lock.json");
 const REFERENCE_DIR = resolve(ROOT, "..", "agentic-web-reference");
 const UPSTREAM = {
   repository: "https://github.com/cognizant-ai-labs/agentic-web",
-  commit: "0cd82ff6903be79df42efb6abe1b42741f71594b",
+  commit: "4caf5d049adbaf48714f068f333d973e6ef3db79",
   path: "skills/agentify-website/runtime",
 };
 

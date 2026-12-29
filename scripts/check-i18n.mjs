@@ -31,7 +31,8 @@ const KEEP = new Set([
   "Opportunity Concierge",
   "Opportunity Researcher",
   "Connect with OpenRouter",
-  "Connect with Otari",
+  "Connect with Otari (US)",
+  "(EU)",
   "Save and start",
 ]);
 // Messages made outside components, shown through t(): any string or template in these files.

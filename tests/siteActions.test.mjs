@@ -535,3 +535,35 @@ test("get_my_plan: deadlines, documents ticked on the Saved page, readiness and 
   store.clearSaved();
   planStore.clear();
 });
+
+test("a level filter keeps only that level, and an unknown level is refused", async () => {
+  const r = await result("filter_opportunities", { category: "scholarship", level: "undergraduate" });
+  assert.deepEqual(r.results.map((x) => x.id).sort(), [
+    "isdb-icf-undergraduate-ldmc",
+    "turkiye-isdb-joint-2027-undergraduate",
+    "turkiye-scholarships",
+  ]);
+  assert.equal(r.filters.level, "undergraduate");
+  schemaRejects("filter_opportunities", { level: "kindergarten" });
+});
+
+test("a free or funded filter names the loans it left out", async () => {
+  const args = { category: "scholarship", level: "undergraduate" };
+  const funded = await result("filter_opportunities", { ...args, cost: "no_cost" });
+  assert.deepEqual(
+    funded.results.map((x) => x.id),
+    ["turkiye-scholarships"],
+  );
+  assert.deepEqual(funded.loans_left_out.items.map((x) => x.id).sort(), [
+    "isdb-icf-undergraduate-ldmc",
+    "turkiye-isdb-joint-2027-undergraduate",
+  ]);
+  assert.match(funded.loans_left_out.note, /must be repaid/);
+  assert.equal((await result("filter_opportunities", args)).loans_left_out, undefined);
+});
+
+test("a search with no full match names the closest records", async () => {
+  const r = await result("search_opportunities", { query: "python scholarship" });
+  assert.equal(r.count, 0);
+  assert.match(r.next_step, /Closest records, which match only some of the words/);
+});

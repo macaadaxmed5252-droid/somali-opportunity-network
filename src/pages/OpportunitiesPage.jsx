@@ -56,6 +56,18 @@ function CategoryFilter({ value, onChange }) {
   );
 }
 
+function CardGrid({ records }) {
+  return (
+    <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {records.map((record) => (
+        <li key={record.id} className="reveal">
+          <OpportunityCard record={record} today={todayIso()} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Results({ state, filters, onClear }) {
   const { t } = useT();
   const { status, data, retry } = state;
@@ -86,7 +98,7 @@ function Results({ state, filters, onClear }) {
         {t("Check your internet connection, then try again.")}
       </Alert>
     );
-  const { items, total, notice } = data;
+  const { items, closest, total, notice } = data;
   return (
     <>
       <DemoNotice notice={notice} className="mb-6" />
@@ -101,7 +113,16 @@ function Results({ state, filters, onClear }) {
           </span>
         )}
       </h2>
-      {items.length === 0 ? (
+      {items.length === 0 && closest.length > 0 ? (
+        <div data-testid="closest-results">
+          <p className="mb-6 max-w-prose text-ink-muted">
+            {t(
+              "No opportunity matches every word of your search. These match some of the words, so check that they fit.",
+            )}
+          </p>
+          <CardGrid records={closest} />
+        </div>
+      ) : items.length === 0 ? (
         <EmptyState
           icon={SearchX}
           title={t("No opportunities match")}
@@ -116,13 +137,7 @@ function Results({ state, filters, onClear }) {
           {t("Try fewer words, another category, or a broader eligibility filter.")}
         </EmptyState>
       ) : (
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((record) => (
-            <li key={record.id} className="reveal">
-              <OpportunityCard record={record} today={todayIso()} />
-            </li>
-          ))}
-        </ul>
+        <CardGrid records={items} />
       )}
     </>
   );
@@ -148,7 +163,9 @@ export default function OpportunitiesPage() {
       ? result.items.filter((r) => api.evaluateReadiness(r, profile).verdict !== "misses_some")
       : result.items
     : null;
-  const data = result?.ok ? { items, total: result.total, notice: records.notice } : null;
+  const data = result?.ok
+    ? { items, closest: result.closest, total: result.total, notice: records.notice }
+    : null;
   const state = { status, data, retry };
 
   // Filter changes replace the history entry and keep the scroll position; a new search adds one.

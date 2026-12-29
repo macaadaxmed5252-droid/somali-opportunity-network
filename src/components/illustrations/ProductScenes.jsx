@@ -13,7 +13,8 @@ import { LogoMark } from "../brand/Logo.jsx";
 import { CATEGORY_ICONS, EligibilityBadge, categoryLabel, costLabel } from "../opportunity";
 import { CATEGORIES } from "../../config/opportunities.js";
 import { useOpportunityStore } from "../../hooks/useOpportunityStore.js";
-import { formatDate } from "../../lib/dates.js";
+import { formatDate, todayIso } from "../../lib/dates.js";
+import { byFeatured, featuredPerCategory } from "../../lib/featured.js";
 import { useT } from "../../lib/i18n.js";
 
 /*
@@ -40,8 +41,10 @@ const hostOf = (url) => {
 };
 
 // The record the scenes tell their story with: the first one whose source names Somalia.
-const featured = (records) =>
-  records?.find((r) => r.somaliaEligibility?.grade === "explicit") ?? records?.[0] ?? null;
+const featured = (records) => {
+  const ordered = records ? byFeatured(records, todayIso()) : [];
+  return ordered.find((r) => r.somaliaEligibility?.grade === "explicit") ?? ordered[0] ?? null;
+};
 
 // Soft amber light and a slowly turning ring behind every scene.
 function Glow() {
@@ -119,9 +122,7 @@ export function HeroShowcase() {
   const { t } = useT();
   const records = useRecords();
   const picks = records
-    ? ["scholarship", "course", "tech_program"]
-        .map((category) => records.find((r) => r.category === category))
-        .filter(Boolean)
+    ? featuredPerCategory(records, ["scholarship", "course", "tech_program"], todayIso())
     : [];
   return (
     <div className="stage ml-auto w-full max-w-[29rem] pt-16 pb-14">

@@ -65,17 +65,17 @@ The declarations below follow the official steps. The network is built with the 
 `build_network.mjs` with no warnings: concierge 4,983 instruction characters, researcher
 4,151.
 
-| Where                                     | What                                                                                                                                                                    |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.hocon`, concierge `tools`               | `https://opportunity-compass.github.io/opportunity_compass`. The runtime names the tool `opportunity_compass`. The researcher has no partner tool                       |
-| `.hocon`, `link_labels`                   | That URL is labelled "Opportunity Compass", the name on the card                                                                                                        |
-| `.hocon`, "How to work"                   | Only for PhD positions, research calls or exchange places, which this site does not list, ask `opportunity_compass` once, with only the topic                           |
-| `.hocon`, `partner_rules`                 | The template's text unchanged. `website_<read_action>` becomes `website_get_partner_sites`                                                                              |
-| `agent-manifest.json`                     | `allowed_peers: ["https://opportunity-compass.github.io"]`, `peer_policy.mode: "closed"`. Plus a new sample query: "Are there PhD positions about internet governance?" |
-| `public/core/partner-sites.js`            | The one partner list: name, page, origin, network URL, tool name, what it answers, what it receives, what it cannot do                                                  |
-| Website action `get_partner_sites` (read) | Gives the agent the partner's page link from that list. It contacts no site and changes nothing. It is not shared through this site's bridge                            |
-| Assistant page, "Partner site" panel      | Shows the partner's **origin** and exact **network URL**, what it gets and what it cannot do, all from the same list                                                    |
-| Page CSP (`vite.config.js`)               | `frame-src 'self'` plus each `allowed_peers` origin, because the partner's bridge runs in a frame on its origin. Every other frame origin stays blocked                 |
+| Where                                     | What                                                                                                                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.hocon`, concierge `tools`               | `https://opportunity-compass.github.io/opportunity_compass`. The runtime names the tool `opportunity_compass`. The researcher has no partner tool                                                   |
+| `.hocon`, `link_labels`                   | That URL is labelled "Opportunity Compass", the name on the card                                                                                                                                    |
+| `.hocon`, "How to work"                   | Only for PhD positions, research calls or exchange places, which this site does not list, ask `opportunity_compass` once, with only the topic                                                       |
+| `.hocon`, `partner_rules`                 | The template's text unchanged. `website_<read_action>` becomes `website_get_partner_sites`                                                                                                          |
+| `agent-manifest.json`                     | `allowed_peers: ["https://opportunity-compass.github.io"]`, `peer_policy.mode: "closed"`. The sample query is "Can Opportunity Compass find a master's place in cyber security?" (since 2026-12-29) |
+| `public/core/partner-sites.js`            | The one partner list: name, page, origin, network URL, tool name, what it answers, what it receives, what it cannot do                                                                              |
+| Website action `get_partner_sites` (read) | Gives the agent the partner's page link from that list. It contacts no site and changes nothing. It is not shared through this site's bridge                                                        |
+| Assistant page, "Partner site" panel      | Shows the partner's **origin** and exact **network URL**, what it gets and what it cannot do, all from the same list                                                                                |
+| Page CSP (`vite.config.js`)               | `frame-src 'self'` plus each `allowed_peers` origin, because the partner's bridge runs in a frame on its origin. Every other frame origin stays blocked                                             |
 
 The unit tests check that the list, the network file and the manifest agree. They also check
 that `partner_rules` equals the template's.

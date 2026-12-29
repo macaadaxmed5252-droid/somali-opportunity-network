@@ -6,8 +6,15 @@ check it. The threat model is in `THREAT_MODEL.md`; the tests and findings are i
 
 ## 1. Security design in brief
 
-- **No server and no accounts.** The site is static. The assistant runs in the visitor's
-  browser on the official agentify-website runtime, with the visitor's own AI key (BYOK).
+- **The assistant has no server.** The site's pages and data are static files, and the
+  assistant runs in the visitor's browser on the official agentify-website runtime, with the
+  visitor's own AI key (BYOK). The key goes only to the AI provider the visitor chose, never to
+  this site's server.
+- **Accounts are optional and separate.** Since 19 December 2026 a visitor may sign in with
+  Google to keep their saved list, plan and readiness profile on several devices. That adds a
+  small server part (`functions/api`, `server/accounts.js`), a Cloudflare D1 database and one
+  server-side secret, the Google client secret, which is stored only in the host's settings.
+  The assistant and its agents cannot read the account. Controls: `ACCOUNTS.md`, "Security".
 - **The model is not trusted.** Every control assumes that injected text may have taken the
   model over. The model can only ask; the page and the runtime decide.
 - **Nothing leaves without the visitor.** The one write needs the page's approval dialog. The

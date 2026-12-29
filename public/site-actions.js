@@ -182,8 +182,37 @@ function nextStep(filters, labels) {
     const widened = store.search({ ...filters, [key]: "" });
     if (widened.ok && widened.items.length) options.push(`without ${label}: ${widened.items.length}`);
   }
-  if (!options.length) return "No record on this site matches. Say so plainly.";
-  return `No record matches all of these conditions. Records that match with one condition dropped (${options.join("; ")}). Call again without that condition and report those records, saying plainly which condition they do not meet or do not state (for example: level not stated).`;
+  const { closest = [] } = store.search(filters);
+  const near = closest.length
+    ? ` Closest records, which match only some of the words: ${closest.map((r) => `${r.id} (${r.title})`).join("; ")}. Say which part of the request they do not meet.`
+    : "";
+  if (!options.length) return `No record on this site matches. Say so plainly.${near}`;
+  return `No record matches all of these conditions. Records that match with one condition dropped (${options.join("; ")}). Call again without that condition and report those records, saying plainly which condition they do not meet or do not state (for example: level not stated).${near}`;
+}
+
+/**
+ * A filter for free or funded records hides loans. Return the ones it hid, apart from the
+ * results, so an answer about money never leaves a loan out without saying so.
+ */
+function loansLeftOut(filters, day) {
+  if (filters.cost !== "no_cost") return null;
+  const all = store.search({ ...filters, cost: "" });
+  const loans = all.ok ? all.items.filter((r) => r.cost.type === "interest_free_loan") : [];
+  if (!loans.length) return null;
+  return {
+    note: "Not free or funded: interest-free loans that must be repaid later. Report each one after the results, under a line that says it is a loan, with its deadline, verified_on and official link.",
+    items: loans.slice(0, DEFAULT_RESULTS).map((r) => ({
+      id: r.id,
+      title: r.title,
+      somalia_status: somaliaFor(r).status,
+      cost: COST_LABELS[r.cost.type],
+      deadline: compact(deadlineFor(r.deadline, day)).text,
+      ...(r.deadline.note ? { deadline_note: r.deadline.note } : {}),
+      level: r.level,
+      verified_on: r.verifiedOn,
+      official_url: r.officialUrl,
+    })),
+  };
 }
 
 export async function searchOpportunities({ query, category = "", limit = DEFAULT_RESULTS }) {
@@ -214,6 +243,7 @@ export async function filterOpportunities({
   category = "",
   somalia_eligibility = "",
   cost = "",
+  level = "",
   open_only = false,
   sort = "deadline",
   limit = DEFAULT_RESULTS,
@@ -232,6 +262,7 @@ export async function filterOpportunities({
     category,
     eligibility: somalia_eligibility,
     cost,
+    level,
     deadline: open_only ? "open" : "",
     sort,
   });
@@ -241,6 +272,7 @@ export async function filterOpportunities({
     return refusal({ ...result, field });
   }
   const day = today();
+  const loans = loansLeftOut(result.filters, day.date);
   return {
     ok: true,
     today: day,
@@ -249,11 +281,12 @@ export async function filterOpportunities({
       category: category || null,
       somalia_eligibility: somalia_eligibility || null,
       cost: cost || null,
+      level: level || null,
       open_only,
       sort,
     }),
     ...(result.items.length
-      ? {}
+      ? loans && { loans_left_out: loans }
       : {
           next_step: nextStep(
             {
@@ -261,6 +294,7 @@ export async function filterOpportunities({
               category,
               eligibility: somalia_eligibility,
               cost,
+              level,
               deadline: open_only ? "open" : "",
               sort,
             },
@@ -268,6 +302,7 @@ export async function filterOpportunities({
               ["q", `query "${query}"`],
               ["eligibility", "somalia_eligibility"],
               ["cost", "cost"],
+              ["level", "level"],
               ["deadline", "open_only"],
               ["category", "category"],
             ],
@@ -677,8 +712,29 @@ const OUTPUT = {
       category: str,
       somalia_eligibility: str,
       cost: str,
+      level: str,
       open_only: bool,
       sort: str,
+    }),
+    loans_left_out: obj({
+      note: str,
+      items: {
+        type: "array",
+        items: obj(
+          {
+            id: str,
+            title: str,
+            somalia_status: str,
+            cost: str,
+            deadline: str,
+            deadline_note: str,
+            level: strs,
+            verified_on: str,
+            official_url: str,
+          },
+          ["id", "title", "cost", "deadline", "official_url"],
+        ),
+      },
     }),
     next_step: str,
     count,
@@ -844,7 +900,7 @@ export function actionDefinitions(ids) {
     {
       name: "filter_opportunities",
       description:
-        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names Somalia or accepts all countries), cost (no_cost = free or funded) and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Pass the subject words in query: without them the list is not about Python or any other subject. With no filters it lists everything.",
+        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names Somalia or accepts all countries), cost (no_cost = free or funded), level of study and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Pass the subject words in query: without them the list is not about Python or any other subject. With no filters it lists everything.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -867,6 +923,12 @@ export function actionDefinitions(ids) {
             type: "string",
             enum: ["no_cost"],
             description: "Optional. no_cost: free or funded only; loans are left out.",
+          },
+          level: {
+            type: "string",
+            enum: ["undergraduate", "masters", "doctoral", "beginner"],
+            description:
+              "Set it whenever the visitor names or implies a level of study. Someone who finished secondary (high) school needs undergraduate; someone with a bachelor's degree needs masters.",
           },
           open_only: {
             type: "boolean",

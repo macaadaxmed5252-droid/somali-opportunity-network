@@ -44,7 +44,7 @@ export function SearchForm({ initialQuery = "", onSearch, label, inverse = false
           value={value}
           onChange={(event) => setValue(event.target.value)}
           maxLength={MAX_QUERY_LENGTH}
-          placeholder={t("For example: computer science scholarship")}
+          placeholder={t("For example: undergraduate scholarship")}
           autoComplete="off"
           enterKeyHint="search"
           className="block min-h-12 w-full min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-4 text-base text-ink shadow-raised transition-shadow duration-(--duration-base) placeholder:text-ink-muted focus-visible:border-action focus-visible:shadow-glow"

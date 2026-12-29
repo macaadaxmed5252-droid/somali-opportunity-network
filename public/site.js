@@ -27,6 +27,7 @@ import { callWithRetry, newBudget, SUGGESTED_MODEL, watchFirstReply } from "./co
 import { guardFetch } from "./core/network-guard.js";
 import { PARTNER_SITES } from "./core/partner-sites.js";
 import { redactDeep, redactText } from "./core/redact.js";
+import { replyLanguage, withReplyLanguage } from "./core/reply-language.js";
 
 /** The runtime engine's per-turn limits, from runtime/engine.js (runTurn). Shown on the page. */
 export const TURN_LIMITS = Object.freeze({ seconds: 90, agentCalls: 24, stepsPerAgent: 12 });
@@ -36,6 +37,9 @@ const AGENT_LABELS = {
   opportunity_concierge: "Opportunity Concierge",
   opportunity_researcher: "Opportunity Researcher",
 };
+
+/** How the front agent's instructions start (somali_opportunity_network.hocon). */
+const FRONT_AGENT = "You are the assistant on the Somali Opportunity Network website.";
 
 const STOP_MESSAGE = "Stopped by you. Nothing more runs for this request.";
 
@@ -70,6 +74,7 @@ export class AssistantMount {
   static listeners = new Set();
   static state = { phase: "idle" };
   static turn = null; // { controller, runSpan, timer, budget }
+  static language = null; // the language of the newest message, or null when unclear
   static backup = null; // the backup model that answered in the last question, or null
 
   /**
@@ -263,6 +268,7 @@ export class AssistantMount {
     engine.streamTurn = (userText, ...rest) => {
       AssistantMount.guardModelCalls(engine);
       const text = typeof userText === "string" ? userText.slice(0, MAX_MESSAGE_CHARS) : userText;
+      AssistantMount.language = replyLanguage(text);
       return original(text, ...rest);
     };
     AssistantMount.guardModelCalls(engine);
@@ -290,6 +296,9 @@ export class AssistantMount {
         stop.throwIfAborted();
         next = { ...request, signal: request?.signal ? AbortSignal.any([request.signal, stop]) : stop };
       }
+      const system = next?.messages?.[0]?.content;
+      if (typeof system === "string" && system.trimStart().startsWith(FRONT_AGENT))
+        next = { ...next, messages: withReplyLanguage(next.messages, AssistantMount.language) };
       try {
         const result = await callWithRetry({
           call: (model, signal) => chat.call(this, { ...next, model, signal }),

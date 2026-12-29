@@ -266,6 +266,61 @@ try {
       `${named}: ${backup.answer.slice(0, 120)}`,
     );
   }
+  // The recorded example: labelled, complete, and its links readable once it is open.
+  const recorded = await evaluate(`(async () => {
+    const box = document.querySelector('[data-testid="recorded-run"]');
+    box.open = true;
+    const answer = box.querySelector('[data-testid="recorded-answer"]');
+    for (let i = 0; i < 50 && !answer.querySelector("a"); i++) await new Promise((r) => setTimeout(r, 100));
+    const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const light = (color) => {
+      pixel.fillStyle = color;
+      pixel.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...pixel.getImageData(0, 0, 1, 1).data]
+        .map((v) => v / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const links = [...answer.querySelectorAll("a")];
+    const back = light(getComputedStyle(box).backgroundColor);
+    const ratios = links.map((a) => {
+      const text = light(getComputedStyle(a).color);
+      return (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
+    });
+    const label = box.querySelector(".recorded-label").textContent;
+    box.open = false;
+    return { links: links.length, contrast: Math.min(...ratios), label };
+  })()`);
+  check(
+    "the recorded example shows its answer with official links",
+    recorded.links >= 3,
+    `${recorded.links} links`,
+  );
+  check("its links are readable (4.5:1 or more)", recorded.contrast >= 4.5, recorded.contrast.toFixed(2));
+  check(
+    "it says when and with which model it was recorded",
+    /20\d\d/.test(recorded.label),
+    recorded.label.slice(0, 90),
+  );
+
+  // After Somali messages, an English question carries the rule to answer in English.
+  await useSetup({ router: router.url("ok"), model: "test-model", key: TEST_KEY });
+  await evaluate(`(() => {
+    const real = window.fetch;
+    window.__rules = [];
+    const spy = (url, init) => {
+      const system = typeof init?.body === "string" && JSON.parse(init.body).messages?.[0]?.content;
+      const rule = /newest message is in (\\w+)/.exec(system || "");
+      if (rule) window.__rules.push(rule[1]);
+      return real(url, init);
+    };
+    window.fetch = Object.assign(spy, { watchesFirstReply: real.watchesFirstReply });
+  })()`);
+  await ask("Ma jiraan koorsooyin Python ah oo bilaash ah?");
+  await ask("Compare three free courses for me");
+  const rules = [...new Set(await evaluate("window.__rules"))];
+  check("the answer's language follows the newest question", rules.join() === "Somali,English", rules.join());
+
   // A pasted Google key: the panel suggests the steadier model, and the visitor can change it.
   const suggested = await evaluate(`(() => {
     const key = document.querySelector("#ns-key"), model = document.querySelector("#ns-model");

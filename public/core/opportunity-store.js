@@ -20,7 +20,7 @@
 //   - getSnapshot() returns an immutable snapshot that keeps the same identity until the
 //     state changes (getState() cannot serve here: it makes a new copy on every call).
 
-import { isId, normalizeFilters, queryOpportunities } from "./opportunity-query.js";
+import { closestOpportunities, isId, normalizeFilters, queryOpportunities } from "./opportunity-query.js";
 import { SCHEMA_VERSION, toRecord, validateRecord } from "./opportunity-schema.js";
 
 export const STORAGE_KEY = "son:saved:v1";
@@ -272,14 +272,19 @@ export function createOpportunityStore({
       return pending;
     },
 
-    /** Search, filter and sort. Returns {ok, items, total} or a refusal for bad options. */
+    /**
+     * Search, filter and sort. Returns {ok, items, closest, total} or a refusal for bad options.
+     * `closest` holds records that match only some of the words, when no record matches all.
+     */
     search(options = {}) {
       const notReady = requireRecords();
       if (notReady) return notReady;
       const checked = normalizeFilters(options);
       if (!checked.ok) return checked;
-      const items = queryOpportunities(snapshot.records.items, checked.filters, todayIso(now));
-      return { ok: true, filters: checked.filters, items, total: snapshot.records.items.length };
+      const day = todayIso(now);
+      const items = queryOpportunities(snapshot.records.items, checked.filters, day);
+      const closest = items.length ? [] : closestOpportunities(snapshot.records.items, checked.filters, day);
+      return { ok: true, filters: checked.filters, items, closest, total: snapshot.records.items.length };
     },
 
     /** One record by id, or a refusal when the id is malformed or unknown. */

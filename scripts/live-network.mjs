@@ -8,10 +8,14 @@
 //   LLM_API_KEY   required: a key for the router below (use one with a low spending limit)
 //   LLM_BASE_URL  optional: an OpenAI-compatible router; default: the manifest's llm_router
 //   LLM_MODEL     optional: default: the network's llm_config.model_name
+//   LLM_MAX_TOKENS optional: the most tokens of one reply
 //
 // Usage: node scripts/live-network.mjs ["a request" ...]
-// With no requests it runs the four T8 validation requests.
-import { existsSync, readFileSync } from "node:fs";
+//        node scripts/live-network.mjs --record=en "a request"
+// With no requests it runs the four T8 validation requests. --record=<language> also writes the
+// run, word for word, to src/config/recordedRuns/<language>.json when it passes: the example the
+// assistant page shows to visitors without a key.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("../public/", import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, root), "utf8"));
@@ -49,6 +53,12 @@ globalThis.fetch = async (url, init) => {
   }
   if (u.host !== routerHost)
     throw new Error(`Refused a request to ${u.host}: only ${routerHost} is allowed.`);
+  // LLM_MAX_TOKENS caps each reply: a router may refuse an uncapped one on a low balance.
+  if (process.env.LLM_MAX_TOKENS && typeof init?.body === "string")
+    init = {
+      ...init,
+      body: JSON.stringify({ ...JSON.parse(init.body), max_tokens: Number(process.env.LLM_MAX_TOKENS) }),
+    };
   // A dropped connection is retried once: nothing reached the router, so nothing repeats.
   try {
     return await realFetch(url, init);
@@ -65,13 +75,16 @@ const { runAgent } = await import("../public/runtime/runner.js");
 const { TraceBus } = await import("../public/runtime/trace.js");
 const { LlmClient } = await import("../public/runtime/llm.js");
 const { registerActions } = await import("../public/site-actions.js");
+const { replyLanguage, withReplyLanguage } = await import("../public/core/reply-language.js");
 
 const network = new AgentNetwork(CONFIG, NAME);
 const registry = new ActionRegistry();
 await registerActions({ register: registry.register.bind(registry, { base: BASE, network: NAME }) });
 
-const REQUESTS = process.argv.slice(2).length
-  ? process.argv.slice(2)
+const record = /^--record=(en|so)$/.exec(process.argv.find((a) => a.startsWith("--record")) ?? "")?.[1];
+const given = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const REQUESTS = given.length
+  ? given
   : [
       "Free Python courses available in Somalia.",
       "Scholarships for Somali applicants.",
@@ -126,8 +139,11 @@ for (const text of REQUESTS) {
   const calls = [];
   const original = llm.chat.bind(llm);
   llm.chat = async (request) => {
-    const reply = await original(request);
     const agent = trace.spans.get(request.parentSpan)?.agent;
+    // The same sentence the page adds for the front agent (site.js).
+    const messages =
+      agent === ctx.frontMan ? withReplyLanguage(request.messages, replyLanguage(text)) : request.messages;
+    const reply = await original({ ...request, messages });
     for (const tc of reply.toolCalls || [])
       calls.push({ agent, tool: tc.function.name, args: tc.function.arguments });
     return reply;
@@ -164,6 +180,19 @@ for (const text of REQUESTS) {
       failures += 1;
       console.log(`FAILED: expected ${EXPECT[text][0]}.`);
     } else {
+      if (record) {
+        const folder = new URL("../src/config/recordedRuns/", import.meta.url);
+        mkdirSync(folder, { recursive: true });
+        const run = {
+          recordedOn: new Date().toISOString().slice(0, 10),
+          model,
+          seconds: Math.round((Date.now() - started) / 1000),
+          question: text,
+          steps: calls.map((c) => ({ agent: c.agent, tool: c.tool, args: JSON.parse(c.args || "{}") })),
+          answer: result.text,
+        };
+        writeFileSync(new URL(`${record}.json`, folder), `${JSON.stringify(run, null, 2)}\n`);
+      }
       console.log(
         `PASSED: the concierge delegated; the researcher read the verified records${EXPECT[text] ? `; ${EXPECT[text][0]}` : ""}.`,
       );

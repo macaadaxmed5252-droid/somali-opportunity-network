@@ -11,7 +11,7 @@ with the visitor's own model key. Nothing runs on a server.
 | `public/agent-manifest.json`                         | Lists the network, front agent, sample queries, router, peers, actions  |
 | `public/agent-mcp.json`, `public/.well-known/*.json` | Discovery files. **Generated** from the manifest                        |
 | `public/bridge/*`                                    | The action bridge other agent sites load. **Generated**; shares nothing |
-| `public/site-actions.js`                             | The six website actions the agents call (T7; `get_partner_sites` T12)   |
+| `public/site-actions.js`                             | The eight website actions the agents call (T7; `get_partner_sites` T12) |
 
 ```shell
 npm run build:network   # official build_network.mjs: HOCON → network JSON + discovery files

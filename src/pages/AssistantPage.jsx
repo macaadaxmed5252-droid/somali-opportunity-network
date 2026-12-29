@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Alert, Badge, Button, buttonClasses, Spinner } from "../components/ui";
 import { PageBody } from "../components/layout/PageHeader.jsx";
+import { RecordedRun } from "../components/opportunity/RecordedRun.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useAssistant } from "../hooks/useAssistant.js";
 import { usePartnerSites } from "../hooks/usePartnerSites.js";
@@ -112,8 +113,8 @@ const USE_STEPS = [
     text: (t) => (
       <>
         {t("Open ⚙ AI model settings under the chat. Select")} <strong>Connect with OpenRouter</strong>{" "}
-        {t("or")} <strong>Connect with Otari</strong>, {t("or paste a key, then")}{" "}
-        <strong>Save and start</strong>.
+        {t("or")} <strong>Connect with Otari (US)</strong> / <strong>(EU)</strong>,{" "}
+        {t("or paste a key, then")} <strong>Save and start</strong>.
       </>
     ),
   },
@@ -251,10 +252,15 @@ function flowStage(phase) {
 // Questions a visitor can start from. Choosing one puts it in the chat box when the chat is
 // ready; otherwise it only takes the visitor to the chat.
 const EXAMPLES = [
+  "I finished secondary school in Mogadishu. Which scholarships could I apply for, and is any of them a loan?",
   "Fully funded master's scholarships open to Somalia",
-  "Free online courses in data science",
-  "Coding bootcamps I can join from Mogadishu",
+  "Free Python courses for beginners",
 ];
+
+function openRecorded() {
+  const example = document.getElementById("recorded-example");
+  if (example) example.open = true;
+}
 
 function askExample(text) {
   const input = document.getElementById("ns-input");
@@ -296,6 +302,9 @@ function AssistantHero({ phase }) {
             <a href="#assistant-chat" className={buttonClasses({ variant: "accent", size: "lg" })}>
               {t("Start asking")}
               <ArrowDown aria-hidden="true" className="size-5" />
+            </a>
+            <a href="#recorded-example" className="hero-link" onClick={openRecorded}>
+              {t("See a recorded example")}
             </a>
             <a href="/how-it-works" className="hero-link">
               {t("How the agents work")}
@@ -389,6 +398,8 @@ export default function AssistantPage() {
               <div ref={ref} data-testid="assistant-mount" />
             </section>
           </div>
+
+          <RecordedRun id="recorded-example" />
 
           <p className="flex gap-3 text-sm text-ink-muted">
             <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ink-accent" />

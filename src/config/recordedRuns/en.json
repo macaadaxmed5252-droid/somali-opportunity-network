@@ -1,0 +1,25 @@
+{
+  "recordedOn": "2026-12-29",
+  "model": "google/gemini-3.5-flash-lite",
+  "seconds": 7,
+  "question": "I finished secondary school in Mogadishu. Which scholarships could I apply for, and is any of them a loan?",
+  "steps": [
+    {
+      "agent": "opportunity_concierge",
+      "tool": "opportunity_researcher",
+      "args": {
+        "request": "Scholarships for undergraduate level (finished secondary school), applicants from Somalia"
+      }
+    },
+    {
+      "agent": "opportunity_researcher",
+      "tool": "website_filter_opportunities",
+      "args": {
+        "somalia_eligibility": "confirmed",
+        "level": "undergraduate",
+        "category": "scholarship"
+      }
+    }
+  ],
+  "answer": "Here are the verified undergraduate scholarships for applicants from Somalia who finished secondary school:\n\n1. **Türkiye–IsDB Joint Scholarship 2027: Associate and Bachelor's** (`turkiye-isdb-joint-2027-undergraduate`)\n   - **Somalia Status:** Somalia is named as eligible (*YTB - IsDB Joint Scholarship Program for Bachelor Degree for IsDB Least Developed Member Countries (LDMCs) ... Somalia*).\n   - **Cost and Certificate:** Interest-free loan (repaid later); Certificate: Not applicable.\n   - **Deadline:** Sat, Feb 20, 2027 (Applications open 10 January 2027 and close 20 February 2027).\n   - **Level:** Undergraduate.\n   - **Official Link:** [Türkiye Scholarships Announcement](https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128)\n   - **Verified On:** 2026-12-28\n   - **What is unknown:** Specific eligibility criteria beyond being from an eligible LDMC are detailed in the official announcement documents.\n\n2. **IsDB ICF Undergraduate Scholarship (Bachelor and Technical Diploma) for Least Developed Member Countries** (`isdb-icf-undergraduate-ldmc`)\n   - **Somalia Status:** Somalia is named as eligible (*LIST OF ELIGIBLE LDMCs ... 17. Somalia*).\n   - **Cost and Certificate:** Interest-free loan (repaid later); Certificate: Not applicable.\n   - **Deadline:** Deadline not stated (check the IsDB portal for the closing date).\n   - **Level:** Undergraduate.\n   - **Official Link:** [IsDB Scholarships](https://www.isdb.org/scholarships)\n   - **Verified On:** 2026-12-19\n   - **What is unknown:** Closing date is not stated on the main page.\n\n3. **Türkiye Scholarships (Türkiye Burslari)** (`turkiye-scholarships`)\n   - **Somalia Status:** Open to all countries (*Citizens of all countries*).\n   - **Cost and Certificate:** Fully funded; Certificate: Not applicable.\n   - **Deadline:** Next deadline not announced.\n   - **Level:** Undergraduate, Master's, Doctoral.\n   - **Official Link:** [Türkiye Scholarships](https://www.turkiyeburslari.gov.tr/)\n   - **Verified On:** 2026-12-27\n   - **What is unknown:** Exact application window for the general Türkiye Scholarships round (apart from the joint IsDB program) is not yet announced.\n\n### Are any of them a loan?\nYes, both the **Türkiye–IsDB Joint Scholarship 2027** and the **IsDB ICF Undergraduate Scholarship** are structured as interest-free loans that are repaid later."
+}

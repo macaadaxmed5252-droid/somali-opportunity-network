@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { queryOpportunities, scoreRecord } from "../public/core/opportunity-query.js";
+import { closestOpportunities, queryOpportunities, scoreRecord } from "../public/core/opportunity-query.js";
 import { toRecord, validateRecord } from "../public/core/opportunity-schema.js";
 import { filtersToParams, hasActiveFilters, readFilters } from "../src/services/opportunityFilters.js";
 
@@ -92,4 +92,53 @@ test("demo records are clearly marked and use reserved example domains", () => {
   }
   for (const raw of rawDemo)
     assert.deepEqual(validateRecord(raw), [], `${raw.id} must pass record validation`);
+});
+
+// ---- the live records
+
+const live = JSON.parse(
+  readFileSync(new URL("../public/data/opportunities.json", import.meta.url)),
+).records.map(toRecord);
+const LIVE_DAY = "2026-12-28";
+const find = (q) => ids(queryOpportunities(live, { ...readFilters({ q }) }, LIVE_DAY));
+const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("the search box's own example finds records, in English and Somali", () => {
+  const english = /For example: ([^"]+)"/.exec(source("../src/components/opportunity/SearchForm.jsx"))[1];
+  const somali = /"Tusaale: ([^"]+)"/.exec(source("../src/lib/locales/so.js"))[1];
+  assert.ok(find(english).length >= 2, english);
+  assert.deepEqual(find(somali), find(english), somali);
+});
+
+test("every suggested question is about something the records hold", () => {
+  const page = source("../src/pages/AssistantPage.jsx");
+  const examples = [.../const EXAMPLES = \[([\s\S]*?)\];/.exec(page)[1].matchAll(/"([^"]+)"/g)];
+  const about = [
+    "undergraduate scholarship",
+    "fully funded master's scholarships Somalia",
+    "free python courses beginners",
+  ];
+  assert.equal(examples.length, about.length, "a new example needs its search words here");
+  for (const q of about) assert.ok(find(q).length, q);
+});
+
+test("small words, plurals and Somali words do not hide a match", () => {
+  assert.deepEqual(find("courses for Python"), find("python course"));
+  assert.deepEqual(find("koorso python ah"), find("python course"));
+  assert.ok(find("computer science scholarship").includes("isdb-icf-undergraduate-ldmc"));
+  assert.ok(!find("ai").includes("chevening-scholarships"), "a short word must be a whole word");
+});
+
+test("a level matches the record's own level, not the degree it asks for", () => {
+  const found = find("undergraduate scholarship");
+  assert.ok(found.includes("turkiye-isdb-joint-2027-undergraduate"));
+  assert.ok(!found.includes("chevening-scholarships"));
+});
+
+test("closest records are offered only when nothing matches every word", () => {
+  const near = (q) => ids(closestOpportunities(live, readFilters({ q }), LIVE_DAY));
+  assert.deepEqual(find("python scholarship"), []);
+  assert.ok(near("python scholarship").length);
+  assert.deepEqual(near("zebra"), []);
+  assert.deepEqual(near("zebra unicorn python"), [], "one word of three is too far");
 });

@@ -27,6 +27,7 @@ Statuses: Not tested · Passed · Failed · Blocked. A row is Passed only with e
 | T18  | "Ma u qalantaa?" readiness profile                  | Complete | 2026-12-19 |
 | T19  | Application planner and calendar reminders          | Complete | 2026-12-23 |
 | T20  | Somali and English interface                        | Complete | 2026-12-23 |
+| R1   | Final review fixes before submission                | Complete | 2026-12-29 |
 
 ## T1 evidence
 
@@ -361,7 +362,7 @@ suite and `check:a11y` (English, Somali, with a profile) pass.
 
 - The live dataset has 18 verified records, with structured requirements and documents where the official pages state them (schema v3, T17, `docs/DATA_SOURCES.md`). Fictional demonstration records remain only as the test fixture `tests/fixtures/demo-opportunities.json`.
 - `npm run validate:data` uses today's date: it will fail after the CS50x term ends (2027-06-30) and when records pass 180 days (2027-06-11). That is intended: re-verify, then update.
-- The assistant page runs the official runtime (T9). Without a key it says so and sends nothing; there is no site-funded model route (it would need a proxy with spending caps).
+- The assistant page runs the official runtime (T9). Without a key it says so, sends nothing and offers a labelled recorded example; there is no site-funded model route (it would need a proxy with spending caps).
 - Stop (T9) aborts model calls through the runtime's own `signal` option; website reads already running finish. The runtime itself has no turn cancel, only steering.
 - Official runtime finding (T11): an agent that reaches `max_steps` returns empty text with an ok span (`runner.js`). Reported in `COMPLIANCE_AUDIT.md`; mitigated in the network's `result_rules`.
 - `check:state` now evaluates in its test frame through DevTools (`evaluateInFrame`), because the page's CSP forbids `eval` (T11).
@@ -375,7 +376,7 @@ suite and `check:a11y` (English, Somali, with a profile) pass.
 - The official `serve_site.mjs` has no history fallback, so deep links are tested with `vite preview` / `vite dev`, which behave like the Vercel rewrite.
 - The build ships every Fontsource subset (woff2 + woff, ~0.8 MB on disk). Browsers download only the subsets a page needs (unicode-range), but the dist is larger; trimming subsets can be done in T13.
 - The `LICENSE` copyright line is a placeholder until the owner name is confirmed.
-- Unverified: Devpost rules and deadline (HTTP 403 to automated fetches).
+- Devpost rules, deadline and the 17 December office-hour answers: read by the owner on 2026-12-28.
 
 ## UI redesign evidence (before T16)
 
@@ -401,3 +402,16 @@ amber "NETWORK" wordmark, failing axe contrast on every page; the header is now 
 
 Screenshots: `docs/screenshots/redesign-home-desktop.png`, `redesign-detail-desktop.png`,
 `redesign-opportunities-mobile.png`.
+
+## R1 evidence (final review fixes, 2026-12-29)
+
+| Fault found                                                                    | Fix                                                                                                                     | Evidence                                                                           |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| "Connect with Otari" opened a 404 (Otari moved its sign-in)                    | Runtime updated to upstream main, 39 files unchanged                                                                    | `verify:runtime`; `otariConnect.test.mjs`; daily live check of the sign-in address |
+| The search box's own example found nothing                                     | Search reads descriptions and eligibility, skips small words, knows common Somali words, and offers the closest records | `opportunityQuery.test.mjs` runs the example on the live data                      |
+| The home page led with a closed scholarship                                    | Dated and open records first (`src/lib/featured.js`)                                                                    | `featured.test.mjs`                                                                |
+| Two of three suggested questions had no record                                 | New questions, each tested against the live data                                                                        | `opportunityQuery.test.mjs`                                                        |
+| An English question was answered in Somali                                     | The page tells the front agent the language of the newest message                                                       | `replyLanguage.test.mjs`, `check:assistant`                                        |
+| A secondary-school leaver was offered master's awards, and loans were left out | A `level` filter; loans hidden by a cost filter are returned apart                                                      | `siteActions.test.mjs`; real runs on two models                                    |
+| No way to see the agents without a key                                         | A labelled recorded run in each language                                                                                | `recordedRuns.test.mjs`                                                            |
+| Security documents said "no server, no accounts"                               | Corrected with the optional accounts of 19 December                                                                     | `SECURITY.md`, `THREAT_MODEL.md`                                                   |

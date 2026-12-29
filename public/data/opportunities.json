@@ -224,7 +224,7 @@
       "deadline": {
         "kind": "varies",
         "date": null,
-        "note": "Depends on the course. On 21 December 2026 DAAD said its websites and application system are offline after a cyberattack, so no applications can be submitted there now, and that deadlines before 10 January will be extended. Check with your chosen course."
+        "note": "Depends on the course. DAAD's notice of 21 December 2026, read again on 29 December: its websites and application system are offline after a cyberattack, no applications can be submitted there now, and deadlines before 10 January will be extended. Check with your chosen course."
       },
       "official_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777",
       "source_url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?status=&origin=&subjectGrps=&daad=&intention=&q=development&page=1&detail=50076777",
@@ -239,7 +239,7 @@
       "language": null,
       "duration": null,
       "mode": "in_person",
-      "notes": "DAAD's pages are offline at the moment and redirect to a temporary site, daad-interim.de, so the details here are as checked on 13 December 2026. The country list DAAD links to is marked \"validity 2024 - 2025\". Somalia also appears in the programme page's country selector. Confirm with your chosen course before applying.",
+      "notes": "Two dates apply: the programme details were checked on 13 December 2026, before DAAD's pages went offline on 17 December, and only the notice about the outage is newer. DAAD's pages still redirect to daad-interim.de, so the details cannot be rechecked yet. The country list DAAD links to is marked \"validity 2024 - 2025\". Somalia also appears in the programme page's country selector. Confirm with your chosen course before applying.",
       "requirements": [
         {
           "kind": "education",

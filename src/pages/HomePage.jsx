@@ -18,6 +18,8 @@ import { CATEGORIES } from "../config/opportunities.js";
 
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useOpportunityStore } from "../hooks/useOpportunityStore.js";
+import { todayIso } from "../lib/dates.js";
+import { featuredCards } from "../lib/featured.js";
 import { useT } from "../lib/i18n.js";
 
 const AGENT_STEPS = [
@@ -83,7 +85,7 @@ function Featured() {
     <>
       <DemoNotice notice={snapshot.records.notice} className="mb-6" />
       <ul className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-        {snapshot.records.items.slice(0, 3).map((record, index) => (
+        {featuredCards(snapshot.records.items, todayIso()).map((record, index) => (
           <li key={record.id} className="reveal">
             <OpportunityFeatureCard record={record} index={index} />
           </li>

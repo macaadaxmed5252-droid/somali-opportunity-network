@@ -27,10 +27,11 @@ official `check_partner.mjs` prints these lines (§6).
 
 ## 2. Hosting choice
 
-The site needs no backend (`ARCHITECTURE.md` §1): it is static files plus response headers.
+The site and its agents need no backend (`ARCHITECTURE.md` §1): they are static files plus response
+headers. Only the optional accounts use a server function and a database (`ACCOUNTS.md`).
 The model runs on the visitor's own key, from the visitor's browser straight to the provider
-they choose, and partner networks run in the same browser. A server would add only cost and an
-attack surface.
+they choose, and partner networks run in the same browser. A server for them would add only cost
+and an attack surface.
 
 | Host                             | Evaluated                                                                                                                                                                                                                                                                                                                                                                                  | Result                                    |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
@@ -60,7 +61,8 @@ GitHub main ──push──▶ Cloudflare Pages build (npm ci; verify:runtime; 
 
 - Every push to `main` builds and publishes production. The redeploy after commit `4bd51f1`
   was live within about 30 seconds of the push.
-- No environment variables and no secrets exist on the host (`.env.example`).
+- The build needs no environment variables. For the optional accounts the host holds the Google
+  client ID, the Google client secret (encrypted) and the D1 binding (`.env.example`).
 - `public/_headers` gives the same headers as `vercel.json`. `vercel.json` stays as the
   reference that the local test servers apply, and `check:public` compares the two files for
   16 paths, so they cannot drift apart.

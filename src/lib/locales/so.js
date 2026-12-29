@@ -24,7 +24,7 @@ export default {
   "Needs re-check": "Dib u hubin ayay u baahan tahay",
   Demonstration: "Tusaale",
   "Search opportunities": "Raadi fursado",
-  "For example: computer science scholarship": "Tusaale: deeq waxbarasho computer science",
+  "For example: undergraduate scholarship": "Tusaale: deeq bachelor",
   Search: "Raadi",
   "Page not found": "Bogga lama helin",
   "The address may be mistyped, or the page may have moved.":
@@ -501,10 +501,26 @@ export default {
   "Searches the verified records only.": "Wuxuu raadiyaa xogta la hubiyay oo kaliya.",
   "Answer with sources": "Jawaab ilo leh",
   "Every fact links to its official page.": "Xaqiiq kasta waxay ku xiran tahay boggeeda rasmiga ah.",
+  "I finished secondary school in Mogadishu. Which scholarships could I apply for, and is any of them a loan?":
+    "Dugsiga sare ayaan Muqdisho ku dhammeeyay. Deeqahee ayaan codsan karaa, mid ka mid ahna ma deyn baa?",
+  "See a recorded example": "Arag tusaale la duubay",
+  "No AI key? See a recorded example": "AI key ma haysatid? Arag tusaale la duubay",
+  "A real run of both agents, word for word. This is a recording, not a live answer.":
+    "Shaqo dhab ah oo labada agent qabteen, eray eray. Waa duubis, ee ma aha jawaab toos ah.",
+  "asked the": "wuxuu weydiiyay",
+  "used the website action": "wuxuu adeegsaday action-ka website-ka",
+  "Recorded on {date} with the model {model}, in {seconds} seconds.":
+    "Waxaa la duubay {date}, model-ka {model}, {seconds} ilbiriqsi gudahood.",
+  "AI answers vary and can contain mistakes. Check the official links.":
+    "Jawaabaha AI way kala duwanaadaan, khaladna way yeelan karaan. Hubi links-ka rasmiga ah.",
+  "The question": "Su'aasha",
+  "What the agents did": "Waxa agents-ku qabteen",
+  "The answer": "Jawaabta",
+  "Free Python courses for beginners": "Koorsooyin Python ah oo bilaash ah oo loogu talagalay bilowga",
+  "No opportunity matches every word of your search. These match some of the words, so check that they fit.":
+    "Fursad la jaanqaadda dhammaan erayadii aad raadisay ma jirto. Kuwani waxay la jaanqaadayaan erayada qaarkood, markaa hubi inay kugu habboon yihiin.",
   "Fully funded master's scholarships open to Somalia":
     "Deeqo master ah oo si buuxda loo bixiyo oo u furan Soomaaliya",
-  "Free online courses in data science": "Koorsooyin online ah oo bilaash ah oo data science ah",
-  "Coding bootcamps I can join from Mogadishu": "Coding bootcamps aan Muqdisho ka geli karo",
   "Ask, compare, decide": "Weydii, isbarbardhig, go'aanso",
   assistant: "kaaliyaha",
   "Ask in your own words. Get answers you can check.": "Ku weydii erayadaada. Hel jawaabo aad hubin karto.",

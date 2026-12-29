@@ -1,0 +1,25 @@
+{
+  "recordedOn": "2026-12-29",
+  "model": "google/gemini-3.5-flash-lite",
+  "seconds": 10,
+  "question": "Dugsiga sare ayaan Muqdisho ku dhammeeyay. Deeqahee ayaan codsan karaa, mid ka mid ahna ma deyn baa?",
+  "steps": [
+    {
+      "agent": "opportunity_concierge",
+      "tool": "opportunity_researcher",
+      "args": {
+        "request": "Undergraduate scholarships and financial support opportunities for applicants from Somalia who finished high school in Mogadishu, including loans or grants"
+      }
+    },
+    {
+      "agent": "opportunity_researcher",
+      "tool": "website_filter_opportunities",
+      "args": {
+        "somalia_eligibility": "confirmed",
+        "level": "undergraduate",
+        "category": "scholarship"
+      }
+    }
+  ],
+  "answer": "Hambalyo, dugsiga sare ayaad ku dhammaysay Muqdisho! Sida laga soo xigtay diiwaannada la xaqiijiyay, kuwani waa deeqaha waxbarasho ee heerka jaamacadda (undergraduate) ee aad codsan kartid, iyadoo qaar ka mid ah ay yihiin deyn:\n\n1. **Türkiye–IsDB Joint Scholarship 2027: Bachelor's (Associate & Bachelor's)**\n   - **Xaaladda Soomaaliya:** Soomaaliya waa la magacaabay oo waa u bannaan tahay (Caddayn: *YTB - IsDB Joint Scholarship Program for Bachelor Degree for IsDB Least Developed Member Countries (LDMCs) … Somalia*).\n   - **Qiimaha iyo Shahaadada:** Waa deyn ribo la'aan ah (oo dib loo bixin doono gadaal); Shahaadada: Lama xusin.\n   - **Waqtiga Dheeraadka ah (Deadline):** Waxaa la xidhayaa Sabti, Febraayo 20, 2027 (waxaa dhiman 53 maalmood). Codsigu wuxuu furmayaa Janaayo 10, 2027 wuxuuna xirmayaa Febraayo 20, 2027.\n   - **Heerka:** Undergraduate (Associate ama Bachelor's).\n   - **[Bogga Rasmiga ah ee Türkiye–IsDB Joint Scholarship 2027](https://www.turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128)** (La xaqiijiyay: 2026-12-28).\n\n2. **IsDB ICF Undergraduate Scholarship (Bachelor and Technical Diploma) for LDMCs**\n   - **Xaaladda Soomaaliya:** Soomaaliya waa la magacaabay (Caddayn: *LIST OF ELIGIBLE LDMCs … 17. Somalia*).\n   - **Qiimaha iyo Shahaadada:** Waa deyn ribo la'aan ah (oo dib loo bixin doono gadaal); Shahaadada: Lama xusin.\n   - **Waqtiga Dheeraadka ah (Deadline):** Taariikhda xiritaanka lama sheegin. IsDB waxay ku dhawaaqday furitaanka codsiyada sannad-dugsiyeedka 2027–2028, balse boggu ma bixinayo taariikhda uu xirmayo; fadlan ka eeg boggooda codsiga.\n   - **Heerka:** Undergraduate (Bachelor iyo Technical Diploma).\n   - **[Bogga Rasmiga ah ee IsDB Scholarships](https://www.isdb.org/scholarships)** (La xaqiijiyay: 2026-12-19).\n\n3. **Türkiye Scholarships (Türkiye Burslari)**\n   - **Xaaladda Soomaaliya:** Waxaa loo furan yahay dhammaan dalalka (Caddayn: *Citizens of all countries*).\n   - **Qiimaha iyo Shahaadada:** Waa deeq si buuxda loo maalgeliyay (fully funded); Shahaadada: Lama xusin.\n   - **Waqtiga Dheeraadka ah (Deadline):** Xilliga xiga ee codsiga lama shaacin. Bogga rasmiga ah wuxuu tilmaamayaa in muddada codsigu tahay Janaayo 10 ilaa Febraayo 20 sannad kasta. Wareeggii 2026 waa dhammaaday, taariikhaha guud ee 2027-se lama soo saarin weli (in kastoo barnaamijka wadajirka ah ee IsDB uu leeyahay Janaayo 10 ilaa Febraayo 20, 2027).\n   - **Heerka:** Undergraduate, Master's, Doctoral.\n   - **[Bogga Rasmiga ah ee Türkiye Scholarships](https://www.turkiyeburslari.gov.tr/)** (La xaqiijiyay: 2026-12-27).\n\nHaa, barnaamijyada ay iska kaashadaan **Türkiye iyo IsDB** iyo sidoo kale barnaamijka **IsDB ICF Undergraduate Scholarship** waxay bixiyaan **deyn ribo la'aan ah** oo dib loo celiyo mustaqbalka.\n\nHaddii aad rabto inaan mid ka mid ah keydiyo ama aad su'aalo kale qabtid, I ogeysii!"
+}

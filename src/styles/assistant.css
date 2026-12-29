@@ -333,3 +333,60 @@ body .ns-modal-close {
 #agent-app .ns-inputbar button.ns-send-steering:hover {
   background-color: var(--color-slate);
 }
+
+/* The recorded example: a labelled, real run for visitors without a key. */
+.recorded {
+  scroll-margin-top: 6rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.recorded > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+.recorded > summary::-webkit-details-marker {
+  display: none;
+}
+.recorded-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 1.25rem 1.5rem;
+}
+.recorded-label {
+  border-left: 3px solid var(--color-action);
+  padding-left: 0.75rem;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+.recorded-question {
+  color: var(--color-ink-strong);
+  font-weight: 600;
+}
+.recorded-steps {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+  font-size: 0.875rem;
+}
+.recorded-answer {
+  display: grid;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.recorded-answer :is(ul, ol) {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+/* The chat's renderer brings a blue made for light pages. */
+.recorded .recorded-answer a {
+  color: var(--color-ink-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

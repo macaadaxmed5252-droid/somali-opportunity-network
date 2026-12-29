@@ -4,7 +4,8 @@ Which version of the Worldwide Agentic Web MVP specification this project implem
 evidence for it. Every fact below was read from the official repository's git history
 (`https://github.com/cognizant-ai-labs/agentic-web`, local clone `../agentic-web-reference/`,
 checked out at `c664b0f2a7b8bb9a7d2a82468dfe474c4725001a`, 2026-12-12; the runtime was re-pinned to
-tag `0.2.3`, `0cd82ff`, on 2026-12-19, and the spec file is unchanged between the two).
+tag `0.2.3`, `0cd82ff`, on 2026-12-19 and to `4caf5d0` on 2026-12-29 for the new Otari sign-in
+address; the spec file is unchanged between the three).
 
 ## Decision
 
@@ -74,13 +75,13 @@ tooling**. They kept changing after 11 November:
 We use the **current** runtime, because it carries fixes (Trusted Types, partner limits,
 `sly_data` rules). We pin it to one commit:
 
-| Item                             | Value                                                                                              |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Source                           | `skills/agentify-website/runtime`                                                                  |
-| Pinned commit                    | `0cd82ff6903be79df42efb6abe1b42741f71594b` (tag `0.2.3`, 2026-12-17; before 2026-12-19: `c664b0f`) |
-| Last commit touching the runtime | `f4d6edb2d7228458b9423c65198fa4414b5c3af4` (2026-12-16)                                            |
-| Upstream of the runtime          | nsdeploy commit `53a787c` (per `runtime/README.md`)                                                |
-| Integrity record                 | `runtime.lock.json` (39 files, tree SHA-256 `ab7f06e9…6c6f`)                                       |
+| Item                             | Value                                                                                                                                           |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source                           | `skills/agentify-website/runtime`                                                                                                               |
+| Pinned commit                    | `4caf5d049adbaf48714f068f333d973e6ef3db79` (upstream main, 2026-12-28; before 2026-12-29: tag `0.2.3`, `0cd82ff`; before 2026-12-19: `c664b0f`) |
+| Last commit touching the runtime | `f4d6edb2d7228458b9423c65198fa4414b5c3af4` (2026-12-16)                                                                                         |
+| Upstream of the runtime          | nsdeploy commit `53a787c` (per `runtime/README.md`)                                                                                             |
+| Integrity record                 | `runtime.lock.json` (39 files, tree SHA-256 `f342f759…942c`)                                                                                    |
 
 **Rule for this project:** we follow Profile 0.2 requirements. A runtime feature that goes beyond
 Profile 0.2 may be used only if it does not replace a Profile 0.2 requirement. Each use is
@@ -88,7 +89,6 @@ recorded in `docs/ARCHITECTURE.md`.
 
 ## Open items
 
-- [ ] **Unverified:** that the submission period started on 11 November 2026. The Devpost rules
-      page (`https://cognizant-agenticweb.devpost.com/rules`) returned HTTP 403 to automated
-      fetches. Needed: the rules text, or a screenshot of the submission-period dates.
+- [x] The submission period started on 11 November 2026, 8:00 pm Pacific, and ends on 11 January
+      2027, 8:00 am Pacific (the official rules, read by the owner on 28 December 2026).
 - [ ] Re-check this file if the repository publishes a new spec profile before the deadline.

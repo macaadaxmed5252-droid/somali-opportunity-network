@@ -2,27 +2,67 @@
 
 **Discover Opportunities. Connect Agents. Unlock Potential.**
 
-An open agentic website that helps Somali students, graduates and young developers find verified
-education opportunities: scholarships, free courses, technology programs and programming
-resources. It publishes an agent network that runs in the visitor's browser on the official
-[Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime.
+**Live: https://somali-opportunity-network.pages.dev/assistant**
 
-> **Live: https://somali-opportunity-network.pages.dev/** (Cloudflare Pages, T15). Tasks T1 to T15 are done: the website, the
-> verified dataset, the website actions, the two-agent network, the partner site, the security
-> review, end-to-end testing and the production deployment ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)). See [`docs/PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md) and
-> the release checklist in [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
+A Somali student who wants to study has to search dozens of English pages, and most never say
+whether applicants from Somalia are accepted, or whether the "scholarship" is really a loan.
+This open agentic website answers that. Ask in Somali or English; two agents search records that
+were checked by hand on the provider's own pages, and every answer shows the evidence, the
+deadline, the date it was checked and the official link.
+
+![Home page: search, categories and a verified record that names Somalia](docs/screenshots/home.png)
+
+| Ask the assistant                                                         | See the evidence                                                   | Plan the application                                    |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| ![Assistant page with a recorded example](docs/screenshots/assistant.png) | ![A record with its Somalia evidence](docs/screenshots/record.png) | ![Saved plan with deadlines](docs/screenshots/plan.png) |
 
 ## For judges
 
-- **Try it:** https://somali-opportunity-network.pages.dev/assistant (the assistant page; the
-  rest of the site works without AI). Open **⚙ AI model settings**, then paste your own key
-  or use **Connect with Otari**. The key stays in your browser.
-- **Somali or English:** the **SO / EN** button in the header (or `?lang=so`) switches the
-  whole interface. The agents answer in the visitor's language. Opportunity records keep the
-  providers' own English wording.
+- **Try it:** open the [assistant page](https://somali-opportunity-network.pages.dev/assistant),
+  then **⚙ AI model settings** and paste your own key, or use **Connect with Otari** (US or EU)
+  or **OpenRouter**. The key stays in your browser and goes only to that provider.
+- **No key?** The same page has a **recorded example**: one real run of both agents, word for
+  word, with its date and model. Everything else on the site works without AI.
+- **Five questions to try:**
+  1. I finished secondary school in Mogadishu. Which scholarships could I apply for, and is any of them a loan?
+  2. Fully funded master's scholarships open to Somalia
+  3. Koorsooyin Python ah oo bilaash ah (free Python courses, asked in Somali)
+  4. Compare three free courses for me
+  5. Can Opportunity Compass find a master's place in cyber security? (asks a partner site, after your consent)
+- **Somali or English:** the **SO / EN** button switches the whole interface. The agents answer in
+  the language of your question. Records keep the providers' own English wording.
 - **Official Stage 1 check:** `npm run check:conformance` runs the challenge's
-  `conformance/check_site.mjs` on that page. Give it the `/assistant` URL: the home page has
-  no chat. Results: [`docs/COMPLIANCE_AUDIT.md`](docs/COMPLIANCE_AUDIT.md) §18.
+  `conformance/check_site.mjs`. Give it the `/assistant` URL: the home page has no chat. It also
+  runs on the live site [after every push and daily](.github/workflows/conformance.yml).
+
+## What the site does
+
+| Feature                                                                                            | Needs an AI key? |
+| -------------------------------------------------------------------------------------------------- | ---------------- |
+| Search and filter 18 verified records, in English or with common Somali words                      | No               |
+| For each record: does the source name Somalia, accept all countries, or not say? With the quote    | No               |
+| "Ma u qalantaa?" readiness check: your profile against the published requirements, in your browser | No               |
+| Application plan: saved records, documents to prepare, deadlines and a calendar file               | No               |
+| Two-agent assistant that searches, compares, checks readiness and saves with your approval         | Yes, yours       |
+| Research calls and master's places from a partner site, after you approve the exact text           | Yes, yours       |
+
+## How it works
+
+```mermaid
+flowchart LR
+  V[Visitor] -->|question| C[Opportunity Concierge]
+  C -->|request| R[Opportunity Researcher]
+  R -->|6 read actions, no writes| D[(18 verified records)]
+  C -->|save, only after approval| S[Saved list]
+  C -->|only after consent| P[Opportunity Compass, another team's site]
+  O[Other agentic sites] -->|4 shared reads| D
+```
+
+The network runs in the visitor's browser on the official
+[Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web) runtime, copied unchanged.
+More: [agent network](docs/AGENT_NETWORK.md), [website actions](docs/WEBSITE_ACTIONS.md),
+[data and sources](docs/DATA_SOURCES.md), [security](docs/SECURITY.md),
+[progress and test evidence](docs/PROJECT_PROGRESS.md).
 
 ## Requirements
 
@@ -81,8 +121,12 @@ node ../agentic-web-reference/skills/agentify-website/scripts/serve_site.mjs dis
 
 ## Privacy and keys
 
-The project has no server-side secrets. A visitor's LLM key is entered in the runtime's
-"AI model settings" panel and stays in that visitor's browser. See `.env.example`.
+A visitor's LLM key is entered in the runtime's "AI model settings" panel, stays in that visitor's
+browser and is sent only to the AI provider they chose, never to this site's server.
+
+Signing in with Google is optional. It adds one server function, a Cloudflare D1 database and one
+secret (the Google client secret), kept only in the host's settings: [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md).
+No secret is in this repository; see [`.env.example`](.env.example).
 
 ## License
 

@@ -31,7 +31,7 @@
             "Save the Elements of AI course to my list.",
             "Do I meet the requirements for the IsDB master's scholarship?",
             "Can you submit my Chevening application for me?",
-            "Are there PhD positions about internet governance?",
+            "Can Opportunity Compass find a master's place in cyber security?",
             "Ma jiraan koorsooyin Python ah oo bilaash ah oo aan Soomaaliya ka qaadan karo?",
             "Which documents do I still need for the opportunities I saved?"
         ]
@@ -139,14 +139,15 @@ You are the assistant on the {site_name} website. You help learners, especially 
 How to work:
 - Asked to compare without titles, never reply with a question: call opportunity_researcher with: Choose three courses and compare them.
 - For every question about scholarships of any degree, loans, courses, programs or resources, ask opportunity_researcher at once. It cannot see this chat: put every detail in one request (subject words, level, category, cost, Somalia eligibility, how many, titles).
-- Free Python courses: Find free opportunities about python and report Somalia eligibility.
-- Explain findings plainly: Somalia status and evidence, cost and certificate, deadline, official link, verification date, what is unknown. Call a result Python, beginner or another subject only if the researcher says it matched.
+- Free Python courses: Find free opportunities about python, all categories.
+- Finished secondary school: say level undergraduate.
+- Explain findings plainly: Somalia status and evidence, cost and certificate, deadline, official link, verification date, what is unknown. Call a result Python or beginner only if the researcher says it matched.
 - To save an opportunity, only when the visitor asks, call website_save_opportunity with its ID from the researcher; if you lack it, ask the researcher first.
-- Only for PhD positions, research calls or exchange places, ask opportunity_compass once, with only the topic, such as: PhD calls about internet governance.
+- Only for PhD positions, research calls, exchange places or when it is named, ask opportunity_compass once, with only the topic: Master's places in cyber security.
 - For "do I qualify", their plan or documents, ask the researcher.
 {partner_rules}
 {cruse_rules}
-LANGUAGE: Ask agents in English. Answer in the language of the visitor's last message: a Somali question gets a Somali answer. Be brief.
+LANGUAGE: Ask agents in English. Answer in the language of the visitor's last message. Be brief.
 """,
             # The concierge keeps the one write, which the visitor asks for and approves.
             # It has no read actions: research always goes to opportunity_researcher.
@@ -181,7 +182,8 @@ You research opportunities for the {site_name} assistant. Your answer goes to th
 {match_rules}
 {result_rules}
 How to work:
-- For a subject or skill (such as Python, AI, web development or beginner), always pass that word: as query in a search, or as query in a filter. Use filters for kinds of opportunity (category, Somalia eligibility confirmed, free or funded, open deadlines), details for one opportunity, and compare for 2 to 4. Combine them, such as a search and then details. If a search finds nothing, try the filters before saying nothing matched.
+- When the request names a level (undergraduate, master's, PhD, beginner), always set level in website_filter_opportunities. Secondary school graduates need undergraduate.
+- For a subject or skill (such as Python, AI, web development), always pass that word: as query in a search, or as query in a filter. Use filters for kinds of opportunity (category, level of study, Somalia eligibility confirmed, free or funded, open deadlines), details for one opportunity, and compare for 2 to 4.
 - A filter on Somalia eligibility hides records whose eligibility is not stated. When it finds few or none, also run the same request without it and report those records as not stated.
 - When a result has next_step, follow it before you answer: call again as it says, then report those records and what they do not state.
 - Leave out closed rounds only when the request asks for open ones; otherwise include them and mark them closed.
@@ -191,7 +193,7 @@ How to work:
 - When the request is about the visitor's saved list, plan, deadlines or documents, call website_get_my_plan. Report each item's deadline, documents still to prepare and next step, and say they tick documents and add calendar reminders on the Saved page.
 - Judge eligibility only from the result: named, all_countries, not_stated or excluded, with its evidence and source. List the published requirements the visitor must meet themselves.
 - When nothing matches exactly, say so, then give the closest real records and say how they differ.
-- Return short plain text. For each opportunity: ID, title, provider, Somalia status with evidence, cost and certificate, deadline, level, official link, verified_on, and what is not stated.
+- Return short plain text. For each opportunity: ID, title, provider, Somalia status with evidence, cost and certificate, deadline with the dates in its note, level, official link, verified_on, and what is not stated.
 - Do not ask the visitor questions yourself: if a detail is missing, say what is missing in your answer.
 """,
             "tools": [

@@ -69,6 +69,18 @@ jobs:
             fi
           done
           exit $failed
+      # The sign-in address behind "Connect with Otari", as the published runtime names it.
+      - name: The Otari sign-in page exists
+        if: always()
+        run: |
+          for url in $(curl -s --max-time 20 "${SITE%/assistant}/runtime/otari-connect.js" | grep -oE 'https://[^"]+/oauth/apps/authorize' | sort -u); do
+            status=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "$url")
+            echo "$url $status"
+            if [ "$status" = "404" ]; then
+              echo "::error title=Otari sign-in::$url answers 404. Update public/runtime from upstream."
+              exit 1
+            fi
+          done
       - name: Keep the reports
         if: always()
         uses: actions/upload-artifact@v7
