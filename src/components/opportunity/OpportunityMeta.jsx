@@ -7,6 +7,7 @@ import { useT } from "../../lib/i18n.js";
 const GRADE_STYLE = {
   explicit: { tone: "success", icon: CircleCheck },
   all_countries: { tone: "success", icon: Globe2 },
+  country_group: { tone: "success", icon: Globe2 },
   not_stated: { tone: "neutral", icon: CircleHelp },
   excluded: { tone: "danger", icon: CircleX },
 };

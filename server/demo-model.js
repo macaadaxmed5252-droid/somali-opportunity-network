@@ -107,6 +107,7 @@ const says = {
   plan: has(
     /\b(my (application )?(plan|list|saved|documents?|deadlines?)|i saved|documents? (do|should|must) i|qorshah?ayga|aan keydiyay|dukumenti\w*|dukuminti\w*)\b/,
   ),
+  prepare: has(/\b(prepare|get ready|documents?|diyaar\w*|dukumenti\w*|dukuminti\w*)\b/),
   readiness: has(
     /\b(do i (meet|qualify)|am i (eligible|qualified)|can i qualify|ma u qalm\w*|ma u qalantaa|u qalmaa|shuruud\w*)\b/,
   ),
@@ -180,6 +181,7 @@ export function understand(message) {
     cost: says.free(text) && !says.loan(text) ? "no_cost" : "",
     somalia: says.somalia(text),
     open: says.open(text),
+    prepare: says.prepare(text),
   };
   if (category === "course" && TECH.has(subject)) want.category = "";
   const about = Boolean(category || subject || level || ids.length || says.study(text));
@@ -256,6 +258,7 @@ const SAY = {
     counts: (met, not, unknown) => `${met} met, ${not} not met, ${unknown} unknown`,
     no_plan: "You have not saved anything yet. Find an opportunity first, then ask me to save it.",
     plan: "Your saved opportunities:",
+    prepare: "Prepare",
     documents: "Documents still to prepare",
     no_documents: "no document list is recorded here; see the official page",
     compare: "Here they are side by side:",
@@ -300,6 +303,7 @@ const SAY = {
     counts: (met, not, unknown) => `${met} waad buuxisay, ${not} ma buuxin, ${unknown} lama garanayo`,
     no_plan: "Weli waxba ma keydin. Marka hore fursad raadi, kadib ii sheeg inaan keydiyo.",
     plan: "Fursadaha aad keydisay:",
+    prepare: "Diyaarso",
     documents: "Dukumentiyada weli la diyaarinayo",
     no_documents: "liis dukumenti ah halkan kuma qorna; eeg bogga rasmiga ah",
     compare: "Waa kuwan oo la isbarbar dhigay:",
@@ -310,6 +314,7 @@ const SAY = {
 const SOMALI_VALUES = {
   named: "Soomaaliya waa la magacaabay",
   all_countries: "waxay u furan tahay dhammaan dalalka",
+  group_includes_somalia: "waxay u furan tahay koox waddamo ah oo Soomaaliya ku jirto",
   not_stated: "bixiyuhu ma sheegin",
   excluded: "Soomaaliya kuma jirto",
   Free: "Bilaash",
@@ -332,6 +337,7 @@ const SOMALI_VALUES = {
 const ENGLISH_VALUES = {
   named: "Somalia is named",
   all_countries: "open to all countries",
+  group_includes_somalia: "open to a group of countries that includes Somalia",
   not_stated: "the provider does not say",
   excluded: "Somalia is excluded",
 };
@@ -404,6 +410,7 @@ function toRequest(want) {
     Cost: want.cost && "free or funded",
     Somalia: want.somalia && "confirmed eligibility",
     Open: want.open && "only open rounds",
+    Prepare: want.prepare && "list the documents",
   };
   return Object.entries(fields)
     .filter(([, value]) => value)
@@ -428,6 +435,7 @@ function parseRequest(text) {
     cost: fields.Cost ? "no_cost" : "",
     somalia: Boolean(fields.Somalia),
     open: Boolean(fields.Open),
+    prepare: Boolean(fields.Prepare),
   };
 }
 
@@ -441,7 +449,7 @@ function filterArgs(want, { wide = false } = {}) {
     somalia_eligibility: want.somalia && want.category === "scholarship" ? "confirmed" : "",
   };
   const used = Object.fromEntries(Object.entries(args).filter(([, value]) => value));
-  return { ...used, ...(want.open && { open_only: true }) };
+  return { ...used, ...(want.open && { open_only: true }), limit: 25 };
 }
 
 const recordLines = (r) => ({
@@ -455,6 +463,7 @@ const recordLines = (r) => ({
   note: r.deadline?.note ?? r.deadline_note,
   level: r.level?.join(", "),
   checked: r.verified_on,
+  documents: r.documents?.join(", "),
   link: r.official_url,
 });
 
@@ -543,6 +552,19 @@ function researcherStep(messages) {
   }
 
   // find
+  // Asked what to prepare: read the documents of the first records too, from their details.
+  const list = results[0];
+  if (want.prepare && list?.count) {
+    const first = list.results.slice(0, 3);
+    if (done.length === 1)
+      return { calls: first.map(({ id }) => ({ name: "website_get_opportunity_details", args: { id } })) };
+    const details = results.slice(1).map((r) => r?.opportunity);
+    const withDocuments = list.results.map((r) => ({
+      ...r,
+      documents: details.find((d) => d?.id === r.id)?.documents,
+    }));
+    return say(report("found", withDocuments.map(recordLines)));
+  }
   if (!last) return call("website_filter_opportunities", filterArgs(want));
   if (last.count) {
     const parts = [report(done.length === 1 ? "found" : "related", last.results.map(recordLines))];
@@ -570,6 +592,7 @@ function card(record, language) {
     line(words.certificate, known(record.certificate)),
     line(words.deadline, record.deadline && `${put(record.deadline, language)}.${note}`),
     line(words.level, known(record.level)),
+    line(words.prepare, record.documents),
     line(words.link, record.link && `[${record.title}](${record.link}) (${words.checked} ${record.checked})`),
   ]
     .filter(Boolean)

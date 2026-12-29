@@ -47,7 +47,7 @@ test("category, eligibility and cost filters", () => {
   ]);
   assert.ok(
     run({ eligibility: "confirmed" }).every((r) =>
-      ["explicit", "all_countries"].includes(r.somaliaEligibility.grade),
+      ["explicit", "all_countries", "country_group"].includes(r.somaliaEligibility.grade),
     ),
   );
   assert.deepEqual(ids(run({ eligibility: "not_stated" })), ["demo-python-beginners"]);

@@ -30,6 +30,10 @@ const CATEGORY_LABELS = {
 const SOMALIA = {
   explicit: ["named", "The official source names Somalia as eligible."],
   all_countries: ["all_countries", "The official source says applicants from any country may apply."],
+  country_group: [
+    "group_includes_somalia",
+    "The official source accepts a group of countries that includes Somalia, without naming Somalia.",
+  ],
   not_stated: ["not_stated", "The official source does not say whether applicants from Somalia can apply."],
   excluded: ["excluded", "The official source excludes applicants from Somalia."],
 };
@@ -149,12 +153,17 @@ function detailsOf(record, today) {
     mode: record.mode ?? "Not stated",
     duration: record.duration ?? "Not stated",
     language: record.language.length ? record.language.join(", ") : "Not stated",
+    documents: record.documents?.map((d) => d.name) ?? null,
     notes: record.notes,
     tags: record.tags,
     sources: record.sources.map((s) => s.url),
     verification: `Checked against the official source on ${record.verifiedOn}. Details can change: confirm on the provider's site before applying.`,
   });
 }
+
+// A model that read only the list said "requirements not stated" although the record has them.
+const NOT_IN_LIST =
+  "Requirements, documents to prepare and test scores are not in this list, but the records have them. Asked what is needed or what to prepare, call get_opportunity_details for the best three. Never say they are not stated from this list.";
 
 const today = () => store.getState().today;
 // The store refuses by returning {ok: false, reason, field}; keep exactly that shape.
@@ -234,6 +243,7 @@ export async function searchOpportunities({ query, category = "", limit = DEFAUL
     count: result.items.length,
     shown: Math.min(result.items.length, limit),
     total_records: result.total,
+    ...(result.items.length && { not_in_this_list: NOT_IN_LIST }),
     results: result.items.slice(0, limit).map((r) => summaryOf(r, day.date)),
   });
 }
@@ -286,7 +296,12 @@ export async function filterOpportunities({
       sort,
     }),
     ...(result.items.length
-      ? loans && { loans_left_out: loans }
+      ? {
+          ...(loans && { loans_left_out: loans }),
+          ...(result.items.length > limit && {
+            next_step: `Only ${limit} of ${result.items.length} are listed. Tell the visitor how many there are, and offer to narrow by level, category or cost.`,
+          }),
+        }
       : {
           next_step: nextStep(
             {
@@ -311,6 +326,7 @@ export async function filterOpportunities({
     count: result.items.length,
     shown: Math.min(result.items.length, limit),
     total_records: result.total,
+    ...(result.items.length && { not_in_this_list: NOT_IN_LIST }),
     results: result.items.slice(0, limit).map((r) => summaryOf(r, day.date)),
   };
 }
@@ -622,7 +638,10 @@ const DEADLINE = obj(
 );
 const SOMALIA_OUT = obj(
   {
-    status: { type: "string", enum: ["named", "all_countries", "not_stated", "excluded"] },
+    status: {
+      type: "string",
+      enum: ["named", "all_countries", "group_includes_somalia", "not_stated", "excluded"],
+    },
     meaning: str,
     evidence: str,
     evidence_source: str,
@@ -664,6 +683,7 @@ const DETAILS = obj(
     mode: str,
     duration: str,
     language: str,
+    documents: strs,
     notes: str,
     tags: strs,
     sources: strs,
@@ -703,6 +723,7 @@ const OUTPUT = {
     count,
     shown: count,
     total_records: count,
+    not_in_this_list: str,
     results: RESULTS,
   }),
   filter_opportunities: RESULT({
@@ -740,6 +761,7 @@ const OUTPUT = {
     count,
     shown: count,
     total_records: count,
+    not_in_this_list: str,
     results: RESULTS,
   }),
   get_opportunity_details: RESULT({ today: TODAY, opportunity: DETAILS }),
@@ -900,7 +922,7 @@ export function actionDefinitions(ids) {
     {
       name: "filter_opportunities",
       description:
-        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names Somalia or accepts all countries), cost (no_cost = free or funded), level of study and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Pass the subject words in query: without them the list is not about Python or any other subject. With no filters it lists everything.",
+        "List the site's verified opportunities that match structured filters: category, Somalia eligibility (confirmed = the official source names or includes Somalia), cost (no_cost = free or funded), level of study and open_only (leaves out closed rounds and passed deadlines). Sorted by deadline unless `sort` says otherwise. Changes nothing. Pass the subject words in query: without them the list is not about Python or any other subject.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -917,7 +939,7 @@ export function actionDefinitions(ids) {
             type: "string",
             enum: ["confirmed", "not_stated"],
             description:
-              "Optional. confirmed: Somalia named or all countries accepted. not_stated: the source does not say.",
+              "Optional. confirmed: Somalia named or included. not_stated: the source does not say.",
           },
           cost: {
             type: "string",
@@ -932,7 +954,7 @@ export function actionDefinitions(ids) {
           },
           open_only: {
             type: "boolean",
-            description: "Optional. true leaves out closed rounds and passed deadlines.",
+            description: "true leaves out closed rounds and passed deadlines.",
           },
           sort: {
             type: "string",
@@ -949,7 +971,7 @@ export function actionDefinitions(ids) {
     {
       name: "get_opportunity_details",
       description:
-        "Get everything the site knows about one opportunity: description, eligibility, Somalia evidence with its source, cost and certificate, deadline with days left, level, format, duration, notes, official link, sources and verification date. Changes nothing. Call it before answering detailed questions about one opportunity, with an id from a search or filter result.",
+        "Get everything the site knows about one opportunity: requirements, documents to prepare, Somalia evidence, source, cost and certificate, deadline with days left, level, format, duration, notes, official link, sources and verification date. Changes nothing. Call it before answering detailed questions about one opportunity, with an id from a search or filter result.",
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["id"], properties: { id: ID } },
       outputSchema: OUTPUT.get_opportunity_details,

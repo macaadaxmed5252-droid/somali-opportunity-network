@@ -59,7 +59,11 @@ const mentions = (r, word) => J([r.title, r.provider, r.summary, r.tags]).toLowe
 const PYTHON = DATA.filter((r) => mentions(r, "python") && noCost(r));
 const SCHOLARSHIPS = DATA.filter((r) => r.category === "scholarship" && eligible(r));
 const STATUS = (r) =>
-  !eligible(r) ? "not_stated" : r.country_restrictions.scope === "all_countries" ? "all_countries" : "named";
+  !eligible(r)
+    ? "not_stated"
+    : ({ all_countries: "all_countries", country_group: "group_includes_somalia" }[
+        r.country_restrictions.scope
+      ] ?? "named");
 const KNOWN_URLS = new Set(
   [
     ...DATA.flatMap((r) => [
@@ -288,11 +292,16 @@ try {
     J(compared),
   );
   check("their facts agree with the data", factsProblem(cmp) === "", factsProblem(cmp));
-  const certificates = new Set(compared.map((id) => byId[id]?.cost.certificate));
   const differ = cmp.answer.match(/Differ in:[^\n]*/)?.[0] ?? "";
   check(
-    "it names what differs (certificate), and not what is the same (cost)",
-    certificates.size > 1 && /\bcertificate\b/.test(differ) && !/\bcost\b/.test(differ),
+    "it names what differs, and not what is the same",
+    ["certificate", "cost"].every(
+      (field) =>
+        new RegExp(`\\b${field}\\b`).test(differ) ===
+        new Set(compared.map((id) => (field === "cost" ? byId[id]?.cost.type : byId[id]?.cost.certificate)))
+          .size >
+          1,
+    ) && /deadline|level/.test(differ),
     differ,
   );
 

@@ -10,7 +10,7 @@ import { CATEGORIES, COST_TYPES, DEADLINE_KINDS } from "./opportunity-schema.js"
 // The data vocabulary comes from the schema, so search and validation never disagree.
 export { CATEGORIES, COST_TYPES };
 export const DEADLINE_TYPES = DEADLINE_KINDS;
-export const ELIGIBILITY_GRADES = ["explicit", "all_countries", "not_stated", "excluded"];
+export const ELIGIBILITY_GRADES = ["explicit", "all_countries", "country_group", "not_stated", "excluded"];
 export const RECORD_STATUSES = ["demo", "verified"];
 export const SORTS = ["relevance", "deadline", "verified", "title"];
 export const ELIGIBILITY_FILTERS = ["confirmed", "not_stated"];
@@ -208,7 +208,7 @@ export function closestOpportunities(records, filters, today) {
     .map(({ record }) => record);
 }
 
-const CONFIRMED = new Set(["explicit", "all_countries"]);
+const CONFIRMED = new Set(["explicit", "all_countries", "country_group"]);
 const NO_COST = new Set(["free", "funded", "free_with_paid_certificate"]);
 
 export function matchesFilters(record, f) {
@@ -240,7 +240,9 @@ export function queryOpportunities(records, filters, today) {
     .filter(({ record }) => filters.deadline !== "open" || !isClosed(record, today));
   const byTitle = (a, b) => a.record.title.localeCompare(b.record.title, "en");
   const compare = {
-    relevance: (a, b) => b.score - a.score || a.index - b.index,
+    // Equal matches keep the file's order, except that a closed round never leads the list.
+    relevance: (a, b) =>
+      b.score - a.score || isClosed(a.record, today) - isClosed(b.record, today) || a.index - b.index,
     title: byTitle,
     verified: (a, b) => b.record.verifiedOn.localeCompare(a.record.verifiedOn) || byTitle(a, b),
     // Open fixed deadlines first (soonest first), then no deadline / rolling, then varies or

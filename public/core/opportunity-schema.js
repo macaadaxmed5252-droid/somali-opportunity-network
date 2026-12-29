@@ -30,7 +30,7 @@ export const MODES = {
   hybrid: "Online and in person",
 };
 // Who may apply, by country, as the official source states it.
-export const COUNTRY_SCOPES = ["all_countries", "listed_countries", "not_stated"];
+export const COUNTRY_SCOPES = ["all_countries", "listed_countries", "country_group", "not_stated"];
 // What the source says about applicants from Somalia specifically.
 export const SOMALIA_STATUSES = ["eligible", "not_eligible", "unknown"];
 export const COST_TYPES = [
@@ -390,7 +390,11 @@ export function validateDataset(data, { today, publish = false } = {}) {
   return { ok: errors.length === 0, errors, count: data.records.length };
 }
 
-const GRADE = { all_countries: "all_countries", listed_countries: "explicit" };
+const GRADE = {
+  all_countries: "all_countries",
+  listed_countries: "explicit",
+  country_group: "country_group",
+};
 
 /**
  * Turns a valid data-file record into the record the page and the assistant read (the

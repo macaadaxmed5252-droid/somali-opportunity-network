@@ -242,25 +242,33 @@ test("scholarships for Somali applicants: filtered by evidence, with the evidenc
     "Which scholarships can Somali applicants apply for?",
     "List scholarships whose official source names Somalia or accepts all countries, with the evidence. Include whether each is open now.",
     [
-      ["website_filter_opportunities", { category: "scholarship", somalia_eligibility: "confirmed" }],
+      [
+        "website_filter_opportunities",
+        { category: "scholarship", somalia_eligibility: "confirmed", limit: 25 },
+      ],
       ["website_get_opportunity_details", { id: "chevening-scholarships" }],
     ],
   );
   assert.deepEqual(agentsStarted(run.ctx), [CONCIERGE, RESEARCHER]);
   const [list, chevening] = run.results;
   assert.deepEqual(list.result.results.map((r) => r.id).sort(), [
+    "aims-ai-masters",
+    "brunei-bdgs",
     "chevening-scholarships",
     "daad-epos-development-postgraduate",
     "erasmus-mundus-joint-masters",
     "isdb-icf-undergraduate-ldmc",
     "isdb-merit-phd-msp",
     "isdb-msc-ldmc",
+    "joint-japan-world-bank",
+    "romania-mfa",
     "turkiye-isdb-joint-2027-graduate",
     "turkiye-isdb-joint-2027-undergraduate",
     "turkiye-scholarships",
+    "udst-amiri",
   ]);
   for (const r of list.result.results) {
-    assert.ok(["named", "all_countries"].includes(r.somalia_eligibility.status));
+    assert.ok(["named", "all_countries", "group_includes_somalia"].includes(r.somalia_eligibility.status));
     assert.ok(r.somalia_eligibility.evidence && r.somalia_eligibility.evidence_source.startsWith("https://"));
   }
   assert.equal(chevening.result.opportunity.deadline.status, "closed");
@@ -269,8 +277,8 @@ test("scholarships for Somali applicants: filtered by evidence, with the evidenc
 
 test("compare three courses: the researcher lists the courses, then compares those three", async () => {
   const allCourses = LIVE.records.filter((r) => r.category === "course").map((r) => r.id);
-  assert.equal(allCourses.length, 4);
-  const courses = allCourses.filter((id) => id !== "harvard-cs50p");
+  assert.equal(allCourses.length, 6);
+  const courses = ["harvard-cs50x", "elements-of-ai-introduction", "mit-opencourseware"];
   const run = await delegate(
     "Compare three free online courses for me.",
     "Compare three free online courses.",
@@ -327,6 +335,7 @@ test("filter takes subject words: a free Python filter returns only Python recor
     "freecodecamp",
     "harvard-cs50p",
     "harvard-cs50x",
+    "hugging-face-ai-agents",
   ]);
   assert.equal(none.result.count, 0);
 });

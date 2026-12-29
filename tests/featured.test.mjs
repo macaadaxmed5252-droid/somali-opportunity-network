@@ -18,10 +18,10 @@ test("the home page never leads with a closed round", () => {
   }
 });
 
-test("a dated round open to Somalia comes first, a grant before a loan", () => {
+test("a dated round open to Somalia comes first, the soonest first, a grant before a loan", () => {
   assert.deepEqual(
     featuredCards(live, "2026-12-28").map((r) => r.id),
-    ["turkiye-isdb-joint-2027-graduate", "turkiye-isdb-joint-2027-undergraduate", "harvard-cs50x"],
+    ["brunei-bdgs", "turkiye-isdb-joint-2027-graduate", "harvard-cs50x"],
   );
   assert.equal(byFeatured(live, "2026-12-28").length, live.length);
 });

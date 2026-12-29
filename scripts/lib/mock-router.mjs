@@ -198,6 +198,7 @@ function journey(body, tools) {
       return toolCall("website_filter_opportunities", {
         category: "scholarship",
         somalia_eligibility: "confirmed",
+        limit: 25,
       });
     return list("Scholarships:");
   }

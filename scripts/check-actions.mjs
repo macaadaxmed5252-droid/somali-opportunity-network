@@ -143,20 +143,26 @@ check(
 const filter = await tool("website_filter_opportunities", {
   somalia_eligibility: "confirmed",
   open_only: true,
+  limit: 25,
 });
 check(
   "website_filter_opportunities: confirmed for Somalia and open",
   filter.status === "succeeded" &&
     J(filter.result.results.map((r) => r.id).sort()) ===
       J([
+        "aims-ai-masters",
+        "brunei-bdgs",
         "daad-epos-development-postgraduate",
         "erasmus-mundus-joint-masters",
         "isdb-icf-undergraduate-ldmc",
         "isdb-merit-phd-msp",
         "isdb-msc-ldmc",
+        "joint-japan-world-bank",
+        "romania-mfa",
         "turkiye-isdb-joint-2027-graduate",
         "turkiye-isdb-joint-2027-undergraduate",
         "turkiye-scholarships",
+        "udst-amiri",
       ]),
   J(filter.result?.results?.map((r) => r.id)),
 );

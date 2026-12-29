@@ -25,7 +25,7 @@ import { useT } from "../../lib/i18n.js";
  * aria-hidden, and nothing inside is focusable. Motion is slow and stops for reduced motion.
  */
 
-const CONFIRMED = new Set(["explicit", "all_countries"]);
+const CONFIRMED = new Set(["explicit", "all_countries", "country_group"]);
 
 function useRecords() {
   const { status, snapshot } = useOpportunityStore();

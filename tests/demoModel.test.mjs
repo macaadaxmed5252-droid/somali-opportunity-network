@@ -78,9 +78,12 @@ test("a secondary-school leaver gets undergraduate records, with the loans named
     const { answer, tools } = await ask(question);
     assert.deepEqual(tools, ["website_filter_opportunities", "opportunity_researcher"]);
     assert.deepEqual(titles(answer), [
+      "brunei-bdgs",
       "isdb-icf-undergraduate-ldmc",
+      "romania-mfa",
       "turkiye-isdb-joint-2027-undergraduate",
       "turkiye-scholarships",
+      "udst-amiri",
     ]);
     assert.match(answer, loan);
     assert.match(answer, /Demo mode/);
@@ -90,15 +93,23 @@ test("a secondary-school leaver gets undergraduate records, with the loans named
 test("master's and Python questions give the same records as the site's own search", async () => {
   const masters = await ask("Which fully funded master's scholarships are open to applicants from Somalia?");
   assert.deepEqual(titles(masters.answer), [
+    "aims-ai-masters",
+    "brunei-bdgs",
     "chevening-scholarships",
     "erasmus-mundus-joint-masters",
     "isdb-msc-ldmc",
+    "joint-japan-world-bank",
     "turkiye-isdb-joint-2027-graduate",
     "turkiye-scholarships",
   ]);
   assert.match(masters.answer, /Chevening[^]*Closed for this round/);
   const python = await ask("Koorsooyin Python ah oo bilaash ah");
-  assert.deepEqual(titles(python.answer), ["freecodecamp", "harvard-cs50p", "harvard-cs50x"]);
+  assert.deepEqual(titles(python.answer), [
+    "freecodecamp",
+    "harvard-cs50p",
+    "harvard-cs50x",
+    "hugging-face-ai-agents",
+  ]);
   assert.match(python.answer, /Bilaash/);
 });
 
@@ -159,7 +170,7 @@ test("earlier messages do not change the answer to the newest one", async () => 
     { role: "user", content: "Deeqaha bachelor-ka" },
     { role: "assistant", content: "Waa kuwan." },
   ];
-  assert.match((await ask("Free Python courses", history)).answer, /^I found 3 verified records/);
+  assert.match((await ask("Free Python courses", history)).answer, /^I found 4 verified records/);
 });
 
 test("every name it knows is a record of the live data", () => {
@@ -195,4 +206,14 @@ test("the endpoint refuses bad requests and answers in both formats", async () =
     await post(JSON.stringify({ stream: true, messages: [{ role: "user", content: "hi" }] }))
   ).text();
   assert.match(stream, /^data: \{[^]*data: \[DONE\]/);
+});
+
+test("a school leaver who asks what to prepare gets the loans and the documents", async () => {
+  const { answer, tools } = await ask(
+    "Dugsiga sare ayaan Muqdisho ku dhammeeyay. Maxaan hadda codsan karaa, ma deyn baa, maxaanse diyaarsadaa?",
+  );
+  assert.ok(tools.includes("website_get_opportunity_details"));
+  assert.match(answer, /Brunei[^]*Diyaarso: Identification card/);
+  assert.match(answer, /Deyn aan ribo lahayn/);
+  assert.match(answer, /koox waddamo ah oo Soomaaliya ku jirto/);
 });

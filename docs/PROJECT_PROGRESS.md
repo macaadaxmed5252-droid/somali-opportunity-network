@@ -424,3 +424,11 @@ Screenshots: `docs/screenshots/redesign-home-desktop.png`, `redesign-detail-desk
 | Off-topic, unclear and impossible requests get a message in the visitor's language          | The same tests; three real-model questions                              |
 | A provider's refusal is explained in Somali or English; no credit ends the question at once | `providerHelp.test.mjs`; `check:assistant`                              |
 | Agents say "not stated" instead of guessing requirements                                    | `agentNetwork.test.mjs`; one real-model run                             |
+
+## R3 evidence (nine more records, 2026-12-29)
+
+| Change                                                                           | Evidence                                                                |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 27 records: seven more scholarships (four for a bachelor's) and two free courses | `validate:data`; each official page read on the day (`DATA_SOURCES.md`) |
+| A third label for a country group that includes Somalia but does not name it     | `opportunitySchema`, `siteActions` tests                                |
+| "What should I prepare?" is answered with the provider's documents               | `demoModel.test.mjs`; `get_opportunity_details` returns `documents`     |

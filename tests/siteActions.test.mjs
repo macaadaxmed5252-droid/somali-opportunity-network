@@ -135,7 +135,7 @@ test("filter_opportunities: every filter and sort works on the real data", async
   const before = state();
   const all = await result("filter_opportunities", { limit: 25 });
   assert.equal(all.count, IDS.length);
-  const confirmed = await result("filter_opportunities", { somalia_eligibility: "confirmed" });
+  const confirmed = await result("filter_opportunities", { somalia_eligibility: "confirmed", limit: 25 });
   assert.deepEqual(
     confirmed.results.map((x) => x.id).sort(),
     LIVE.records
@@ -144,14 +144,16 @@ test("filter_opportunities: every filter and sort works on the real data", async
       .sort(),
   );
   assert.ok(
-    confirmed.results.every((x) => ["named", "all_countries"].includes(x.somalia_eligibility.status)),
+    confirmed.results.every((x) =>
+      ["named", "all_countries", "group_includes_somalia"].includes(x.somalia_eligibility.status),
+    ),
   );
   const notStated = await result("filter_opportunities", { somalia_eligibility: "not_stated", limit: 25 });
   assert.equal(notStated.count + confirmed.count, IDS.length);
   const courses = await result("filter_opportunities", { category: "course" });
   assert.deepEqual(
     courses.results.map((x) => x.category),
-    ["course", "course", "course", "course"],
+    Array(6).fill("course"),
   );
   const noCost = await result("filter_opportunities", { cost: "no_cost", limit: 25 });
   assert.ok(noCost.results.every((x) => ["Free", "Fully funded"].includes(x.cost)));
@@ -539,9 +541,13 @@ test("get_my_plan: deadlines, documents ticked on the Saved page, readiness and 
 test("a level filter keeps only that level, and an unknown level is refused", async () => {
   const r = await result("filter_opportunities", { category: "scholarship", level: "undergraduate" });
   assert.deepEqual(r.results.map((x) => x.id).sort(), [
+    "al-qasimia",
+    "brunei-bdgs",
     "isdb-icf-undergraduate-ldmc",
+    "romania-mfa",
     "turkiye-isdb-joint-2027-undergraduate",
     "turkiye-scholarships",
+    "udst-amiri",
   ]);
   assert.equal(r.filters.level, "undergraduate");
   schemaRejects("filter_opportunities", { level: "kindergarten" });
@@ -550,16 +556,24 @@ test("a level filter keeps only that level, and an unknown level is refused", as
 test("a free or funded filter names the loans it left out", async () => {
   const args = { category: "scholarship", level: "undergraduate" };
   const funded = await result("filter_opportunities", { ...args, cost: "no_cost" });
-  assert.deepEqual(
-    funded.results.map((x) => x.id),
-    ["turkiye-scholarships"],
-  );
+  assert.deepEqual(funded.results.map((x) => x.id).sort(), [
+    "al-qasimia",
+    "brunei-bdgs",
+    "turkiye-scholarships",
+    "udst-amiri",
+  ]);
   assert.deepEqual(funded.loans_left_out.items.map((x) => x.id).sort(), [
     "isdb-icf-undergraduate-ldmc",
     "turkiye-isdb-joint-2027-undergraduate",
   ]);
   assert.match(funded.loans_left_out.note, /must be repaid/);
   assert.equal((await result("filter_opportunities", args)).loans_left_out, undefined);
+});
+
+test("a list cut short says how many there are", async () => {
+  const r = await result("filter_opportunities", { category: "scholarship", limit: 5 });
+  assert.equal(r.shown, 5);
+  assert.match(r.next_step, new RegExp(`Only 5 of ${r.count} are listed`));
 });
 
 test("a search with no full match names the closest records", async () => {

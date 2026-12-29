@@ -93,7 +93,9 @@ describe("OpportunityCard", () => {
     expect(article.textContent).not.toMatch(/undefined|null|NaN|\[object/);
     expect(article.textContent).not.toContain("Demonstration");
     const known = raw.country_restrictions.somalia === "eligible";
-    expect(/Somalia named|Open to all countries/.test(article.textContent)).toBe(known);
+    expect(/Somalia named|Open to all countries|Open to a group with Somalia/.test(article.textContent)).toBe(
+      known,
+    );
     expect(article.textContent.includes("Eligibility not stated")).toBe(!known);
   });
 

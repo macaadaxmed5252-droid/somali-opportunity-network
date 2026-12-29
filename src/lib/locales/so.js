@@ -133,6 +133,9 @@ export default {
   "Open to all countries": "U furan dhammaan waddamada",
   "The official source says applicants from any country may apply.":
     "Isha rasmiga ah waxay sheegtay in qof kasta oo waddan kasta ka yimid uu codsan karo.",
+  "Open to a group with Somalia": "U furan koox ay Soomaaliya ku jirto",
+  "The official source accepts a group of countries that includes Somalia, without naming Somalia.":
+    "Isha rasmiga ahi waxay aqbashaa koox waddamo ah oo Soomaaliya ku jirto, iyadoon magacaabin.",
   "Eligibility not stated": "Xaq u lahaanshaha lama sheegin",
   "The official source does not say whether applicants from Somalia can apply.":
     "Isha rasmiga ah ma sheegin in dadka Soomaaliya ka yimid ay codsan karaan.",

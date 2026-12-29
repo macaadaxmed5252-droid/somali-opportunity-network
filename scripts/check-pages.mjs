@@ -441,7 +441,7 @@ const how = await evaluate(
 check(
   "status table and eligibility legend",
   how.rows === 6 &&
-    how.legend === 4 &&
+    how.legend === 5 &&
     !/not connected yet|being built/i.test(how.text) &&
     how.text.includes("Opportunity Compass") &&
     how.text.includes("Verified"),

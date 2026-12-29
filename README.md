@@ -27,7 +27,7 @@ deadline, the date it was checked and the official link.
   script, not an AI model. It understands common questions; for your own words, use a key. There is
   also a **recorded example** of a real AI run. Your key is never sent to this site.
 - **Five questions to try:**
-  1. I finished secondary school in Mogadishu. Which scholarships could I apply for, and is any of them a loan?
+  1. I finished secondary school in Mogadishu. What can I apply for now, is any of it a loan, and what should I prepare?
   2. Fully funded master's scholarships open to Somalia
   3. Koorsooyin Python ah oo bilaash ah (free Python courses, asked in Somali)
   4. Compare three free courses for me
@@ -42,7 +42,7 @@ deadline, the date it was checked and the official link.
 
 | Feature                                                                                            | Needs an AI key?                                            |
 | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Search and filter 18 verified records, in English or with common Somali words                      | No                                                          |
+| Search and filter 27 verified records, in English or with common Somali words                      | No                                                          |
 | For each record: does the source name Somalia, accept all countries, or not say? With the quote    | No                                                          |
 | "Ma u qalantaa?" readiness check: your profile against the published requirements, in your browser | No                                                          |
 | Application plan: saved records, documents to prepare, deadlines and a calendar file               | No                                                          |
@@ -55,7 +55,7 @@ deadline, the date it was checked and the official link.
 flowchart LR
   V[Visitor] -->|question| C[Opportunity Concierge]
   C -->|request| R[Opportunity Researcher]
-  R -->|6 read actions, no writes| D[(18 verified records)]
+  R -->|6 read actions, no writes| D[(27 verified records)]
   C -->|save, only after approval| S[Saved list]
   C -->|only after consent| P[Opportunity Compass, another team's site]
   O[Other agentic sites] -->|4 shared reads| D

@@ -40,6 +40,11 @@ export const ELIGIBILITY_GRADES = {
     label: "Open to all countries",
     description: "The official source says applicants from any country may apply.",
   },
+  country_group: {
+    label: "Open to a group with Somalia",
+    description:
+      "The official source accepts a group of countries that includes Somalia, without naming Somalia.",
+  },
   not_stated: {
     label: "Eligibility not stated",
     description: "The official source does not say whether applicants from Somalia can apply.",

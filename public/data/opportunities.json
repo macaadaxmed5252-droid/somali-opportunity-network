@@ -1031,6 +1031,710 @@
       "duration": null,
       "mode": "in_person",
       "notes": "Apply only on the Türkiye Scholarships website, and select \"Yes\" under \"Joint Scholarship Programs\" on the application screen."
+    },
+    {
+      "id": "udst-amiri",
+      "title": "UDST Amiri Scholarship, Qatar (Bachelor's)",
+      "category": "scholarship",
+      "provider": "University of Doha for Science and Technology (UDST)",
+      "summary": "Full bachelor's scholarship in Doha for high-achieving school leavers from any country: tuition, monthly stipend, housing, health insurance and a yearly flight. Needs a 90% average and test scores.",
+      "description": "UDST's most prestigious scholarship, for a bachelor's degree in business, computing and IT, engineering and technology, health sciences or general education. International students get a tuition and textbook waiver, a monthly stipend, health insurance, accommodation and transport, visa processing fees and one economy return ticket a year. Awards are competitive and last at most four years.",
+      "eligibility": "High school average of 90% or equivalent, finished in the school year of the application or the one before. Computing, engineering and health programmes also need 90% in mathematics and named sciences. English and mathematics test scores are required.",
+      "country_restrictions": {
+        "scope": "all_countries",
+        "somalia": "eligible",
+        "evidence": "awarded to eligible students residing in Qatar, and to international students from all over the world",
+        "source_url": "https://www.udst.edu.qa/node/2472"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Tuition and textbook fees waiver, monthly stipend, health insurance, accommodation and transportation, visa processing fees and one round-trip economy ticket a year. The stipend amount is not stated."
+      },
+      "deadline": {
+        "kind": "fixed",
+        "date": "2027-03-31",
+        "note": "Applications for Fall 2027 run from 10 January to 31 March 2027. Submit the UDST admission application first."
+      },
+      "official_url": "https://www.udst.edu.qa/node/2472",
+      "source_url": "https://www.udst.edu.qa/node/2472",
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["qatar", "undergraduate", "fully-funded", "stem", "health"],
+      "level": ["undergraduate"],
+      "language": null,
+      "duration": "At most 4 years",
+      "mode": "in_person",
+      "notes": "Step-by-step instructions will be published on the official page before applications open. Scholars must keep a 3.00 CGPA.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "secondary",
+          "text": "High school certificate or equivalent with an overall average of at least 90%, earned in the same academic year as the application or the one before.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "kind": "language",
+          "tests": [
+            {
+              "test": "IELTS",
+              "min_score": 7
+            },
+            {
+              "test": "TOEFL iBT",
+              "min_score": 95
+            },
+            {
+              "test": "SAT Reading and Writing",
+              "min_score": 550
+            }
+          ],
+          "text": "One English test: IELTS 7.0 (no band below 6.5), TOEFL iBT 95 (no part below 22) or SAT Evidence-Based Reading and Writing 550.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "kind": "other",
+          "text": "One mathematics test: SAT Mathematics 550, ACT Mathematics 22 or an approved equivalent.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "kind": "other",
+          "text": "Computing, engineering, health sciences and general education also need 90% in mathematics and in the named science subjects. Most business programmes have no additional subject requirement.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        }
+      ],
+      "documents": [
+        {
+          "name": "High school graduation certificate",
+          "note": "Or its equivalent, approved by the Ministry of Education and Higher Education.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "name": "High school transcript attested in your home country",
+          "note": "Attested by the competent official authorities.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "name": "English test result",
+          "note": "SAT, IELTS or TOEFL.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "name": "Mathematics test result",
+          "note": "SAT, ACT or an approved equivalent.",
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "name": "Two academic reference letters",
+          "note": null,
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        },
+        {
+          "name": "Evidence of extracurricular achievements",
+          "note": null,
+          "source_url": "https://www.udst.edu.qa/node/2472"
+        }
+      ]
+    },
+    {
+      "id": "brunei-bdgs",
+      "title": "Brunei Darussalam Government Scholarship 2027/2028",
+      "category": "scholarship",
+      "provider": "Government of Brunei Darussalam, Ministry of Foreign Affairs",
+      "summary": "Study a diploma, bachelor's or master's in Brunei with tuition, flight and an allowance paid. Open to citizens of Organisation of Islamic Cooperation (OIC) countries, which include Somalia.",
+      "description": "The Brunei government invites foreign students to study at its higher education institutions in the 2027/2028 academic session. They include Universiti Brunei Darussalam, Universiti Islam Sultan Sharif Ali (UNISSA), Universiti Teknologi Brunei, Kolej Universiti Perguruan Ugama Seri Begawan and Politeknik Brunei.",
+      "eligibility": "Age 25 or below for diploma and bachelor's, 35 or below for master's, on 1 July of the year the course starts. One proof of English. A medical fitness test. Not for people who study or have studied at a tertiary institution in Brunei.",
+      "country_restrictions": {
+        "scope": "country_group",
+        "somalia": "eligible",
+        "evidence": "Open to citizens of, but not limited to, ASEAN, Commonwealth and OIC member countries",
+        "source_url": "https://unissa.edu.bn/scholarship-at-unissa/"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "\"Exemption from paying tuition fees + flight ticket + allowance\". The allowance amount is not stated on the pages read."
+      },
+      "deadline": {
+        "kind": "fixed",
+        "date": "2027-02-15",
+        "note": "Applications opened on 15 December 2026 and close on 15 February 2027."
+      },
+      "official_url": "https://www.mfa.gov.bn/scholarships/applications",
+      "source_url": "https://www.mfa.gov.bn/scholarships/government",
+      "additional_sources": [
+        "https://www.mfa.gov.bn/scholarships/applications",
+        "https://unissa.edu.bn/scholarship-at-unissa/",
+        "https://www.oic-oci.org/en/members"
+      ],
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["brunei", "oic", "diploma", "undergraduate", "masters"],
+      "level": ["undergraduate", "masters"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "The scholarship page does not name Somalia; the OIC's official member list does. Apply on the ministry's scholarship portal and also on the institution's own admission system. Somali citizens need a visa.",
+      "requirements": [
+        {
+          "kind": "age",
+          "max_age": 35,
+          "text": "25 years of age or below for undergraduate and diploma programmes, and 35 or below for master's programmes, as of 1 July of the year in which the programme starts.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/government"
+        },
+        {
+          "kind": "language",
+          "tests": [
+            {
+              "test": "IELTS",
+              "min_score": 6
+            },
+            {
+              "test": "TOEFL",
+              "min_score": 550
+            }
+          ],
+          "text": "One of: credit 6 in English at GCE O Level, grade C in IGCSE English as a Second Language, IELTS 6.0 or TOEFL 550.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/government"
+        },
+        {
+          "kind": "other",
+          "text": "Pass a medical fitness test.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/government"
+        },
+        {
+          "kind": "other",
+          "text": "Not currently studying, and never having studied, at a tertiary institution in Brunei Darussalam.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/government"
+        },
+        {
+          "kind": "other",
+          "text": "At least a credit in Malay at GCE O Level or its equivalent, for Kolej Universiti Perguruan Ugama Seri Begawan only.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/government"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Identification card",
+          "note": null,
+          "source_url": "https://www.mfa.gov.bn/scholarships/applications"
+        },
+        {
+          "name": "Certified true copies of academic qualifications",
+          "note": "Certificates, testimonials and transcripts.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/applications"
+        },
+        {
+          "name": "Certified English translations",
+          "note": "For every document not issued in English, together with the original.",
+          "source_url": "https://www.mfa.gov.bn/scholarships/applications"
+        },
+        {
+          "name": "Certified true copies of birth certificate and passport",
+          "note": null,
+          "source_url": "https://www.mfa.gov.bn/scholarships/applications"
+        }
+      ]
+    },
+    {
+      "id": "al-qasimia",
+      "title": "Al Qasimia University Scholarship, Sharjah (Bachelor's)",
+      "category": "scholarship",
+      "provider": "Al Qasimia University",
+      "summary": "Full bachelor's scholarships in the UAE for international students, mostly in Arabic: Islamic studies, Arabic, history, economics and mass communication. The 2027 dates are not announced yet.",
+      "description": "Al Qasimia University in Sharjah mainly admits students from outside the UAE, on full scholarships. Bachelor's programmes: Jurisprudence and its Foundations, Foundations of Religion, Arabic Language and Literature, Civilization and Islamic History, Economics, Mass Communication, Exegesis and Qur'an Sciences, and Qur'anic Readings. Students who are not native Arabic speakers take a placement test and, if needed, up to two semesters of intensive Arabic.",
+      "eligibility": "Age 16 to 20 when applying. High school certificate of 12 school years, no more than two years old. A personal interview. An English test only for Economics and Mass Communication.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Full scholarship: a monthly stipend set by the university, housing in Sharjah for single students, health insurance, visa and residency costs, a return ticket after half of the study plan and a one-way ticket home after graduation."
+      },
+      "deadline": {
+        "kind": "not_announced",
+        "date": null,
+        "note": "Admission opens for the Fall semester of each academic year. The dates for 2027 are not published yet."
+      },
+      "official_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx",
+      "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx",
+      "additional_sources": [
+        "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/TuitionScholarships.aspx",
+        "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Pages/Registration.aspx"
+      ],
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["uae", "undergraduate", "arabic", "islamic-studies", "fully-funded"],
+      "level": ["undergraduate"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "The university says it mainly admits international students from outside the UAE; its page does not name countries. Certificates need attestation by your ministries of education and foreign affairs and an embassy, which takes time. Scholars may not work during their studies.",
+      "requirements": [
+        {
+          "kind": "age",
+          "min_age": 16,
+          "max_age": 20,
+          "text": "At least 16 years old and no older than 20 at the time of application.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "kind": "education",
+          "min_education": "secondary",
+          "text": "High school certificate of at least 12 academic years, earned no more than two years ago. The required grade depends on the certificate and the programme.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "kind": "language",
+          "tests": [
+            {
+              "test": "IELTS",
+              "min_score": null
+            }
+          ],
+          "text": "English is asked for only in two programmes: IELTS 5.0 for Economics and 4.5 for Mass Communication, or equivalent.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "kind": "other",
+          "text": "Non-native speakers of Arabic take a placement test and, if needed, one or two semesters of intensive Arabic.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "kind": "other",
+          "text": "Successful completion of a personal interview.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        }
+      ],
+      "documents": [
+        {
+          "name": "High school certificate and Grade 10 to 12 transcripts",
+          "note": "Originals, attested by the ministries of education and foreign affairs and the UAE embassy, or the embassy of any Arab country if there is none.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Legal translation of certificates into Arabic or English",
+          "note": null,
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Proof that the ministry of education recognizes your school",
+          "note": null,
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Passport valid for at least two years",
+          "note": "With a legal Arabic translation.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Birth certificate",
+          "note": null,
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Criminal record certificate",
+          "note": "From your home country, translated into Arabic and English.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Medical fitness certificate",
+          "note": "From a government hospital, no more than three months old.",
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        },
+        {
+          "name": "Twelve recent photographs (3×4 cm)",
+          "note": null,
+          "source_url": "https://www.alqasimia.ac.ae/en/AdmissionRegistration/Bachelor/Pages/AdmissionRequirements.aspx"
+        }
+      ]
+    },
+    {
+      "id": "romania-mfa",
+      "title": "Romanian Government Scholarships for Non-EU Citizens",
+      "category": "scholarship",
+      "provider": "Ministry of Foreign Affairs of Romania",
+      "summary": "Study a bachelor's, master's or PhD in Romania with tuition and a monthly stipend, after a free year of Romanian if you need it. No English test for bachelor's or master's. The 2027 dates are not announced.",
+      "description": "Each year the Romanian government gives scholarships to citizens of non-EU countries in every field except medicine, dental medicine and pharmacy. Bachelor's and master's programmes are taught only in Romanian, and a preparatory year is granted to learn the language. PhD students can choose another language. Applications are made online by the student.",
+      "eligibility": "Citizens of non-EU countries, with the exceptions listed on the official page. An average of at least 7 on the Romanian scale, or \"Good\", in the last school completed.",
+      "country_restrictions": {
+        "scope": "country_group",
+        "somalia": "eligible",
+        "evidence": "Foreign citizens from all non-EU countries, with the following exceptions",
+        "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+      },
+      "cost": {
+        "type": "partial",
+        "certificate": "not_applicable",
+        "note": "Tuition for the Romanian preparatory year and the degree, application and test fees, a monthly stipend, and dormitory costs within the subsidy and available places. Travel is not listed. The stipend amount is not stated on the page."
+      },
+      "deadline": {
+        "kind": "not_announced",
+        "date": null,
+        "note": "The dates for 2027 are not published yet. The 2026 round ran from 16 February to 31 March 2026."
+      },
+      "official_url": "https://scholarships.studyinromania.gov.ro/scholarship-about",
+      "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about",
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["romania", "undergraduate", "masters", "phd", "europe"],
+      "level": ["undergraduate", "masters", "doctoral"],
+      "language": ["Romanian"],
+      "duration": null,
+      "mode": "in_person",
+      "notes": "The listed exceptions are for groups such as people of Romanian origin, not for countries like Somalia. Selected students arrange a Romanian visa themselves.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "secondary",
+          "text": "A completed school or degree for the level you apply for, with an average of at least 7 on the Romanian scale, or \"Good\".",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        },
+        {
+          "kind": "other",
+          "text": "Bachelor's and master's studies are only in Romanian. A preparatory year is granted to candidates who do not speak it.",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        },
+        {
+          "kind": "other",
+          "text": "No scholarships for medicine, dental medicine or pharmacy.",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Copies of diplomas",
+          "note": "With an authorized translation into English, French, Spanish or Romanian. Study documents must be apostilled or authenticated by the authorities at home, such as the ministry of education.",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        },
+        {
+          "name": "Copies of transcripts",
+          "note": "With an authorized translation.",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        },
+        {
+          "name": "Copy of the birth certificate",
+          "note": "With an authorized translation.",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        },
+        {
+          "name": "First three pages of a valid passport",
+          "note": null,
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        },
+        {
+          "name": "Curriculum vitae",
+          "note": "In English, French or Romanian.",
+          "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about"
+        }
+      ]
+    },
+    {
+      "id": "joint-japan-world-bank",
+      "title": "Joint Japan/World Bank Graduate Scholarship 2027 (Master's)",
+      "category": "scholarship",
+      "provider": "World Bank, with the Government of Japan",
+      "summary": "Fully funded master's in development fields at 24 universities, for professionals with a bachelor's degree. Somalia is on the 2027 list. You must first be admitted by a participating university.",
+      "description": "Scholarships for 44 participating master's programmes in the U.S., Europe, Africa, Oceania and Japan, in areas such as economic policy, tax policy and infrastructure management. The application form goes only to candidates who have unconditional admission to a participating programme and whom that university shortlists. Scholars commit to return to their home country after the degree.",
+      "eligibility": "Bachelor's degree earned at least 3 years before the deadline. At least 3 years of paid development-related work and a current full-time job; the World Bank takes limited job opportunities into account for countries on its fragile states list. Unconditional admission to a participating master's outside your country. No dual citizenship of a developed country.",
+      "country_restrictions": {
+        "scope": "listed_countries",
+        "somalia": "eligible",
+        "evidence": "Countries Eligible for the JJWBGSP Scholarship in 2027 … Somalia",
+        "source_url": "https://www.worldbank.org/en/brief/2026/07/15/countries-eligible-for-jjwbgsp-scholarship"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Tuition, a monthly living allowance, economy air travel at the start and end, basic medical insurance and a US $600 travel allowance for each trip. Visa costs, family and computers are not covered."
+      },
+      "deadline": {
+        "kind": "varies",
+        "date": null,
+        "note": "It depends on your programme: Window 1 closes on 26 February 2027 (opens 18 January) and Window 2 on 21 May 2027 (opens 29 March). Check which window your programme uses."
+      },
+      "official_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+      "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+      "additional_sources": [
+        "https://www.worldbank.org/en/brief/2026/07/15/countries-eligible-for-jjwbgsp-scholarship",
+        "https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"
+      ],
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["world-bank", "masters", "development", "fully-funded", "professionals"],
+      "level": ["masters"],
+      "language": null,
+      "duration": "The length of the programme, at most 2 years",
+      "mode": "in_person",
+      "notes": "Contact the university first: admission takes months. Choose from the participating programmes listed on the official page.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "bachelor",
+          "text": "A bachelor's (or equivalent) degree earned at least 3 years before the application deadline.",
+          "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+        },
+        {
+          "kind": "work_experience",
+          "min_years": 3,
+          "text": "At least 3 years of paid development-related employment since the bachelor's degree, within the past 6 years, and a paid full-time job when applying. Limited job opportunities in listed fragile states are taken into account.",
+          "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+        },
+        {
+          "kind": "other",
+          "text": "Unconditional admission (except for funding) to a participating master's programme outside your country of citizenship and residence, by the scholarship deadline.",
+          "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+        },
+        {
+          "kind": "other",
+          "text": "Not hold dual citizenship of any developed country.",
+          "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+        },
+        {
+          "kind": "other",
+          "text": "Be in good health.",
+          "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Letter of unconditional admission",
+          "note": "From a participating master's programme.",
+          "source_url": "https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"
+        },
+        {
+          "name": "Two professional recommendations",
+          "note": null,
+          "source_url": "https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"
+        },
+        {
+          "name": "Proof of employment",
+          "note": null,
+          "source_url": "https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"
+        },
+        {
+          "name": "Bachelor's diploma",
+          "note": "The diploma, not a transcript.",
+          "source_url": "https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"
+        },
+        {
+          "name": "Curriculum vitae",
+          "note": "In the format the guidelines give.",
+          "source_url": "https://thedocs.worldbank.org/en/doc/fb18adc82a2cc6746503a520fe18a3f9-0050052026/original/2027-Application-Guidelines-for-DevelopingCountryNationals-W1.pdf"
+        }
+      ]
+    },
+    {
+      "id": "aims-ai-masters",
+      "title": "AIMS South Africa: AI for Science Master's (Google DeepMind Scholars)",
+      "category": "scholarship",
+      "provider": "African Institute for Mathematical Sciences (AIMS) South Africa",
+      "summary": "Fully funded AI master's in Cape Town for citizens of any African country with a strong mathematics or computing degree. Flights, tuition, housing and living costs are paid. This is the last intake.",
+      "description": "A master's in artificial intelligence for science, funded by a Google DeepMind donation. Forty students will be selected for September 2027, the last and final cohort of the programme. Selection has an online round and short online interviews in May 2027. Scholars can get mentoring from Google DeepMind researchers and engineers.",
+      "eligibility": "Citizen of any African country and living in Africa when applying (people displaced by war are exempt from the residence rule). A four-year degree, or a three-year degree with an honours year, by August 2027, in a subject with a strong mathematical and computing part. No earlier AIMS scholarship.",
+      "country_restrictions": {
+        "scope": "country_group",
+        "somalia": "eligible",
+        "evidence": "be a citizen of any country in Africa",
+        "source_url": "https://ai.aims.ac.za/apply"
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "\"The scholarship covers everything: flights to and from South Africa, tuition, accommodation, living expenses, medical insurance, and costs for running AI experiments and doing research.\""
+      },
+      "deadline": {
+        "kind": "fixed",
+        "date": "2027-03-08",
+        "note": "Applications open on 4 January 2027 and close at 11:59 PM South African time on 8 March 2027."
+      },
+      "official_url": "https://ai.aims.ac.za/apply",
+      "source_url": "https://ai.aims.ac.za/apply",
+      "additional_sources": ["https://ai.aims.ac.za/", "https://ai.aims.ac.za/faq"],
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["ai", "masters", "south-africa", "fully-funded", "mathematics"],
+      "level": ["masters"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "A three-year bachelor's without an honours year does not qualify. An English test is not mentioned on the pages read.",
+      "requirements": [
+        {
+          "kind": "education",
+          "min_education": "bachelor",
+          "text": "A four-year undergraduate degree, or a three-year degree with an honours year, completed by August 2027.",
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "kind": "other",
+          "text": "A degree in physics, mathematics, statistics, computer science, engineering or another subject with a strong computational and mathematical component.",
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "kind": "other",
+          "text": "Resident in Africa at the time of application. This does not apply to students displaced by war.",
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "kind": "other",
+          "text": "Not have held an earlier scholarship to study at an AIMS centre.",
+          "source_url": "https://ai.aims.ac.za/apply"
+        }
+      ],
+      "documents": [
+        {
+          "name": "Curriculum vitae",
+          "note": null,
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "name": "Motivation letter of around 500 words",
+          "note": null,
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "name": "Academic transcripts",
+          "note": null,
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "name": "Examples of your work in the mathematical sciences",
+          "note": "Details are on the application site.",
+          "source_url": "https://ai.aims.ac.za/apply"
+        },
+        {
+          "name": "Coding problem",
+          "note": "Given on the application site.",
+          "source_url": "https://ai.aims.ac.za/apply"
+        }
+      ]
+    },
+    {
+      "id": "qatar-university-graduate",
+      "title": "Qatar University Full Scholarship Package (Master's and PhD)",
+      "category": "scholarship",
+      "provider": "Qatar University",
+      "summary": "Full tuition, a monthly stipend, housing allowance, airfare and healthcare for international master's and PhD students in listed health, computing, science and engineering programmes.",
+      "description": "For the 2027-2028 academic year. Master's: Public Health, Nutrition, Biomedical Sciences, Pharmacy, Computing, and Materials Science and Technology. PhD: Health Sciences, Biological and Environmental Sciences, Computer Science, Computer Engineering, Electrical Engineering and Civil Engineering.",
+      "eligibility": "Final unconditional admission to one of the listed programmes, a personal interview and full-time study. Each programme has its own admission requirements.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "funded",
+        "certificate": "not_applicable",
+        "note": "Full tuition waiver, QAR 6,000 a month for master's or QAR 10,000 for PhD, a QAR 4,000 monthly housing allowance, airfare and healthcare. Stipends are for students without a job."
+      },
+      "deadline": {
+        "kind": "fixed",
+        "date": "2027-02-28",
+        "note": "The application period for the Fall 2027 semester runs until Sunday, 28 February 2027."
+      },
+      "official_url": "https://www.qu.edu.qa/en-us/newsroom/newsdetails/33938",
+      "source_url": "https://www.qu.edu.qa/en-us/newsroom/newsdetails/33938",
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["qatar", "masters", "phd", "fully-funded", "health"],
+      "level": ["masters", "doctoral"],
+      "language": null,
+      "duration": null,
+      "mode": "in_person",
+      "notes": "The announcement says international students can apply for this package; it does not name countries. Check the test scores your programme asks for before you apply.",
+      "requirements": [
+        {
+          "kind": "other",
+          "text": "Final unconditional admission to one of the listed master's or PhD programmes.",
+          "source_url": "https://www.qu.edu.qa/en-us/newsroom/newsdetails/33938"
+        },
+        {
+          "kind": "other",
+          "text": "Pass the personal interview set by the academic program.",
+          "source_url": "https://www.qu.edu.qa/en-us/newsroom/newsdetails/33938"
+        },
+        {
+          "kind": "other",
+          "text": "Study full-time.",
+          "source_url": "https://www.qu.edu.qa/en-us/newsroom/newsdetails/33938"
+        }
+      ]
+    },
+    {
+      "id": "full-stack-open",
+      "title": "Full Stack Open: Modern Web Development",
+      "category": "course",
+      "provider": "University of Helsinki",
+      "summary": "Free university course in modern web development for people who already program. You can earn a free certificate and even University of Helsinki credits.",
+      "description": "An online course in 14 parts on building web applications. One part is loosely one week of 15 to 20 hours, at your own speed. Submitting enough exercises earns a course certificate; university credits also need the course exam.",
+      "eligibility": "Good programming skills, basic knowledge of web programming and databases, and the basics of Git.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "free",
+        "certificate": "free",
+        "note": "\"The course is totally free of charge. You can get a certificate and even the University of Helsinki ECTS … credits for free.\""
+      },
+      "deadline": {
+        "kind": "not_stated",
+        "date": null,
+        "note": "The page read gives no closing date and says the speed of completing the course is flexible."
+      },
+      "official_url": "https://fullstackopen.com/en/part0/general_info/",
+      "source_url": "https://fullstackopen.com/en/part0/general_info/",
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["web-development", "javascript", "programming", "certificate"],
+      "level": ["intermediate"],
+      "language": ["English", "Finnish", "Chinese", "Spanish", "French", "Portuguese"],
+      "duration": "14 parts, about 15 to 20 hours each",
+      "mode": "online_self_paced",
+      "notes": "Not for complete beginners. The page says fluency takes at least 100 to 200 hours of programming practice."
+    },
+    {
+      "id": "hugging-face-ai-agents",
+      "title": "Hugging Face AI Agents Course",
+      "category": "course",
+      "provider": "Hugging Face",
+      "summary": "Free online course on understanding and building AI agents, with free certificates. You need basic Python and a free Hugging Face account.",
+      "description": "A course that goes from the basics of AI agents to building, testing and certifying your own. Follow it without assignments, or complete them for one of two certificates: fundamentals after Unit 1, or completion after Unit 1, a use case assignment and the final challenge.",
+      "eligibility": "Basic knowledge of Python and a free Hugging Face account.",
+      "country_restrictions": {
+        "scope": "not_stated",
+        "somalia": "unknown",
+        "evidence": null,
+        "source_url": null
+      },
+      "cost": {
+        "type": "free",
+        "certificate": "free",
+        "note": "\"The certification process is completely free\"."
+      },
+      "deadline": {
+        "kind": "none",
+        "date": null,
+        "note": "\"There's no deadline for the certification process.\""
+      },
+      "official_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+      "source_url": "https://huggingface.co/learn/agents-course/unit0/introduction",
+      "verification_date": "2026-12-29",
+      "verification_status": "verified",
+      "tags": ["ai", "agents", "python", "certificate"],
+      "level": ["intermediate"],
+      "language": null,
+      "duration": "Each chapter is designed for 1 week, about 3 to 4 hours of work",
+      "mode": "online_self_paced",
+      "notes": "New to Python? Take a beginner Python course first."
     }
   ]
 }

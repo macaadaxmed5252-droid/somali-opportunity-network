@@ -139,7 +139,7 @@ try {
     demoAnswer.phase === "done" &&
       demoTrace.agents.join() === "opportunity_concierge,opportunity_researcher" &&
       demoTrace.tools.some((t) => t.tool === "website_filter_opportunities") &&
-      /Waxaan site-kan ka helay 3[^]*CS50P/.test(demoAnswer.answer),
+      /Waxaan site-kan ka helay 4[^]*CS50P/.test(demoAnswer.answer),
     demoAnswer.answer.slice(0, 160),
   );
   check(
