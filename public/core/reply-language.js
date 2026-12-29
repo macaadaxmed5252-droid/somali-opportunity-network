@@ -6,7 +6,7 @@
 // too short to tell, gets no sentence: the agent's own rule then applies.
 
 const SOMALI = new Set(
-  "aan ah ahay ama anigu ayaa ayaan baa bilaash deeq deyn deynta ee fadlan goorma goormay haa halkee iga igu iigu iyo jira jiraan jirta ka kale karaa karo kartaa koorso ku la laga leh loo ma maxaa maxay maya mise oo qalantaa raadi rabaa sheeg sida sidee soomaali soomaaliya soomaaliyeed u uga waa waan waxa waxaan waxay xirmaysaa".split(
+  "aan ah ahay ama anigu ayaa ayaan baa bilaash deeq deyn deynta ee fadlan goorma goormay haa halkee iga igu iigu iyo jira jiraan jirta ka kale keydi keydiyaa maanta mahadsanid maxaad salaan karaa karo kartaa koorso ku la laga leh loo ma maxaa maxay maya mise oo qalantaa raadi rabaa sheeg sida sidee soomaali soomaaliya soomaaliyeed u uga waa waad waan waxa waxaan waxay xirmaysaa".split(
     " ",
   ),
 );
@@ -17,6 +17,10 @@ const ENGLISH = new Set(
 );
 // Long vowels and endings common in Somali and rare in English.
 const SOMALI_SHAPE = /aa|uu|ii|^(deeq|koorso|jaamac|barnaamij)|(ooyin|ayaan|aysaa|eeyay)$/;
+
+// Words a model has translated badly: "Least Developed" became "dalalka liita" (bad countries).
+const SOMALI_WORDS =
+  ' Use only Latin letters. Write "Least Developed Countries" as "dalalka ugu horumarka yar".';
 
 /** "Somali", "English" or null when it cannot tell. */
 export function replyLanguage(text) {
@@ -38,6 +42,6 @@ export function replyLanguage(text) {
 export function withReplyLanguage(messages, language) {
   const [first, ...rest] = messages ?? [];
   if (!language || first?.role !== "system" || typeof first.content !== "string") return messages;
-  const rule = `The visitor's newest message is in ${language}. Write your whole answer to the visitor in ${language}, also when earlier messages are in another language.`;
+  const rule = `The visitor's newest message is in ${language}. Write your whole answer to the visitor in ${language}, also when earlier messages are in another language.${language === "Somali" ? SOMALI_WORDS : ""}`;
   return [{ ...first, content: `${first.content}\n\n${rule}` }, ...rest];
 }
